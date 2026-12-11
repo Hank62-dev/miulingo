@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
 import { SeasonLayer } from "@/components/season/season";
+import { ServiceWorkerRegister } from "@/components/sw-register";
 import { seasonScript } from "@/lib/seasons";
+import { installCaptureScript } from "@/lib/pwa";
 import { Providers } from "@/components/providers";
 import { themeScript } from "@/components/theme-toggle";
 import "./globals.css";
@@ -40,7 +42,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-dvh antialiased">
         <InlineScript html={themeScript} />
         <InlineScript html={seasonScript()} />
+        <InlineScript html={installCaptureScript} />
         <SeasonLayer />
+        <ServiceWorkerRegister />
         <Providers>{children}</Providers>
       </body>
     </html>
