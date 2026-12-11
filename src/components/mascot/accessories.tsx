@@ -125,6 +125,67 @@ export function Accessory({ id, line }: { id: string; line: string }) {
           <path d="M-24 6 L-26 -8" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
         </g>
       );
+    // ---- Seasonal accessories (worn automatically during holidays) ----
+    case "santa":
+      return (
+        <g transform="translate(100 40) rotate(-10)">
+          <path d="M-52 14 C -44 -34, 30 -46, 54 -6 C 62 8, 70 20, 66 30 L 50 14 C 30 -2, -20 -2, -52 14 Z" fill="#e8344e" {...s} />
+          <path d="M-20 -24 C -6 -32, 12 -32, 24 -26" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.45" />
+          <rect x="-60" y="8" width="118" height="22" rx="11" fill="#fff" {...s} />
+          <circle cx="68" cy="34" r="11" fill="#fff" {...s} />
+        </g>
+      );
+    case "witch":
+      return (
+        <g transform="translate(100 34) rotate(-6)">
+          <ellipse cx="0" cy="18" rx="72" ry="13" fill="#5b3fa8" {...s} />
+          <path d="M-36 16 C -24 -10, -12 -40, 14 -62 C 18 -40, 26 -10, 38 16 Z" fill="#6f4fd0" {...s} />
+          <path d="M-34 8 C -10 14, 14 14, 36 8 L 38 16 C 14 22, -12 22, -36 16 Z" fill={GOLD} {...s} strokeWidth={2.5} />
+          <path d="M-2 -20 l3 6 l6 1 l-5 4 l1 6 l-5 -3 l-5 3 l1 -6 l-5 -4 l6 -1 z" fill={GOLD} stroke={line} strokeWidth="1.5" />
+        </g>
+      );
+    case "mai":
+      return (
+        <g transform="translate(150 44)">
+          {[0, 72, 144, 216, 288].map((a) => (
+            <ellipse key={a} cx="0" cy="-12" rx="9" ry="13" transform={`rotate(${a})`} fill="#ffd23f" {...s} strokeWidth={2.5} />
+          ))}
+          <circle cx="0" cy="0" r="6" fill="#ff8a00" {...s} strokeWidth={2} />
+          <g transform="translate(-34 8) scale(0.6) rotate(20)">
+            {[0, 72, 144, 216, 288].map((a) => (
+              <ellipse key={a} cx="0" cy="-12" rx="9" ry="13" transform={`rotate(${a})`} fill="#ff9ec4" {...s} strokeWidth={3.5} />
+            ))}
+            <circle cx="0" cy="0" r="6" fill="#ff5c9a" {...s} strokeWidth={3} />
+          </g>
+        </g>
+      );
+    case "wreath":
+      return (
+        <g>
+          <path d="M40 58 C 60 20, 140 20, 160 58" fill="none" stroke="#3d9a5b" strokeWidth="10" strokeLinecap="round" />
+          {[48, 70, 100, 130, 152].map((x, i) => (
+            <g key={x} transform={`translate(${x} ${[50, 36, 30, 36, 50][i]})`}>
+              {[0, 72, 144, 216, 288].map((a) => (
+                <ellipse key={a} cx="0" cy="-6" rx="5" ry="7" transform={`rotate(${a})`} fill={i % 2 ? "#ffd23f" : "#ff9ec4"} stroke={line} strokeWidth="2" />
+              ))}
+              <circle r="3" fill="#fff" stroke={line} strokeWidth="1.5" />
+            </g>
+          ))}
+        </g>
+      );
+    case "hearts":
+      return (
+        <g>
+          <path d="M44 60 C 60 26, 140 26, 156 60" fill="none" stroke={line} strokeWidth="9" strokeLinecap="round" />
+          <path d="M44 60 C 60 26, 140 26, 156 60" fill="none" stroke="#ff7fb0" strokeWidth="5" strokeLinecap="round" />
+          {[
+            [70, 16],
+            [130, 16],
+          ].map(([x, y]) => (
+            <path key={x} d={`M${x} ${y + 8} c -2 -8 -16 -8 -16 2 c 0 8 10 14 16 20 c 6 -6 16 -12 16 -20 c 0 -10 -14 -10 -16 -2 z`} fill="#ff4d6d" {...s} />
+          ))}
+        </g>
+      );
     default:
       return null;
   }

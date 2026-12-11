@@ -6,6 +6,7 @@ import { Coins, Flame } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
 import { levelProgress } from "@/lib/level";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SeasonPicker } from "@/components/season/season";
 import { Logo } from "./logo";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ export function Topbar() {
               </span>
             </span>
           </Link>
+          <SeasonPicker />
           <ThemeToggle className="lg:hidden" />
         </div>
       </div>

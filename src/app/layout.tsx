@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { InlineScript } from "@/components/inline-script";
+import { SeasonLayer } from "@/components/season/season";
+import { seasonScript } from "@/lib/seasons";
 import { Providers } from "@/components/providers";
 import { themeScript } from "@/components/theme-toggle";
 import "./globals.css";
@@ -32,6 +34,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="vi" className={`${inter.variable} ${jakarta.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh antialiased">
         <InlineScript html={themeScript} />
+        <InlineScript html={seasonScript()} />
+        <SeasonLayer />
         <Providers>{children}</Providers>
       </body>
     </html>

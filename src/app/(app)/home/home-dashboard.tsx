@@ -6,6 +6,7 @@ import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, NotebookPen, PenLine, RotateCcw, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import { RankIcon } from "@/components/ui/icons";
+import { SeasonCard } from "@/components/season/season";
 import { Mascot } from "@/components/mascot/mascot";
 import { useUserStore } from "@/store/useUserStore";
 import { burstConfetti } from "@/components/layout/reward-overlay";
@@ -181,6 +182,8 @@ export function HomeDashboard({
           </div>
         </div>
       </section>
+
+      <SeasonCard />
 
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Daily quests */}

@@ -85,7 +85,7 @@ export function ShopView({ items }: { items: ShopItem[] }) {
             <Shirt className="h-3.5 w-3.5" /> Phòng thay đồ
           </span>
           <div className="relative flex flex-col items-center">
-            <Mascot mood={busy ? "thinking" : "happy"} config={shown} size={200} />
+            <Mascot mood={busy ? "thinking" : "happy"} config={shown} size={200} seasonal={false} />
             <div className="-mt-5 h-7 w-44 rounded-[50%] bg-white shadow-[0_5px_0_rgba(0,0,0,0.06)] dark:bg-white/10" aria-hidden />
           </div>
           <div className="relative text-center">

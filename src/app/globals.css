@@ -162,3 +162,113 @@ h1, h2, h3, h4, .font-display {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- Seasonal themes (html[data-season]) ---------- */
+html[data-season] body {
+  background-image: var(--season-bg);
+  background-attachment: fixed;
+}
+html[data-season="christmas"] {
+  --season-bg: radial-gradient(circle at 8% 0%, #dcefff 0, transparent 38%), radial-gradient(circle at 92% 8%, #ffe0e6 0, transparent 32%),
+    radial-gradient(circle at 50% 120%, #e3f7ea 0, transparent 45%);
+  --season-card: linear-gradient(135deg, #ffe3e8, #fff6f7 45%, #e3f7ea);
+}
+html.dark[data-season="christmas"] {
+  --season-bg: radial-gradient(circle at 8% 0%, #1b2c45 0, transparent 40%), radial-gradient(circle at 92% 8%, #3a1a24 0, transparent 34%),
+    radial-gradient(circle at 50% 120%, #15302a 0, transparent 45%);
+  --season-card: linear-gradient(135deg, #3a1a24, #23202a 45%, #15302a);
+}
+html[data-season="tet"] {
+  --season-bg: radial-gradient(circle at 6% 0%, #fff1b8 0, transparent 36%), radial-gradient(circle at 94% 6%, #ffd6d6 0, transparent 34%),
+    radial-gradient(circle at 50% 120%, #ffe2ec 0, transparent 45%);
+  --season-card: linear-gradient(135deg, #ffe0d6, #fff8e6 50%, #ffe6ef);
+}
+html.dark[data-season="tet"] {
+  --season-bg: radial-gradient(circle at 6% 0%, #3d2f0c 0, transparent 38%), radial-gradient(circle at 94% 6%, #4a1414 0, transparent 34%);
+  --season-card: linear-gradient(135deg, #4a1414, #2a2318 55%, #3d2f0c);
+}
+html[data-season="newyear"] {
+  --season-bg: radial-gradient(circle at 10% 0%, #efe6ff 0, transparent 38%), radial-gradient(circle at 90% 6%, #fff1c2 0, transparent 34%);
+  --season-card: linear-gradient(135deg, #efe6ff, #fff8ec 50%, #ffe7ef);
+}
+html.dark[data-season="newyear"] {
+  --season-bg: radial-gradient(circle at 10% 0%, #2a2440 0, transparent 40%), radial-gradient(circle at 90% 6%, #3a2e16 0, transparent 34%);
+  --season-card: linear-gradient(135deg, #2a2440, #24202f 50%, #3a2e16);
+}
+html[data-season="valentine"],
+html[data-season="women"] {
+  --season-bg: radial-gradient(circle at 8% 0%, #ffd9e6 0, transparent 40%), radial-gradient(circle at 92% 10%, #f1e4ff 0, transparent 34%);
+  --season-card: linear-gradient(135deg, #ffd9e6, #fff3f7 50%, #f1e4ff);
+}
+html.dark[data-season="valentine"],
+html.dark[data-season="women"] {
+  --season-bg: radial-gradient(circle at 8% 0%, #43203a 0, transparent 40%), radial-gradient(circle at 92% 10%, #2e2444 0, transparent 34%);
+  --season-card: linear-gradient(135deg, #43203a, #26202b 50%, #2e2444);
+}
+html[data-season="midautumn"] {
+  --season-bg: radial-gradient(circle at 88% 4%, #fff0b3 0, transparent 22%), radial-gradient(circle at 10% 0%, #ffe3cc 0, transparent 36%),
+    radial-gradient(circle at 50% 120%, #e9e2ff 0, transparent 45%);
+  --season-card: linear-gradient(135deg, #fff0c2, #fff8ee 50%, #ffe0cc);
+}
+html.dark[data-season="midautumn"] {
+  --season-bg: radial-gradient(circle at 88% 4%, #5a4a16 0, transparent 20%), radial-gradient(circle at 10% 0%, #3a2416 0, transparent 36%),
+    radial-gradient(circle at 50% 120%, #221d3d 0, transparent 45%);
+  --season-card: linear-gradient(135deg, #3a2e16, #24202a 50%, #3a2416);
+}
+html[data-season="halloween"] {
+  --season-bg: radial-gradient(circle at 8% 0%, #ffe2c2 0, transparent 38%), radial-gradient(circle at 92% 8%, #e6dcff 0, transparent 34%);
+  --season-card: linear-gradient(135deg, #ffe2c2, #fff7ee 50%, #e6dcff);
+}
+html.dark[data-season="halloween"] {
+  --season-bg: radial-gradient(circle at 8% 0%, #3d2410 0, transparent 40%), radial-gradient(circle at 92% 8%, #2a1f45 0, transparent 36%);
+  --season-card: linear-gradient(135deg, #3d2410, #221f2a 50%, #2a1f45);
+}
+html[data-season="teacher"] {
+  --season-bg: radial-gradient(circle at 8% 0%, #dff1ff 0, transparent 38%), radial-gradient(circle at 92% 8%, #fff1c2 0, transparent 34%);
+  --season-card: linear-gradient(135deg, #dff1ff, #f7fbff 50%, #fff1c2);
+}
+html.dark[data-season="teacher"] {
+  --season-bg: radial-gradient(circle at 8% 0%, #1c2a3a 0, transparent 40%), radial-gradient(circle at 92% 8%, #3a2e16 0, transparent 34%);
+  --season-card: linear-gradient(135deg, #1c2a3a, #20232b 50%, #3a2e16);
+}
+.season-card {
+  background: var(--season-card, var(--surface));
+}
+
+@keyframes season-fall {
+  from {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin));
+  }
+}
+@keyframes season-rise {
+  from {
+    transform: translate3d(0, 112vh, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(calc(var(--drift) / 2), 50vh, 0) rotate(6deg);
+  }
+  to {
+    transform: translate3d(var(--drift), -14vh, 0) rotate(-6deg);
+  }
+}
+.season-fall,
+.season-rise {
+  top: 0;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.season-fall {
+  animation-name: season-fall;
+}
+.season-rise {
+  animation-name: season-rise;
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-layer {
+    display: none;
+  }
+}

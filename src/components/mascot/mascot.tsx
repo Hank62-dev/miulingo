@@ -5,6 +5,7 @@ import { AnimatePresence, motion, type Transition } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { SKINS, type MascotConfig, type MascotMood } from "./mascot-data";
 import { Accessory, EYE_L, EYE_R } from "./accessories";
+import { useSeason } from "@/components/season/season";
 
 type Props = {
   mood?: MascotMood;
@@ -15,6 +16,8 @@ type Props = {
   message?: string | null;
   bubbleSide?: "left" | "right" | "top";
   className?: string;
+  /** Wear the holiday accessory when nothing is equipped (default true). */
+  seasonal?: boolean;
 };
 
 const MOOD_LABEL: Record<MascotMood, string> = {
@@ -57,9 +60,11 @@ function transitionFor(mood: MascotMood): Transition {
  * Framer Motion: squash-and-stretch per mood, little effects, accessories
  * layered on top and fur colours applied as filters.
  */
-export function Mascot({ mood = "idle", config = { skin: "default", accessory: "none" }, size = 160, message, bubbleSide = "top", className }: Props) {
+export function Mascot({ mood = "idle", config = { skin: "default", accessory: "none" }, size = 160, message, bubbleSide = "top", className, seasonal = true }: Props) {
   const skin = SKINS[config.skin] ?? SKINS.default;
-  const accessory = mood === "listening" && config.accessory === "none" ? "headphones" : config.accessory;
+  const season = useSeason();
+  const accessory =
+    config.accessory !== "none" ? config.accessory : mood === "listening" ? "headphones" : seasonal && season ? season.accessory : "none";
   const height = size * 1.1;
 
   return (
