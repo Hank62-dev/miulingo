@@ -1,0 +1,106 @@
+[
+  {
+    "slug": "coffee-shop-order",
+    "title": "Gọi cà phê buổi sáng",
+    "description": "Linh gọi đồ uống ở một quán cà phê nhỏ. Nghe cách hỏi size, đá và thanh toán.",
+    "level": "Beginner",
+    "category": "Đời sống",
+    "cover_emoji": "☕",
+    "lines": [
+      ["Barista", "Good morning! What can I get for you today?", "Chào buổi sáng! Hôm nay tôi lấy gì cho bạn nhé?"],
+      ["Linh", "Hi! Can I have an iced latte, please?", "Chào anh! Cho tôi một ly latte đá nhé?"],
+      ["Barista", "Sure. Would you like a small, medium or large?", "Được ạ. Bạn muốn cỡ nhỏ, vừa hay lớn?"],
+      ["Linh", "A medium, please. And less ice, if possible.", "Cỡ vừa nhé. Và ít đá nếu được."],
+      ["Barista", "No problem. Do you want any sugar or syrup?", "Không vấn đề gì. Bạn có muốn thêm đường hay siro không?"],
+      ["Linh", "Just a little vanilla syrup, thanks.", "Chỉ một chút siro vani thôi, cảm ơn."],
+      ["Barista", "Is that for here or to go?", "Bạn uống tại đây hay mang đi?"],
+      ["Linh", "To go, please. I'm running a bit late.", "Mang đi nhé. Tôi đang hơi trễ."],
+      ["Barista", "That'll be four dollars and fifty cents.", "Tổng cộng bốn đô năm mươi xu."],
+      ["Linh", "Here you go. Can I pay by card?", "Gửi anh. Tôi trả bằng thẻ được không?"],
+      ["Barista", "Of course. Your drink will be ready in two minutes.", "Tất nhiên rồi. Đồ uống của bạn sẽ xong trong hai phút."],
+      ["Linh", "Great, thank you so much!", "Tuyệt quá, cảm ơn anh nhiều!"]
+    ]
+  },
+  {
+    "slug": "asking-directions-london",
+    "title": "Hỏi đường ở London",
+    "description": "Minh bị lạc khi đi tìm bảo tàng. Học cách hỏi và chỉ đường lịch sự.",
+    "level": "Beginner",
+    "category": "Du lịch",
+    "cover_emoji": "🗺️",
+    "lines": [
+      ["Minh", "Excuse me, sorry to bother you.", "Xin lỗi, phiền chị một chút."],
+      ["Woman", "No worries. How can I help?", "Không sao đâu. Tôi giúp gì được cho bạn?"],
+      ["Minh", "I'm looking for the British Museum. Is it far from here?", "Tôi đang tìm Bảo tàng Anh. Nó có xa đây không?"],
+      ["Woman", "Not really. It's about a ten-minute walk.", "Không xa lắm. Đi bộ khoảng mười phút."],
+      ["Woman", "Go straight ahead and turn left at the traffic lights.", "Đi thẳng rồi rẽ trái ở chỗ đèn giao thông."],
+      ["Minh", "Turn left at the traffic lights. Got it.", "Rẽ trái ở đèn giao thông. Tôi hiểu rồi."],
+      ["Woman", "Then walk past the bookshop. The museum is on your right.", "Sau đó đi qua hiệu sách. Bảo tàng ở bên tay phải bạn."],
+      ["Minh", "Is there a bus I can take instead?", "Có xe buýt nào tôi có thể đi thay không?"],
+      ["Woman", "You could, but walking is honestly faster at this time of day.", "Có, nhưng giờ này đi bộ thật ra còn nhanh hơn."],
+      ["Minh", "Thank you so much. You've been really helpful.", "Cảm ơn chị rất nhiều. Chị giúp tôi nhiều lắm."],
+      ["Woman", "You're welcome. Enjoy the museum!", "Không có gì. Chúc bạn tham quan vui vẻ!"]
+    ]
+  },
+  {
+    "slug": "airport-check-in",
+    "title": "Làm thủ tục ở sân bay",
+    "description": "Check-in, gửi hành lý và chọn chỗ ngồi trước chuyến bay quốc tế.",
+    "level": "Intermediate",
+    "category": "Du lịch",
+    "cover_emoji": "✈️",
+    "lines": [
+      ["Agent", "Good afternoon. May I see your passport and ticket, please?", "Chào buổi chiều. Cho tôi xem hộ chiếu và vé của anh được không?"],
+      ["Nam", "Sure, here they are. I'm flying to Singapore.", "Vâng, đây ạ. Tôi bay đi Singapore."],
+      ["Agent", "Thank you. Are you checking in any bags today?", "Cảm ơn anh. Hôm nay anh có ký gửi hành lý không?"],
+      ["Nam", "Just this one suitcase.", "Chỉ một vali này thôi."],
+      ["Agent", "Please place it on the scale. Did you pack it yourself?", "Anh đặt nó lên cân nhé. Anh có tự xếp đồ không?"],
+      ["Nam", "Yes, I did. There's nothing dangerous inside.", "Có, tôi tự xếp. Bên trong không có gì nguy hiểm."],
+      ["Agent", "Would you prefer a window seat or an aisle seat?", "Anh thích ghế cạnh cửa sổ hay ghế cạnh lối đi?"],
+      ["Nam", "A window seat, please. I love watching the clouds.", "Ghế cửa sổ nhé. Tôi thích ngắm mây."],
+      ["Agent", "Here's your boarding pass. Boarding starts at gate twelve at three fifteen.", "Thẻ lên máy bay của anh đây. Lên máy bay ở cổng mười hai lúc ba giờ mười lăm."],
+      ["Nam", "Is the flight on time?", "Chuyến bay có đúng giờ không?"],
+      ["Agent", "Yes, it's on schedule. Have a pleasant flight!", "Có, đúng lịch trình. Chúc anh chuyến bay vui vẻ!"]
+    ]
+  },
+  {
+    "slug": "job-interview-it",
+    "title": "Phỏng vấn xin việc IT",
+    "description": "Mai phỏng vấn vị trí lập trình viên front-end. Nghe cách giới thiệu kinh nghiệm và điểm mạnh.",
+    "level": "Advanced",
+    "category": "Công việc",
+    "cover_emoji": "💼",
+    "lines": [
+      ["Interviewer", "Thanks for coming in, Mai. Could you tell me a little about yourself?", "Cảm ơn Mai đã đến. Em có thể giới thiệu đôi chút về bản thân không?"],
+      ["Mai", "Of course. I'm a front-end developer with three years of experience.", "Dạ vâng. Em là lập trình viên front-end với ba năm kinh nghiệm."],
+      ["Mai", "I mostly work with React and TypeScript, and I really enjoy building user interfaces.", "Em chủ yếu làm với React và TypeScript, và em rất thích xây dựng giao diện người dùng."],
+      ["Interviewer", "What was the most challenging project you've worked on?", "Dự án thử thách nhất em từng làm là gì?"],
+      ["Mai", "We rebuilt an online store that was very slow on mobile phones.", "Bọn em làm lại một cửa hàng trực tuyến chạy rất chậm trên điện thoại."],
+      ["Mai", "By optimizing images and loading code only when needed, we cut the loading time in half.", "Nhờ tối ưu hình ảnh và chỉ tải code khi cần, bọn em giảm thời gian tải xuống một nửa."],
+      ["Interviewer", "Impressive. How do you handle disagreements in a team?", "Ấn tượng đấy. Em xử lý bất đồng trong nhóm như thế nào?"],
+      ["Mai", "I try to listen first, then we compare the options with real data.", "Em cố gắng lắng nghe trước, sau đó cả nhóm so sánh các phương án bằng dữ liệu thực tế."],
+      ["Interviewer", "Great answer. Do you have any questions for us?", "Câu trả lời hay. Em có câu hỏi nào cho bọn anh không?"],
+      ["Mai", "Yes. What does a typical day look like for this team?", "Dạ có. Một ngày làm việc điển hình của nhóm này như thế nào ạ?"]
+    ]
+  },
+  {
+    "slug": "weekend-plans",
+    "title": "Kế hoạch cuối tuần",
+    "description": "Hai người bạn rủ nhau đi chơi. Luyện cách gợi ý, đồng ý và từ chối khéo.",
+    "level": "Intermediate",
+    "category": "Đời sống",
+    "cover_emoji": "🎬",
+    "lines": [
+      ["Anna", "Hey, do you have any plans for the weekend?", "Này, cuối tuần cậu có kế hoạch gì chưa?"],
+      ["Tom", "Not yet. I was thinking of staying home and relaxing.", "Chưa. Tớ định ở nhà nghỉ ngơi."],
+      ["Anna", "How about watching a movie on Saturday evening?", "Thế tối thứ Bảy đi xem phim không?"],
+      ["Tom", "Sounds fun! Which movie do you have in mind?", "Nghe vui đấy! Cậu định xem phim nào?"],
+      ["Anna", "There's a new animated film everyone is talking about.", "Có một bộ phim hoạt hình mới ai cũng đang bàn tán."],
+      ["Tom", "I'd love to, but I promised to help my mom on Saturday.", "Tớ rất muốn, nhưng tớ đã hứa giúp mẹ vào thứ Bảy rồi."],
+      ["Anna", "No problem. What about Sunday afternoon instead?", "Không sao. Vậy chiều Chủ nhật thì sao?"],
+      ["Tom", "Sunday works perfectly. Let's grab some bubble tea first.", "Chủ nhật được đấy. Mình đi uống trà sữa trước nhé."],
+      ["Anna", "Deal! I'll book the tickets tonight.", "Chốt! Tối nay tớ sẽ đặt vé."],
+      ["Tom", "Awesome. See you on Sunday!", "Tuyệt. Hẹn gặp cậu Chủ nhật nhé!"]
+    ]
+  }
+]

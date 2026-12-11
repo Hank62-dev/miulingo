@@ -58,7 +58,7 @@ src/
 
 - [x] Sprint 1 — Nền tảng, xác thực, theme Hồng/Trắng/Đen, mascot 2D
 - [x] Sprint 2 — Từ vựng SM-2 & 4 chế độ học
-- [ ] Sprint 3 — Video phụ đề song ngữ, tra từ, chép chính tả
+- [x] Sprint 3 — Video phụ đề song ngữ, tra từ, chép chính tả
 - [ ] Sprint 4 — Luyện nói AI với Gemini
 
 ## Hình ảnh
@@ -66,3 +66,11 @@ src/
 - `public/images/vocab-art/` — tranh minh hoạ phong cách game tạo bằng Canva AI, đã tách nền.
 - `public/images/vocab/` — ảnh tạm [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft) cho các từ chưa có tranh riêng.
 - Mascot Miu được vẽ bằng SVG trong `src/components/mascot/`.
+
+## Xem & Nghe (Sprint 3)
+
+- 5 bài hội thoại nguyên bản (`supabase/seed/stories.json` → `03_stories.sql`) đọc bằng giọng máy của trình duyệt, mỗi nhân vật một giọng.
+- Người học có thể thêm video YouTube riêng kèm phụ đề dán vào (SRT, VTT hoặc bản chép lời của YouTube). Nếu có `GEMINI_API_KEY`, phụ đề được tự dịch sang tiếng Việt.
+- Bấm vào từ bất kỳ để tra nghĩa (`/api/dictionary`: từ vựng của app → Free Dictionary API → Gemini theo ngữ cảnh / MyMemory), lưu vào sổ tay.
+- Phím tắt: Space phát/dừng, ←/→ đổi câu, R nghe lại, L lặp câu, S đổi phụ đề.
+- Chép chính tả theo từng đoạn 8 câu, chấm theo từ (căn chỉnh LCS).

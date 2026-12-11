@@ -211,7 +211,11 @@ export type Database = {
           subtitles: Json;
           thumbnail_url: string | null;
           title: string;
-          youtube_id: string;
+          youtube_id: string | null;
+          source: string;
+          created_by: string | null;
+          is_public: boolean;
+          cover_emoji: string | null;
         },
         {
           category?: string | null;
@@ -223,8 +227,31 @@ export type Database = {
           subtitles: Json;
           thumbnail_url?: string | null;
           title: string;
-          youtube_id: string;
+          youtube_id?: string | null;
+          source?: string;
+          created_by?: string | null;
+          is_public?: boolean;
+          cover_emoji?: string | null;
         }
+      >;
+      video_progress: Table<
+        {
+          user_id: string;
+          video_id: string;
+          watched_lines: number;
+          best_dictation: number | null;
+          completed_at: string | null;
+          updated_at: string;
+        },
+        {
+          user_id: string;
+          video_id: string;
+          watched_lines?: number;
+          best_dictation?: number | null;
+          completed_at?: string | null;
+          updated_at?: string;
+        },
+        [FK<"video_progress_user_id_fkey", "user_id", "profiles">, FK<"video_progress_video_id_fkey", "video_id", "videos">]
       >;
       vocabularies: Table<
         {
