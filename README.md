@@ -59,7 +59,7 @@ src/
 - [x] Sprint 1 — Nền tảng, xác thực, theme Hồng/Trắng/Đen, mascot 2D
 - [x] Sprint 2 — Từ vựng SM-2 & 4 chế độ học
 - [x] Sprint 3 — Video phụ đề song ngữ, tra từ, chép chính tả
-- [ ] Sprint 4 — Luyện nói AI với Gemini
+- [x] Sprint 4 — Luyện nói AI với Gemini
 
 ## Hình ảnh
 
@@ -74,3 +74,10 @@ src/
 - Bấm vào từ bất kỳ để tra nghĩa (`/api/dictionary`: từ vựng của app → Free Dictionary API → Gemini theo ngữ cảnh / MyMemory), lưu vào sổ tay.
 - Phím tắt: Space phát/dừng, ←/→ đổi câu, R nghe lại, L lặp câu, S đổi phụ đề.
 - Chép chính tả theo từng đoạn 8 câu, chấm theo từ (căn chỉnh LCS).
+
+## Luyện nói AI, cửa hàng, xếp hạng (Sprint 4)
+
+- 6 tình huống nhập vai (`src/lib/scenarios.ts`). Ghi âm bằng MediaRecorder → `/api/speak` → Gemini nghe trực tiếp file âm thanh, trả JSON gồm câu trả lời, bản dịch, điểm, lỗi sai, cách nói tự nhiên hơn và mẹo phát âm.
+- Nút gợi ý trả về 3 câu mẫu; có thể gõ thay vì nói. Mỗi lượt gọi AI trừ quota ngày (`AI_DAILY_LIMIT`, hàm `consume_ai_quota`).
+- Cửa hàng phụ kiện / bộ lông cho Miu (`supabase/seed/04_shop.sql`), mua và trang bị qua RPC `buy_item` / `equip_item`.
+- Bảng xếp hạng XP 7 ngày, hồ sơ với thống kê, lịch hoạt động 12 tuần, đổi tên và mục tiêu ngày.

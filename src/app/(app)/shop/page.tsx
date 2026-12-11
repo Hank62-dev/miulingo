@@ -1,7 +1,11 @@
-import { ComingSoon } from "@/components/coming-soon";
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { ShopView, type ShopItem } from "@/components/shop/shop-view";
 
-export const metadata = { title: "Cửa hàng" };
+export const metadata: Metadata = { title: "Cửa hàng" };
 
-export default function Page() {
-  return <ComingSoon title="Cửa hàng" desc="Sắm phụ kiện cho Miu bằng xu kiếm được." />;
+export default async function ShopPage() {
+  const supabase = await createClient();
+  const { data } = await supabase.from("shop_items").select("id, name, description, category, price, emoji").order("sort_order");
+  return <ShopView items={(data ?? []) as ShopItem[]} />;
 }
