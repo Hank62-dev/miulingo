@@ -272,3 +272,8 @@ html.dark[data-season="teacher"] {
     display: none;
   }
 }
+@media (max-width: 640px) {
+  .season-layer > span:nth-child(2n) {
+    display: none;
+  }
+}

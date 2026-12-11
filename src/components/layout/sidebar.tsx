@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
-import { LogOut, PanelLeftClose, PanelLeftOpen, User, Volume2, VolumeX } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { LayoutGrid, LogOut, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X } from "lucide-react";
+import { InstallApp } from "./install-app";
 import { NAV_ITEMS } from "./nav-items";
 import { Logo } from "./logo";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -97,33 +99,133 @@ export function Sidebar() {
   );
 }
 
+const MORE_ITEMS = [
+  { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-[#fff0f5] dark:bg-[#2e1d26]" },
+  { href: "/leaderboard", label: "Bảng xếp hạng", icon: Trophy, tint: "bg-[#fff7e8] dark:bg-[#2e2718]" },
+  { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-[#f5f0ff] dark:bg-[#26213a]" },
+  { href: "/learn/notebook", label: "Sổ tay", icon: NotebookPen, tint: "bg-[#eefbf5] dark:bg-[#1c2c26]" },
+];
+
 export function MobileNav() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const muted = useUserStore((s) => s.muted);
+  const toggleMuted = useUserStore((s) => s.toggleMuted);
+  const moreActive = MORE_ITEMS.some((m) => pathname === m.href || pathname.startsWith(m.href + "/"));
+
   return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
-      aria-label="Điều hướng chính"
-    >
-      <ul className="grid grid-cols-5">
-        {NAV_ITEMS.filter((i) => i.mobile).map((item) => {
-          const active = pathname === item.href || pathname.startsWith(item.href + "/");
-          const Icon = item.icon;
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold", active ? "text-pink" : "text-ink-soft")}
-              >
-                <motion.span animate={{ y: active ? -2 : 0, scale: active ? 1.12 : 1 }}>
-                  <Icon className="h-6 w-6" strokeWidth={2.5} />
-                </motion.span>
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <>
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        aria-label="Điều hướng chính"
+      >
+        <ul className="grid grid-cols-5">
+          {NAV_ITEMS.filter((i) => i.mobile).map((item) => {
+            const active = pathname === item.href || (pathname.startsWith(item.href + "/") && !moreActive);
+            const Icon = item.icon;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold", active ? "text-pink" : "text-ink-soft")}
+                >
+                  <span className={cn("grid h-8 w-12 place-items-center rounded-full transition-colors", active && "bg-pink-soft")}>
+                    <Icon className="h-[22px] w-[22px]" strokeWidth={2.5} />
+                  </span>
+                  <span className="max-w-full truncate px-0.5">{item.label.replace("Luyện nói AI", "Luyện nói")}</span>
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              className={cn("flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-bold", moreActive || open ? "text-pink" : "text-ink-soft")}
+            >
+              <span className={cn("grid h-8 w-12 place-items-center rounded-full transition-colors", (moreActive || open) && "bg-pink-soft")}>
+                <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={2.5} />
+              </span>
+              Thêm
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.div
+              className="fixed inset-0 z-50 bg-black/40 lg:hidden"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setOpen(false)}
+            />
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Thêm"
+              className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-2 border-b-0 border-line bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 lg:hidden"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", stiffness: 420, damping: 38 }}
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0, bottom: 0.6 }}
+              onDragEnd={(_, info) => info.offset.y > 80 && setOpen(false)}
+            >
+              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line/20" />
+              <div className="flex items-center justify-between">
+                <p className="font-display text-lg font-extrabold">Thêm</p>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="grid h-9 w-9 place-items-center rounded-xl border-2 border-line bg-surface"
+                  aria-label="Đóng"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                {MORE_ITEMS.map((m) => (
+                  <Link
+                    key={m.href}
+                    href={m.href}
+                    onClick={() => setOpen(false)}
+                    className={cn("flex items-center gap-3 rounded-2xl border-2 border-line p-3 font-display font-extrabold", m.tint)}
+                  >
+                    <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-line bg-surface text-pink">
+                      <m.icon className="h-5 w-5" strokeWidth={2.5} />
+                    </span>
+                    {m.label}
+                  </Link>
+                ))}
+              </div>
+              <InstallApp />
+              <div className="mt-3 flex items-center gap-2">
+                <ThemeToggle />
+                <button
+                  type="button"
+                  onClick={toggleMuted}
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-3 text-sm font-bold shadow-brut-sm"
+                >
+                  {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />} {muted ? "Bật âm thanh" : "Tắt âm thanh"}
+                </button>
+                <form action={signOut} className="ml-auto">
+                  <button type="submit" className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-pink-faint">
+                    <LogOut className="h-4 w-4" /> Đăng xuất
+                  </button>
+                </form>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

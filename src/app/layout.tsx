@@ -20,9 +20,14 @@ export const metadata: Metadata = {
   description:
     "Học từ vựng bằng mini-game, luyện nghe qua video phụ đề song ngữ và luyện nói 1-1 với AI. Cùng mèo Miu mỗi ngày!",
   applicationName: "MiuLingo",
+  appleWebApp: { capable: true, title: "MiuLingo", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#111111" },

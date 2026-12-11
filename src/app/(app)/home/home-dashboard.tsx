@@ -117,7 +117,7 @@ export function HomeDashboard({
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <section className="card relative overflow-hidden bg-gradient-to-br from-[#ffe1ec] via-[#fff1f5] to-[#efe6ff] p-6 dark:from-[#3a1f2c] dark:via-[#26202b] dark:to-[#2a2440] sm:p-8">
+      <section className="card relative overflow-hidden bg-gradient-to-br from-[#ffe1ec] via-[#fff1f5] to-[#efe6ff] p-5 dark:from-[#3a1f2c] dark:via-[#26202b] dark:to-[#2a2440] sm:p-8">
         <Blob className="-right-10 -top-16 h-56 w-56 bg-white/70 dark:bg-white/5" />
         <Blob className="-bottom-20 left-1/3 h-48 w-48 bg-[#ffd0e1] dark:bg-pink/10" />
         <Twinkles />
@@ -175,10 +175,17 @@ export function HomeDashboard({
             </div>
           </div>
 
-          <div className="relative flex flex-col items-center" onPointerEnter={() => say("wave", tip, 2400)}>
-            <Mascot mood={goalDone ? "happy" : "wave"} config={user.mascot} size={210} message={tip} bubbleSide="left" />
+          <div className="relative order-first flex flex-col items-center max-md:mt-10 md:order-none" onPointerEnter={() => say("wave", tip, 2400)}>
+            <Mascot
+              mood={goalDone ? "happy" : "wave"}
+              config={user.mascot}
+              size={210}
+              message={tip}
+              bubbleSide="left"
+              className="max-md:!h-[150px] max-md:!w-[136px]"
+            />
             {/* little cloud to stand on */}
-            <div className="-mt-6 h-8 w-48 rounded-[50%] bg-white shadow-[0_6px_0_rgba(0,0,0,0.06)] dark:bg-white/10" aria-hidden />
+            <div className="-mt-6 h-8 w-48 rounded-[50%] max-md:-mt-4 max-md:h-6 max-md:w-32 bg-white shadow-[0_6px_0_rgba(0,0,0,0.06)] dark:bg-white/10" aria-hidden />
           </div>
         </div>
       </section>

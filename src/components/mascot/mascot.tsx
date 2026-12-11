@@ -80,8 +80,8 @@ export function Mascot({ mood = "idle", config = { skin: "default", accessory: "
             className={cn(
               "absolute z-10 w-max max-w-[220px] rounded-2xl border-2 border-line bg-surface px-3 py-2 text-sm font-semibold text-ink shadow-brut-sm",
               bubbleSide === "top" && "bottom-[100%] left-1/2 mb-1 -translate-x-1/2",
-              bubbleSide === "right" && "left-[88%] top-2",
-              bubbleSide === "left" && "right-[88%] top-2",
+              bubbleSide === "right" && "left-[88%] top-2 max-md:bottom-[100%] max-md:left-1/2 max-md:top-auto max-md:mb-1 max-md:-translate-x-1/2",
+              bubbleSide === "left" && "right-[88%] top-2 max-md:bottom-[100%] max-md:right-auto max-md:left-1/2 max-md:top-auto max-md:mb-1 max-md:-translate-x-1/2",
             )}
             role="status"
           >

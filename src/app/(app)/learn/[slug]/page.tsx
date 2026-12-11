@@ -57,18 +57,18 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
         <h2 id="modes" className="mb-3 font-display text-xl font-extrabold">
           Chọn cách học
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {GAME_MODES.map((m) => (
             <Link
               key={m.id}
               href={`/learn/${deck.slug}/${m.id}`}
-              className="card group flex flex-col p-5 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-lg"
+              className="card group flex flex-col p-4 transition-transform sm:p-5 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-lg"
             >
               <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line", m.color)} aria-hidden>
                 <ModeIcon id={m.id} className="h-6 w-6" />
               </span>
-              <h3 className="mt-4 font-display text-lg font-extrabold">{m.title}</h3>
-              <p className="mt-1 flex-1 text-sm text-ink-soft">{m.desc}</p>
+              <h3 className="mt-3 font-display text-base font-extrabold leading-tight sm:mt-4 sm:text-lg">{m.title}</h3>
+              <p className="mt-1 line-clamp-3 flex-1 text-xs text-ink-soft sm:text-sm">{m.desc}</p>
               <span className="mt-4 inline-flex items-center gap-1 font-display text-sm font-bold text-pink">
                 Chơi ngay <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>

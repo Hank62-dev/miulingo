@@ -243,14 +243,15 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h1 className="truncate font-display text-xl font-extrabold">
               <span className="inline-flex items-center gap-2"><ScenarioIcon id={scenario.id} className="h-5 w-5 text-pink" /> {scenario.title}</span>
             </h1>
             <LevelBadge level={scenario.level} />
           </div>
+          <Mascot mood={mood} config={mascot} size={60} className="shrink-0 lg:hidden" />
         </div>
-        <div className="card bg-dots flex justify-center py-4">
+        <div className="card bg-dots hidden justify-center py-4 lg:flex">
           <Mascot mood={mood} config={mascot} size={150} track={status === "idle"} />
         </div>
         <div className="card p-4">
@@ -280,7 +281,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
       </aside>
 
       {/* Right: chat */}
-      <section className="card flex h-[calc(100dvh-9rem)] min-h-[520px] flex-col overflow-hidden p-0">
+      <section className="card flex h-[calc(100dvh-13rem)] min-h-[460px] flex-col overflow-hidden p-0 lg:h-[calc(100dvh-9rem)] lg:min-h-[520px]">
         {!aiReady && (
           <div className="border-b-2 border-line bg-gold-soft px-4 py-2 text-sm font-semibold">
             Máy chủ chưa có GEMINI_API_KEY nên AI chưa trả lời được. Bạn vẫn xem được tình huống mẫu.

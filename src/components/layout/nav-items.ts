@@ -7,6 +7,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/learn", label: "Từ vựng", icon: BookOpen, mobile: true },
   { href: "/watch", label: "Xem & Nghe", icon: Clapperboard, mobile: true },
   { href: "/speak", label: "Luyện nói AI", icon: MessageCircleHeart, mobile: true },
-  { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, mobile: true },
+  { href: "/shop", label: "Cửa hàng", icon: ShoppingBag },
   { href: "/leaderboard", label: "Bảng xếp hạng", icon: Trophy },
 ];

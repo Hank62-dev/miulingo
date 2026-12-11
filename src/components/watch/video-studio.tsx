@@ -237,7 +237,7 @@ function StoryStage({
   const line = player.index >= 0 ? video.lines[player.index] : null;
   const speakerIdx = line?.speaker ? player.cast.indexOf(line.speaker) : -1;
   return (
-    <div className="card bg-dots relative flex aspect-video flex-col items-center justify-center gap-4 overflow-hidden p-6 text-center">
+    <div className="card bg-dots relative flex min-h-[280px] flex-col items-center justify-center gap-4 overflow-hidden p-5 text-center sm:aspect-video sm:min-h-0 sm:p-6">
       <div className="flex items-end gap-4" aria-hidden>
         {player.cast.map((name, i) => {
           const talking = player.playing && name === line?.speaker;
