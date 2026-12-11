@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Coins, Loader2, Lock, Sparkles } from "lucide-react";
 import { buyItem, equipItem } from "@/app/actions/shop";
 import { Mascot } from "@/components/mascot/mascot";
+import { ItemIcon } from "@/components/mascot/accessories";
 import { burstConfetti } from "@/components/layout/reward-overlay";
 import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
@@ -131,8 +132,8 @@ export function ShopView({ items }: { items: ShopItem[] }) {
                   className="flex items-center gap-3 text-left"
                   aria-label={`Thử ${item.name}`}
                 >
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-line bg-surface text-3xl">
-                    {item.emoji}
+                  <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-line bg-pink-faint text-ink">
+                    <ItemIcon id={item.id} category={item.category} size={item.category === "skin" ? 52 : 44} />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-display font-extrabold leading-tight">{item.name}</span>

@@ -1,0 +1,176 @@
+import Image from "next/image";
+import { SKINS } from "./mascot-data";
+
+// Eye centres of the mascot head, shared so glasses sit exactly on the eyes.
+export const EYE_L = { x: 72, y: 100 };
+export const EYE_R = { x: 128, y: 100 };
+
+const PINK = "#ff5c9a";
+const PINK_LIGHT = "#ffb3d1";
+const GOLD = "#ffc83d";
+const GOLD_DARK = "#e89a00";
+
+/** Accessories drawn in the mascot's 200×220 coordinate space, on top of the head. */
+export function Accessory({ id, line }: { id: string; line: string }) {
+  const s = { stroke: line, strokeWidth: 3, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+  switch (id) {
+    case "bow":
+      return (
+        <g transform="translate(140 44) rotate(18)">
+          {/* tails */}
+          <path d="M-3 4 L-10 24 L-3 20 L2 26 L4 6 Z" fill={PINK} {...s} />
+          <path d="M3 4 L12 22 L5 19 L1 26" fill={PINK} {...s} />
+          {/* loops */}
+          <path d="M0 0 C -10 -18, -30 -16, -28 0 C -30 14, -10 14, 0 0 Z" fill={PINK} {...s} />
+          <path d="M0 0 C 10 -18, 30 -16, 28 0 C 30 14, 10 14, 0 0 Z" fill={PINK} {...s} />
+          <path d="M-8 -2 C -14 -8, -22 -8, -22 -2" fill="none" stroke={PINK_LIGHT} strokeWidth="3" strokeLinecap="round" />
+          <path d="M8 -2 C 14 -8, 22 -8, 22 -2" fill="none" stroke={PINK_LIGHT} strokeWidth="3" strokeLinecap="round" />
+          {/* knot */}
+          <ellipse cx="0" cy="0" rx="7" ry="8" fill="#ff7fb0" {...s} />
+          <circle cx="-2" cy="-3" r="2" fill="#fff" opacity="0.8" />
+          {/* polka dots */}
+          <circle cx="-18" cy="-4" r="2" fill="#fff" opacity="0.85" />
+          <circle cx="18" cy="2" r="2" fill="#fff" opacity="0.85" />
+        </g>
+      );
+    case "flower":
+      return (
+        <g transform="translate(56 46)">
+          {[0, 72, 144, 216, 288].map((a) => (
+            <path
+              key={a}
+              d="M0 0 C -9 -6, -10 -18, -4 -22 L0 -18 L4 -22 C 10 -18, 9 -6, 0 0 Z"
+              fill="#ffd3e3"
+              transform={`rotate(${a})`}
+              {...s}
+              strokeWidth={2.5}
+            />
+          ))}
+          {[0, 72, 144, 216, 288].map((a) => (
+            <path key={`v${a}`} d="M0 -4 L0 -12" stroke="#ff7fb0" strokeWidth="2" strokeLinecap="round" transform={`rotate(${a})`} />
+          ))}
+          <circle r="5" fill={GOLD} stroke={line} strokeWidth="2.5" />
+          <circle cx="-1.5" cy="-1.5" r="1.4" fill="#fff" />
+        </g>
+      );
+    case "glasses":
+      return (
+        <g>
+          {[EYE_L, EYE_R].map((e) => (
+            <g key={e.x}>
+              <circle cx={e.x} cy={e.y} r="20" fill="#ffffff" fillOpacity="0.22" stroke={PINK} strokeWidth="5" />
+              <circle cx={e.x} cy={e.y} r="20" fill="none" stroke={line} strokeWidth="1.6" opacity="0.6" />
+              <path d={`M${e.x - 12} ${e.y - 9} Q${e.x - 6} ${e.y - 15} ${e.x + 1} ${e.y - 15}`} stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.8" />
+            </g>
+          ))}
+          <path d={`M${EYE_L.x + 20} ${EYE_L.y - 3} Q100 ${EYE_L.y - 10} ${EYE_R.x - 20} ${EYE_R.y - 3}`} fill="none" stroke={PINK} strokeWidth="4.5" strokeLinecap="round" />
+        </g>
+      );
+    case "sunglasses":
+      // heart-shaped shades
+      return (
+        <g>
+          {[EYE_L, EYE_R].map((e) => (
+            <g key={e.x} transform={`translate(${e.x} ${e.y - 12})`}>
+              <path d="M0 4 C -4 -8, -24 -8, -22 6 C -20 16, -6 22, 0 30 C 6 22, 20 16, 22 6 C 24 -8, 4 -8, 0 4 Z" fill="#3b1530" {...s} />
+              <path d="M-14 2 C -10 -2, -6 -1, -4 3" stroke="#ff8fbf" strokeWidth="3" fill="none" strokeLinecap="round" />
+              <circle cx="10" cy="4" r="2" fill="#ff8fbf" />
+            </g>
+          ))}
+          <path d={`M${EYE_L.x + 20} ${EYE_L.y - 8} Q100 ${EYE_L.y - 14} ${EYE_R.x - 20} ${EYE_R.y - 8}`} fill="none" stroke={line} strokeWidth="4" strokeLinecap="round" />
+        </g>
+      );
+    case "cap":
+      return (
+        <g>
+          {/* brim */}
+          <path d="M112 46 C 140 36, 172 40, 186 54 C 170 60, 140 58, 118 56 Z" fill="#ff8fbf" {...s} />
+          {/* crown of the cap */}
+          <path d="M44 58 C 44 22, 156 22, 156 58 C 120 50, 80 50, 44 58 Z" fill={PINK} {...s} />
+          <path d="M100 26 L100 54" stroke={line} strokeWidth="2" opacity="0.35" />
+          <path d="M60 44 C 66 34, 76 30, 84 29" stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.6" />
+          <circle cx="100" cy="25" r="5" fill="#fff" {...s} strokeWidth={2.5} />
+          {/* little heart logo */}
+          <path d="M124 42 c -1 -3 -6 -3 -6 1 c 0 3 4 5 6 7 c 2 -2 6 -4 6 -7 c 0 -4 -5 -4 -6 -1 z" fill="#fff" />
+        </g>
+      );
+    case "headphones":
+      return (
+        <g>
+          <path d="M30 104 C 24 30, 176 30, 170 104" fill="none" stroke={line} strokeWidth="11" strokeLinecap="round" />
+          <path d="M30 104 C 24 30, 176 30, 170 104" fill="none" stroke={PINK_LIGHT} strokeWidth="6" strokeLinecap="round" />
+          {/* tiny cat ears on the band */}
+          <path d="M70 36 L74 22 L84 32 Z" fill={PINK} {...s} strokeWidth={2.5} />
+          <path d="M130 36 L126 22 L116 32 Z" fill={PINK} {...s} strokeWidth={2.5} />
+          {[24, 176].map((x) => (
+            <g key={x}>
+              <rect x={x - 12} y="88" width="24" height="38" rx="12" fill={PINK} {...s} />
+              <rect x={x - 6} y="94" width="12" height="26" rx="6" fill="#fff" opacity="0.85" />
+              <circle cx={x} cy="107" r="3" fill={PINK_LIGHT} />
+            </g>
+          ))}
+        </g>
+      );
+    case "crown":
+      return (
+        <g transform="translate(100 30) rotate(-8)">
+          <path d="M-30 14 L-34 -18 L-16 -2 L0 -26 L16 -2 L34 -18 L30 14 Z" fill={GOLD} {...s} />
+          <path d="M-30 14 L30 14 L29 22 L-29 22 Z" fill={GOLD_DARK} {...s} />
+          {[-34, 0, 34].map((x, i) => (
+            <circle key={x} cx={x} cy={[-18, -26, -18][i]} r="4" fill="#fff" {...s} strokeWidth={2} />
+          ))}
+          <path d="M0 2 l5 6 l-5 6 l-5 -6 z" fill="#ff4d8d" {...s} strokeWidth={2} />
+          <circle cx="-17" cy="10" r="3.2" fill="#7cc8ff" stroke={line} strokeWidth="1.8" />
+          <circle cx="17" cy="10" r="3.2" fill="#7cc8ff" stroke={line} strokeWidth="1.8" />
+          <path d="M-24 6 L-26 -8" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+/** Where each accessory sits in the mascot's coordinate space — used to frame it as a shop icon. */
+const ICON_BOX: Record<string, string> = {
+  bow: "104 8 72 72",
+  flower: "26 16 60 60",
+  glasses: "44 64 112 72",
+  sunglasses: "44 62 112 76",
+  cap: "38 10 152 60",
+  headphones: "6 20 188 112",
+  crown: "60 -6 80 64",
+};
+
+/** A shop icon: the accessory itself, or the cat's face in that fur colour. */
+export function ItemIcon({ id, category, size = 56 }: { id: string; category: "accessory" | "skin"; size?: number }) {
+  if (category === "skin") {
+    const skin = SKINS[id] ?? SKINS.default;
+    // The cat's face, cropped from the illustration and recoloured into this fur.
+    return (
+      <span className="relative inline-block overflow-hidden" style={{ width: size, height: size }} aria-hidden>
+        <Image
+          src="/images/mascot/miu-wave.webp"
+          alt=""
+          width={576}
+          height={720}
+          sizes={`${size * 2}px`}
+          className="absolute max-w-none"
+          style={{ width: size * 1.75, height: "auto", left: -size * 0.38, top: -size * 0.04, filter: skin.filter }}
+        />
+      </span>
+    );
+  }
+  if (id === "none") {
+    return (
+      <svg viewBox="0 0 60 60" width={size} height={size} aria-hidden>
+        <circle cx="30" cy="30" r="20" fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="5 6" opacity="0.5" />
+        <path d="M30 20 Q31 29 40 30 Q31 31 30 40 Q29 31 20 30 Q29 29 30 20 Z" fill="#ffcf33" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox={ICON_BOX[id] ?? "0 0 200 220"} width={size} height={size} aria-hidden style={{ overflow: "visible" }}>
+      <Accessory id={id} line="#4a2340" />
+    </svg>
+  );
+}
