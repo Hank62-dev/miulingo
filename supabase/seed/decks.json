@@ -1,0 +1,135 @@
+[
+  {
+    "slug": "food-drinks",
+    "title": "Đồ ăn & Thức uống",
+    "description": "Gọi món, đi chợ và nói về bữa ăn hằng ngày.",
+    "emoji": "🍜",
+    "level": "Beginner",
+    "words": [
+      ["bread", "/bred/", "noun", "bánh mì", "I eat bread with butter every morning.", "Tôi ăn bánh mì với bơ mỗi sáng.", "Bread"],
+      ["cheese", "/tʃiːz/", "noun", "phô mai", "This pizza has a lot of cheese.", "Chiếc pizza này có rất nhiều phô mai.", "Cheese wedge"],
+      ["egg", "/eɡ/", "noun", "quả trứng", "She boiled two eggs for breakfast.", "Cô ấy luộc hai quả trứng cho bữa sáng.", "Egg"],
+      ["rice", "/raɪs/", "noun", "cơm, gạo", "Vietnamese people eat rice almost every day.", "Người Việt ăn cơm gần như mỗi ngày.", "Cooked rice"],
+      ["noodles", "/ˈnuːdlz/", "noun", "mì, bún, phở", "A bowl of hot noodles is perfect on a rainy day.", "Một tô mì nóng thật tuyệt vào ngày mưa.", "Steaming bowl"],
+      ["coffee", "/ˈkɒfi/", "noun", "cà phê", "Can I have an iced coffee, please?", "Cho tôi một ly cà phê đá nhé?", "Hot beverage"],
+      ["carrot", "/ˈkærət/", "noun", "cà rốt", "Rabbits love to eat carrots.", "Thỏ rất thích ăn cà rốt.", "Carrot"],
+      ["lemon", "/ˈlemən/", "noun", "quả chanh", "Add some lemon juice to the salad.", "Thêm chút nước cốt chanh vào món salad.", "Lemon"],
+      ["banana", "/bəˈnɑːnə/", "noun", "quả chuối", "Bananas are a healthy snack.", "Chuối là món ăn vặt lành mạnh.", "Banana"],
+      ["delicious", "/dɪˈlɪʃəs/", "adjective", "ngon", "Your soup is absolutely delicious!", "Món súp của bạn ngon tuyệt!", "Face savoring food"]
+    ]
+  },
+  {
+    "slug": "animals",
+    "title": "Thế giới Động vật",
+    "description": "Những người bạn bốn chân, có cánh và dưới nước.",
+    "emoji": "🐼",
+    "level": "Beginner",
+    "words": [
+      ["cat", "/kæt/", "noun", "con mèo", "My cat sleeps on the sofa all day.", "Con mèo của tôi ngủ trên ghế sofa cả ngày.", "Cat"],
+      ["dog", "/dɒɡ/", "noun", "con chó", "The dog is barking at the mailman.", "Con chó đang sủa người đưa thư.", "Dog"],
+      ["rabbit", "/ˈræbɪt/", "noun", "con thỏ", "The rabbit hopped into the garden.", "Con thỏ nhảy vào khu vườn.", "Rabbit"],
+      ["elephant", "/ˈelɪfənt/", "noun", "con voi", "An elephant never forgets.", "Voi không bao giờ quên.", "Elephant"],
+      ["monkey", "/ˈmʌŋki/", "noun", "con khỉ", "The monkey is climbing the tree.", "Con khỉ đang trèo cây.", "Monkey"],
+      ["penguin", "/ˈpeŋɡwɪn/", "noun", "chim cánh cụt", "Penguins can swim but they can't fly.", "Chim cánh cụt biết bơi nhưng không biết bay.", "Penguin"],
+      ["owl", "/aʊl/", "noun", "con cú", "Owls hunt at night.", "Cú đi săn vào ban đêm.", "Owl"],
+      ["dolphin", "/ˈdɒlfɪn/", "noun", "cá heo", "Dolphins are very smart animals.", "Cá heo là loài vật rất thông minh.", "Dolphin"],
+      ["butterfly", "/ˈbʌtəflaɪ/", "noun", "con bướm", "A butterfly landed on the flower.", "Một con bướm đậu trên bông hoa.", "Butterfly"],
+      ["turtle", "/ˈtɜːtl/", "noun", "con rùa", "The turtle walks slowly but never gives up.", "Con rùa đi chậm nhưng không bao giờ bỏ cuộc.", "Turtle"]
+    ]
+  },
+  {
+    "slug": "weather-nature",
+    "title": "Thời tiết & Thiên nhiên",
+    "description": "Nắng, mưa, gió, tuyết — nói chuyện thời tiết như người bản xứ.",
+    "emoji": "🌦️",
+    "level": "Beginner",
+    "words": [
+      ["sunny", "/ˈsʌni/", "adjective", "có nắng", "It's sunny today, let's go to the beach!", "Hôm nay trời nắng, đi biển thôi!", "Sun"],
+      ["cloudy", "/ˈklaʊdi/", "adjective", "nhiều mây", "The sky is cloudy this morning.", "Sáng nay trời nhiều mây.", "Cloud"],
+      ["rain", "/reɪn/", "noun", "mưa", "Don't forget your umbrella, it might rain.", "Đừng quên ô nhé, trời có thể mưa.", "Cloud with rain"],
+      ["snow", "/snəʊ/", "noun", "tuyết", "Children love playing in the snow.", "Trẻ em rất thích chơi đùa trong tuyết.", "Snowflake"],
+      ["rainbow", "/ˈreɪnbəʊ/", "noun", "cầu vồng", "Look! There's a rainbow after the rain.", "Nhìn kìa! Có cầu vồng sau cơn mưa.", "Rainbow"],
+      ["storm", "/stɔːm/", "noun", "cơn bão", "The storm knocked down many trees.", "Cơn bão quật đổ nhiều cây.", "Cloud with lightning and rain"],
+      ["umbrella", "/ʌmˈbrelə/", "noun", "cái ô", "Can I borrow your umbrella?", "Tôi mượn ô của bạn được không?", "Umbrella with rain drops"],
+      ["volcano", "/vɒlˈkeɪnəʊ/", "noun", "núi lửa", "The volcano erupted last year.", "Ngọn núi lửa đã phun trào năm ngoái.", "Volcano"],
+      ["mountain", "/ˈmaʊntən/", "noun", "ngọn núi", "We climbed the mountain at sunrise.", "Chúng tôi leo núi lúc bình minh.", "Snow-capped mountain"],
+      ["windy", "/ˈwɪndi/", "adjective", "có gió", "It's too windy to fly a kite.", "Trời gió quá không thả diều được.", "Wind face"]
+    ]
+  },
+  {
+    "slug": "travel",
+    "title": "Du lịch & Sân bay",
+    "description": "Check-in, hỏi đường, đặt phòng — tự tin xách balo lên và đi.",
+    "emoji": "✈️",
+    "level": "Intermediate",
+    "words": [
+      ["passport", "/ˈpɑːspɔːt/", "noun", "hộ chiếu", "Please show me your passport.", "Vui lòng cho tôi xem hộ chiếu.", "Passport control"],
+      ["luggage", "/ˈlʌɡɪdʒ/", "noun", "hành lý", "How many pieces of luggage do you have?", "Bạn có bao nhiêu kiện hành lý?", "Luggage"],
+      ["departure", "/dɪˈpɑːtʃə/", "noun", "sự khởi hành", "The departure time is 9:45 a.m.", "Giờ khởi hành là 9 giờ 45 sáng.", "Airplane departure"],
+      ["arrival", "/əˈraɪvl/", "noun", "sự đến nơi", "Check the arrival board for gate numbers.", "Xem bảng giờ đến để biết số cổng.", "Airplane arrival"],
+      ["hotel", "/həʊˈtel/", "noun", "khách sạn", "Our hotel is near the beach.", "Khách sạn của chúng tôi gần bãi biển.", "Hotel"],
+      ["reservation", "/ˌrezəˈveɪʃn/", "noun", "sự đặt chỗ", "I have a reservation under the name Linh.", "Tôi đã đặt chỗ dưới tên Linh.", "Calendar"],
+      ["souvenir", "/ˌsuːvəˈnɪə/", "noun", "quà lưu niệm", "I bought a souvenir for my mom.", "Tôi mua một món quà lưu niệm cho mẹ.", "Wrapped gift"],
+      ["map", "/mæp/", "noun", "bản đồ", "Can you show me on the map?", "Bạn chỉ giúp tôi trên bản đồ được không?", "World map"],
+      ["ticket", "/ˈtɪkɪt/", "noun", "vé", "A one-way ticket to London, please.", "Cho tôi một vé một chiều đi London.", "Ticket"],
+      ["sightseeing", "/ˈsaɪtsiːɪŋ/", "noun", "tham quan", "We went sightseeing in Hoi An.", "Chúng tôi đi tham quan Hội An.", "Camera with flash"]
+    ]
+  },
+  {
+    "slug": "jobs",
+    "title": "Nghề nghiệp",
+    "description": "Giới thiệu công việc của bạn và hiểu người khác làm gì.",
+    "emoji": "💼",
+    "level": "Intermediate",
+    "words": [
+      ["teacher", "/ˈtiːtʃə/", "noun", "giáo viên", "My teacher always encourages me.", "Giáo viên luôn động viên tôi.", "Teacher"],
+      ["doctor", "/ˈdɒktə/", "noun", "bác sĩ", "You should see a doctor about that cough.", "Bạn nên đi khám bác sĩ vì cơn ho đó.", "Health worker"],
+      ["chef", "/ʃef/", "noun", "đầu bếp", "The chef prepared a special dish for us.", "Đầu bếp đã chuẩn bị một món đặc biệt cho chúng tôi.", "Cook"],
+      ["farmer", "/ˈfɑːmə/", "noun", "nông dân", "The farmer grows rice and vegetables.", "Người nông dân trồng lúa và rau.", "Farmer"],
+      ["firefighter", "/ˈfaɪəfaɪtə/", "noun", "lính cứu hỏa", "The firefighters saved the family.", "Lính cứu hỏa đã cứu cả gia đình.", "Firefighter"],
+      ["pilot", "/ˈpaɪlət/", "noun", "phi công", "The pilot announced that we would land soon.", "Phi công thông báo chúng ta sắp hạ cánh.", "Pilot"],
+      ["scientist", "/ˈsaɪəntɪst/", "noun", "nhà khoa học", "Scientists are studying climate change.", "Các nhà khoa học đang nghiên cứu biến đổi khí hậu.", "Scientist"],
+      ["artist", "/ˈɑːtɪst/", "noun", "họa sĩ, nghệ sĩ", "She is a talented artist.", "Cô ấy là một họa sĩ tài năng.", "Artist"],
+      ["developer", "/dɪˈveləpə/", "noun", "lập trình viên", "He works as a web developer.", "Anh ấy làm lập trình viên web.", "Technologist"],
+      ["salary", "/ˈsæləri/", "noun", "tiền lương", "They offered me a higher salary.", "Họ đề nghị cho tôi mức lương cao hơn.", "Money bag"]
+    ]
+  },
+  {
+    "slug": "feelings",
+    "title": "Cảm xúc",
+    "description": "Diễn tả cảm xúc tinh tế hơn “happy” và “sad”.",
+    "emoji": "🥰",
+    "level": "Intermediate",
+    "words": [
+      ["excited", "/ɪkˈsaɪtɪd/", "adjective", "hào hứng", "I'm so excited about the trip!", "Tôi rất hào hứng với chuyến đi!", "Star-struck"],
+      ["nervous", "/ˈnɜːvəs/", "adjective", "lo lắng, hồi hộp", "I always feel nervous before an exam.", "Tôi luôn thấy hồi hộp trước kỳ thi.", "Anxious face with sweat"],
+      ["proud", "/praʊd/", "adjective", "tự hào", "Your parents must be proud of you.", "Bố mẹ bạn hẳn rất tự hào về bạn.", "Smiling face with sunglasses"],
+      ["confused", "/kənˈfjuːzd/", "adjective", "bối rối", "I'm confused. Can you explain again?", "Tôi bối rối quá. Bạn giải thích lại được không?", "Confused face"],
+      ["grateful", "/ˈɡreɪtfl/", "adjective", "biết ơn", "I'm grateful for your help.", "Tôi rất biết ơn sự giúp đỡ của bạn.", "Smiling face with halo"],
+      ["exhausted", "/ɪɡˈzɔːstɪd/", "adjective", "kiệt sức", "After the marathon, I was exhausted.", "Sau cuộc chạy marathon, tôi kiệt sức.", "Tired face"],
+      ["embarrassed", "/ɪmˈbærəst/", "adjective", "xấu hổ, ngượng", "I was embarrassed when I fell on stage.", "Tôi ngượng chín mặt khi ngã trên sân khấu.", "Flushed face"],
+      ["surprised", "/səˈpraɪzd/", "adjective", "ngạc nhiên", "She was surprised by the party.", "Cô ấy ngạc nhiên vì bữa tiệc.", "Astonished face"],
+      ["jealous", "/ˈdʒeləs/", "adjective", "ghen tị", "Don't be jealous of other people's success.", "Đừng ghen tị với thành công của người khác.", "Face with rolling eyes"],
+      ["relaxed", "/rɪˈlækst/", "adjective", "thư giãn", "I feel relaxed after a hot bath.", "Tôi thấy thư giãn sau khi tắm nước nóng.", "Relieved face"]
+    ]
+  },
+  {
+    "slug": "tech-office",
+    "title": "Công nghệ & Văn phòng",
+    "description": "Từ vựng cho dân IT và môi trường công sở quốc tế.",
+    "emoji": "💻",
+    "level": "Advanced",
+    "words": [
+      ["laptop", "/ˈlæptɒp/", "noun", "máy tính xách tay", "I left my laptop at the office.", "Tôi để quên laptop ở văn phòng.", "Laptop"],
+      ["deadline", "/ˈdedlaɪn/", "noun", "hạn chót", "We have to meet the deadline on Friday.", "Chúng ta phải kịp hạn chót vào thứ Sáu.", "Alarm clock"],
+      ["bug", "/bʌɡ/", "noun", "lỗi phần mềm", "There's a bug in the login page.", "Có một lỗi ở trang đăng nhập.", "Bug"],
+      ["deploy", "/dɪˈplɔɪ/", "verb", "triển khai", "We deploy new features every week.", "Chúng tôi triển khai tính năng mới mỗi tuần.", "Rocket"],
+      ["password", "/ˈpɑːswɜːd/", "noun", "mật khẩu", "Never share your password with anyone.", "Đừng bao giờ chia sẻ mật khẩu với ai.", "Locked with key"],
+      ["meeting", "/ˈmiːtɪŋ/", "noun", "cuộc họp", "The meeting has been moved to 3 p.m.", "Cuộc họp được dời sang 3 giờ chiều.", "Spiral calendar"],
+      ["feedback", "/ˈfiːdbæk/", "noun", "phản hồi, góp ý", "Thanks for your helpful feedback.", "Cảm ơn góp ý hữu ích của bạn.", "Speech balloon"],
+      ["schedule", "/ˈʃedjuːl/", "noun", "lịch trình", "My schedule is very busy this week.", "Lịch của tôi tuần này rất bận.", "Clipboard"],
+      ["negotiate", "/nɪˈɡəʊʃieɪt/", "verb", "đàm phán", "She negotiated a better contract.", "Cô ấy đã đàm phán được hợp đồng tốt hơn.", "Handshake"],
+      ["innovation", "/ˌɪnəˈveɪʃn/", "noun", "sự đổi mới", "Innovation drives our company forward.", "Sự đổi mới thúc đẩy công ty chúng tôi tiến lên.", "Light bulb"]
+    ]
+  }
+]

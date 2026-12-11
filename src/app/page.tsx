@@ -109,7 +109,7 @@ export default function Landing() {
       </main>
 
       <footer className="border-t-2 border-line py-8 text-center text-sm font-semibold text-muted">
-        © {new Date().getFullYear()} PinkLingo · Học vui mỗi ngày
+        © {new Date().getFullYear()} MiuLingo · Học vui mỗi ngày
       </footer>
     </div>
   );

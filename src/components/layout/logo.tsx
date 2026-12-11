@@ -14,7 +14,7 @@ export function Logo({ invert, compact, className }: { invert?: boolean; compact
       </span>
       {!compact && (
         <span className={invert ? "text-white" : "text-ink"}>
-          Pink<span className={invert ? "text-obsidian" : "text-pink"}>Lingo</span>
+          Miu<span className={invert ? "text-obsidian" : "text-pink"}>Lingo</span>
         </span>
       )}
     </span>

@@ -9,11 +9,19 @@ type Rel = {
   referencedColumns: string[];
 };
 
-type Table<Row, Insert> = {
+type Table<Row, Insert, R extends Rel[] = []> = {
   Row: Row;
   Insert: Insert;
   Update: Partial<Insert>;
-  Relationships: Rel[];
+  Relationships: R;
+};
+
+type FK<Name extends string, Col extends string, Ref extends string> = {
+  foreignKeyName: Name;
+  columns: [Col];
+  isOneToOne: false;
+  referencedRelation: Ref;
+  referencedColumns: ["id"];
 };
 
 export type Database = {
@@ -39,7 +47,8 @@ export type Database = {
           score?: number | null;
           user_id: string;
           xp_earned?: number;
-        }
+        },
+        [FK<"activity_log_user_id_fkey", "user_id", "profiles">]
       >;
       ai_sessions: Table<
         {
@@ -61,11 +70,13 @@ export type Database = {
           scenario_title: string;
           updated_at?: string;
           user_id: string;
-        }
+        },
+        [FK<"ai_sessions_user_id_fkey", "user_id", "profiles">]
       >;
       ai_usage: Table<
         { calls: number; usage_date: string; user_id: string },
-        { calls?: number; usage_date?: string; user_id: string }
+        { calls?: number; usage_date?: string; user_id: string },
+        [FK<"ai_usage_user_id_fkey", "user_id", "profiles">]
       >;
       decks: Table<
         {
@@ -91,7 +102,8 @@ export type Database = {
           level?: string;
           slug?: string | null;
           title: string;
-        }
+        },
+        [FK<"decks_created_by_fkey", "created_by", "profiles">]
       >;
       notebook_words: Table<
         {
@@ -115,7 +127,8 @@ export type Database = {
           source?: string | null;
           user_id: string;
           word: string;
-        }
+        },
+        [FK<"notebook_words_user_id_fkey", "user_id", "profiles">]
       >;
       profiles: Table<
         {
@@ -183,7 +196,8 @@ export type Database = {
           status?: string;
           user_id: string;
           vocab_id: string;
-        }
+        },
+        [FK<"user_vocab_progress_user_id_fkey", "user_id", "profiles">, FK<"user_vocab_progress_vocab_id_fkey", "vocab_id", "vocabularies">]
       >;
       videos: Table<
         {
@@ -238,7 +252,8 @@ export type Database = {
           phonetic?: string | null;
           position?: number;
           word: string;
-        }
+        },
+        [FK<"vocabularies_deck_id_fkey", "deck_id", "decks">]
       >;
     };
     Views: { [_ in never]: never };

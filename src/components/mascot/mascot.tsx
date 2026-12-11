@@ -19,7 +19,7 @@ type Props = {
 const STROKE = "#111111";
 
 /**
- * Miu — the PinkLingo space cat. Pure SVG + Framer Motion, so it scales,
+ * Miu — the MiuLingo space cat. Pure SVG + Framer Motion, so it scales,
  * themes and reacts without shipping animation files.
  */
 export function Mascot({

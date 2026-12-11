@@ -1,4 +1,4 @@
--- PinkLingo — initial schema
+-- MiuLingo — initial schema
 -- Tables, Row Level Security, profile trigger and server-side game RPCs.
 
 -- ─────────────────────────────────────────────────────────────

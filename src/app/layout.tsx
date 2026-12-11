@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import { Providers } from "@/components/providers";
 import { themeScript } from "@/components/theme-toggle";
 import "./globals.css";
@@ -13,10 +14,10 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: { default: "PinkLingo — Học tiếng Anh như chơi game", template: "%s · PinkLingo" },
+  title: { default: "MiuLingo — Học tiếng Anh như chơi game", template: "%s · MiuLingo" },
   description:
     "Học từ vựng bằng mini-game, luyện nghe qua video phụ đề song ngữ và luyện nói 1-1 với AI. Cùng mèo Miu mỗi ngày!",
-  applicationName: "PinkLingo",
+  applicationName: "MiuLingo",
 };
 
 export const viewport: Viewport = {
@@ -29,10 +30,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="vi" className={`${inter.variable} ${jakarta.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="min-h-dvh antialiased">
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
         <Providers>{children}</Providers>
       </body>
     </html>

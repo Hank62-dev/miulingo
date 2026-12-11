@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { getDeck } from "@/lib/decks";
+import { createClient, getUser } from "@/lib/supabase/server";
+import { GAME_MODES, POS_VI } from "@/lib/vocab";
+import { LevelBadge } from "@/components/ui/badge";
+import { SpeakButton } from "@/components/speak-button";
+import { cn } from "@/lib/utils";
+
+export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): Promise<Metadata> {
+  const deck = await getDeck((await params).slug);
+  return { title: deck?.title ?? "Bộ từ vựng" };
+}
+
+const STATUS = {
+  mastered: { label: "Thuộc lòng", cls: "bg-success-soft" },
+  learning: { label: "Đang học", cls: "bg-gold-soft" },
+} as Record<string, { label: string; cls: string }>;
+
+export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
+  const { slug } = await params;
+  const deck = await getDeck(slug);
+  if (!deck) notFound();
+  const [user, supabase] = await Promise.all([getUser(), createClient()]);
+  const { data: progress } = await supabase
+    .from("user_vocab_progress")
+    .select("vocab_id, status")
+    .eq("user_id", user!.id)
+    .in("vocab_id", deck.words.map((w) => w.id));
+  const status = new Map((progress ?? []).map((p) => [p.vocab_id, p.status]));
+
+  return (
+    <div className="space-y-8">
+      <Link href="/learn" className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-ink">
+        <ArrowLeft className="h-4 w-4" /> Tất cả bộ từ
+      </Link>
+
+      <header className="flex flex-wrap items-center gap-4">
+        <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-line bg-pink-soft text-4xl shadow-brut-sm" aria-hidden>
+          {deck.emoji}
+        </span>
+        <div className="flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-3xl font-extrabold">{deck.title}</h1>
+            <LevelBadge level={deck.level} />
+          </div>
+          <p className="mt-1 text-ink-soft">
+            {deck.words.length} từ · {deck.description}
+          </p>
+        </div>
+      </header>
+
+      <section aria-labelledby="modes">
+        <h2 id="modes" className="mb-3 font-display text-xl font-extrabold">
+          Chọn cách học
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {GAME_MODES.map((m) => (
+            <Link
+              key={m.id}
+              href={`/learn/${deck.slug}/${m.id}`}
+              className="card group flex flex-col p-5 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-lg"
+            >
+              <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line text-2xl", m.color)} aria-hidden>
+                {m.emoji}
+              </span>
+              <h3 className="mt-4 font-display text-lg font-extrabold">{m.title}</h3>
+              <p className="mt-1 flex-1 text-sm text-ink-soft">{m.desc}</p>
+              <span className="mt-4 inline-flex items-center gap-1 font-display text-sm font-bold text-pink">
+                Chơi ngay <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="words">
+        <h2 id="words" className="mb-3 font-display text-xl font-extrabold">
+          Danh sách từ
+        </h2>
+        <ul className="grid gap-3 md:grid-cols-2">
+          {deck.words.map((w) => {
+            const s = STATUS[status.get(w.id) ?? ""];
+            return (
+              <li key={w.id} className="card-flat flex items-center gap-4 p-3 pr-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={w.image_url ?? ""} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-pink-faint p-1.5" loading="lazy" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-display text-lg font-extrabold">{w.word}</span>
+                    <span className="text-sm text-muted">{w.phonetic}</span>
+                    {w.part_of_speech && <span className="text-xs font-semibold italic text-ink-soft">{POS_VI[w.part_of_speech] ?? w.part_of_speech}</span>}
+                  </div>
+                  <p className="truncate text-sm font-semibold text-ink-soft">{w.meaning_vi}</p>
+                </div>
+                {s && <span className={cn("chip hidden sm:inline-flex", s.cls)}>{s.label}</span>}
+                <SpeakButton text={w.word} audioUrl={w.audio_url} size="sm" />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+  );
+}

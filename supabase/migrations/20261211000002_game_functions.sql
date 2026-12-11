@@ -1,4 +1,4 @@
--- PinkLingo — server-side game logic.
+-- MiuLingo — server-side game logic.
 -- Every change to XP, coins, streak and AI quota goes through these functions,
 -- which compute rewards on the server so a client can only report what it did.
 

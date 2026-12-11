@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { createClient, getUser } from "@/lib/supabase/server";
+import { NotebookList } from "./notebook-list";
+
+export const metadata: Metadata = { title: "Sổ tay từ vựng" };
+
+export default async function NotebookPage() {
+  const [user, supabase] = await Promise.all([getUser(), createClient()]);
+  const { data } = await supabase
+    .from("notebook_words")
+    .select("id, word, phonetic, meaning_vi, part_of_speech, context_sentence, source, created_at")
+    .eq("user_id", user!.id)
+    .order("created_at", { ascending: false });
+
+  return (
+    <div className="space-y-6">
+      <Link href="/learn" className="inline-flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-ink">
+        <ArrowLeft className="h-4 w-4" /> Từ vựng
+      </Link>
+      <header>
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Sổ tay của tôi 📒</h1>
+        <p className="mt-1 text-ink-soft">Những từ bạn lưu khi xem video hoặc trò chuyện với AI.</p>
+      </header>
+      <NotebookList initial={data ?? []} />
+    </div>
+  );
+}

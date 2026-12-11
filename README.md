@@ -1,4 +1,4 @@
-# 🐾 PinkLingo
+# 🐾 MiuLingo
 
 Web học tiếng Anh theo phong cách game: mini-game từ vựng, video phụ đề song ngữ và luyện nói 1-1 với AI (Gemini), đồng hành cùng mèo Miu.
 
@@ -20,6 +20,7 @@ Mở http://localhost:3000.
 | `pnpm build` | Build production |
 | `pnpm lint` | ESLint |
 | `pnpm test` | Unit test (Vitest) |
+| `node scripts/cutout.mjs in.png out.webp 256` | Tách nền trắng cho ảnh minh hoạ |
 
 ### Biến môi trường
 
@@ -56,6 +57,12 @@ src/
 ## Lộ trình
 
 - [x] Sprint 1 — Nền tảng, xác thực, theme Hồng/Trắng/Đen, mascot 2D
-- [ ] Sprint 2 — Từ vựng SM-2 & 4 chế độ học
+- [x] Sprint 2 — Từ vựng SM-2 & 4 chế độ học
 - [ ] Sprint 3 — Video phụ đề song ngữ, tra từ, chép chính tả
 - [ ] Sprint 4 — Luyện nói AI với Gemini
+
+## Hình ảnh
+
+- `public/images/vocab-art/` — tranh minh hoạ phong cách game tạo bằng Canva AI, đã tách nền.
+- `public/images/vocab/` — ảnh tạm [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft) cho các từ chưa có tranh riêng.
+- Mascot Miu được vẽ bằng SVG trong `src/components/mascot/`.
