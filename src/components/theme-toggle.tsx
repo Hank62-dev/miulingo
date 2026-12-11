@@ -44,4 +44,4 @@ export function ThemeToggle({ className }: { className?: string }) {
 }
 
 /** Runs before paint so the page never flashes the wrong theme. */
-export const themeScript = `(function(){try{var t=localStorage.getItem('pl-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark')}catch(e){}})()`;
+export const themeScript = `(function(){try{var t=localStorage.getItem('pl-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');if(localStorage.getItem('pl-sidebar')==='collapsed')document.documentElement.dataset.sidebar='collapsed'}catch(e){}})()`;

@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant collapsed (&:where([data-sidebar="collapsed"] *));
 
 /* ── Design tokens: Pink / White / Obsidian, light neo-brutalism ── */
 :root {
