@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, NotebookPen } from "lucide-react";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { NotebookList } from "./notebook-list";
 
@@ -20,7 +20,7 @@ export default async function NotebookPage() {
         <ArrowLeft className="h-4 w-4" /> Từ vựng
       </Link>
       <header>
-        <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Sổ tay của tôi 📒</h1>
+        <h1 className="font-display text-3xl font-extrabold sm:text-4xl"><span className="inline-flex items-center gap-3">Sổ tay của tôi <NotebookPen className="h-8 w-8 text-pink" /></span></h1>
         <p className="mt-1 text-ink-soft">Những từ bạn lưu khi xem video hoặc trò chuyện với AI.</p>
       </header>
       <NotebookList initial={data ?? []} />

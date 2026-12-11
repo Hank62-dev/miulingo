@@ -3,20 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowLeft,
-  Check,
-  ChevronDown,
-  Flag,
-  Keyboard,
-  Languages,
-  Lightbulb,
-  Loader2,
-  Mic,
-  Send,
-  Square,
-  Volume2,
-} from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Flag, Keyboard, Languages, Lightbulb, Loader2, Mic, PartyPopper, Send, Square, Volume2 } from "lucide-react";
+import { ScenarioIcon } from "@/components/ui/icons";
 import { saveAiSession } from "@/app/actions/speak";
 import { Mascot } from "@/components/mascot/mascot";
 import type { MascotMood } from "@/components/mascot/mascot-data";
@@ -257,7 +245,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
           </Link>
           <div className="min-w-0">
             <h1 className="truncate font-display text-xl font-extrabold">
-              {scenario.emoji} {scenario.title}
+              <span className="inline-flex items-center gap-2"><ScenarioIcon id={scenario.id} className="h-5 w-5 text-pink" /> {scenario.title}</span>
             </h1>
             <LevelBadge level={scenario.level} />
           </div>
@@ -330,7 +318,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
           </AnimatePresence>
           {(finishedByAi || turnLimitReached) && status !== "thinking" && (
             <div className="card flex flex-wrap items-center gap-3 bg-pink-faint p-4">
-              <span className="text-2xl">🎉</span>
+              <PartyPopper className="h-7 w-7 text-pink" aria-hidden />
               <p className="flex-1 font-bold">
                 {finishedByAi ? "Bạn đã hoàn thành cuộc hội thoại!" : "Đã đủ số lượt nói cho buổi này."} Xem nhận xét tổng nhé.
               </p>
@@ -539,7 +527,11 @@ function UserBubble({ turn, pending }: { turn: ChatTurn; pending: boolean }) {
                   </span>
                 </p>
               )}
-              {f.tip_vi && <p className="text-ink-soft">💡 {f.tip_vi}</p>}
+              {f.tip_vi && (
+                <p className="flex gap-1.5 text-ink-soft">
+                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden /> {f.tip_vi}
+                </p>
+              )}
             </div>
           )}
         </div>

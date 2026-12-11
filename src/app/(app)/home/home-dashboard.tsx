@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, MessageCircleHeart, NotebookPen, RotateCcw, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, NotebookPen, PenLine, RotateCcw, Sparkles, Zap, type LucideIcon } from "lucide-react";
+import { RankIcon } from "@/components/ui/icons";
 import { Mascot } from "@/components/mascot/mascot";
 import { useUserStore } from "@/store/useUserStore";
 import { burstConfetti } from "@/components/layout/reward-overlay";
@@ -40,7 +41,7 @@ const MODULES = [
     tag: "Chép chính tả",
     card: "bg-[#ece4ff] dark:bg-[#2a2440]",
     badge: "bg-[#8b6cff] text-white",
-    emoji: ["🎧", "🎬", "📝"],
+    icons: [Headphones, Clapperboard, PenLine],
   },
   {
     href: "/speak",
@@ -50,7 +51,7 @@ const MODULES = [
     tag: "Gemini AI",
     card: "bg-[#dcf7ec] dark:bg-[#1c3329]",
     badge: "bg-[#22b07d] text-white",
-    emoji: ["🎙️", "💬", "✨"],
+    icons: [Mic, MessagesSquare, Sparkles],
   },
 ] as const;
 
@@ -94,21 +95,21 @@ export function HomeDashboard({
       value: Math.min(user.todayXp, user.dailyGoalXp),
       total: user.dailyGoalXp,
       href: "/learn",
-      emoji: "⚡",
+      icon: Zap,
     },
     {
       label: dueCount > 0 ? `Ôn ${dueCount} từ đến hạn` : "Không còn từ nào cần ôn",
       value: dueCount > 0 ? 0 : 1,
       total: 1,
       href: "/learn/review",
-      emoji: "🔁",
+      icon: RotateCcw,
     },
     {
       label: "Giữ chuỗi ngày học",
       value: user.todayXp > 0 ? 1 : 0,
       total: 1,
       href: "/learn",
-      emoji: "🔥",
+      icon: Flame,
     },
   ];
 
@@ -145,7 +146,7 @@ export function HomeDashboard({
                 <Coins className="h-4 w-4 text-gold" /> {user.coins} xu
               </Pill>
               <Pill className="bg-surface">
-                {rank.emoji} {rank.name} · Cấp {lp.level}
+                <RankIcon id={rank.name} className="h-4 w-4 text-success" /> {rank.name} · Cấp {lp.level}
               </Pill>
             </div>
 
@@ -202,7 +203,9 @@ export function HomeDashboard({
                       done ? "bg-success-soft" : "bg-surface-2",
                     )}
                   >
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface text-xl">{q.emoji}</span>
+                    <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-line", done ? "bg-success text-white" : "bg-surface text-pink")}>
+                      <q.icon className="h-5 w-5" strokeWidth={2.5} />
+                    </span>
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{q.label}</p>
                       <div className="mt-1.5 h-3 overflow-hidden rounded-full border-2 border-line bg-surface">
@@ -254,7 +257,7 @@ export function HomeDashboard({
                       today && "ring-2 ring-pink ring-offset-2 ring-offset-surface",
                     )}
                   >
-                    {active ? "🔥" : <span className="h-2 w-2 rounded-full bg-line/20" />}
+                    {active ? <Flame className="h-5 w-5 fill-white text-white" /> : <span className="h-2 w-2 rounded-full bg-line/20" />}
                   </motion.span>
                   <span className={cn("text-[11px] font-bold capitalize", today ? "text-pink" : "text-muted")}>{today ? "Nay" : d.weekday}</span>
                 </div>
@@ -292,13 +295,13 @@ export function HomeDashboard({
                             <Image src={src} alt="" width={40} height={40} className="h-9 w-9 object-contain" />
                           </span>
                         ))
-                      : m.emoji.map((e, k) => (
+                      : m.icons.map((Icon: LucideIcon, k) => (
                           <span
-                            key={e}
-                            className="grid h-12 w-12 place-items-center rounded-full border-2 border-line bg-surface text-xl transition-transform group-hover:-translate-y-1"
+                            key={k}
+                            className="grid h-12 w-12 place-items-center rounded-full border-2 border-line bg-surface transition-transform group-hover:-translate-y-1"
                             style={{ transitionDelay: `${k * 50}ms` }}
                           >
-                            {e}
+                            <Icon className="h-5 w-5" strokeWidth={2.5} />
                           </span>
                         ))}
                   </div>

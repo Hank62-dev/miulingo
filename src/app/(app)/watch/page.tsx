@@ -6,7 +6,10 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import { parseSubtitles } from "@/lib/subtitles";
 import { LevelBadge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { buttonClass } from "@/components/ui/button";
+import { HeroPill, PageHero } from "@/components/ui/page-hero";
+import { tintAt } from "@/lib/tints";
+import { StoryIcon } from "@/components/ui/icons";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Xem & Nghe" };
 
@@ -30,22 +33,32 @@ export default async function WatchPage() {
 
   return (
     <div className="space-y-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Xem & Nghe</h1>
-          <p className="mt-1 text-ink-soft">
-            Nghe hội thoại thật với phụ đề song ngữ. Bấm vào từ bất kỳ để tra nghĩa, rồi thử chép chính tả.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="chip h-10 bg-surface px-4 text-sm">
-            <Check className="h-4 w-4" /> Đã xong {completed}/{all.length}
-          </span>
-          <Link href="/watch/import" className={buttonClass("primary", "md")}>
-            <Plus className="h-4 w-4" /> Thêm video YouTube
-          </Link>
-        </div>
-      </header>
+      <PageHero
+        tint="lilac"
+        eyebrow={
+          <>
+            <Headphones className="h-4 w-4" /> Xem & Nghe
+          </>
+        }
+        title={
+          <>
+            Nghe hội thoại, <span className="text-[#8b6cff]">bắt trọn từng chữ</span>
+          </>
+        }
+        subtitle="Phụ đề song ngữ chạy theo giọng đọc. Chạm vào từ bất kỳ để tra nghĩa, rồi thử sức với chép chính tả."
+        mascot="listening"
+        mascotMessage="Đeo tai nghe vào nào!"
+      >
+        <HeroPill>
+          <Check className="h-4 w-4 text-success" /> Đã xong {completed}/{all.length}
+        </HeroPill>
+        <Link
+          href="/watch/import"
+          className="inline-flex h-10 items-center gap-1.5 rounded-2xl border-2 border-line bg-[#8b6cff] px-4 text-sm font-extrabold text-white shadow-brut-sm transition-transform hover:-translate-y-0.5"
+        >
+          <Plus className="h-4 w-4" /> Thêm video YouTube
+        </Link>
+      </PageHero>
 
       {all.length === 0 ? (
         <div className="card p-10 text-center">
@@ -54,7 +67,8 @@ export default async function WatchPage() {
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {all.map((v) => {
+          {all.map((v, i) => {
+            const tint = tintAt(i + 1);
             const lines = parseSubtitles(v.subtitles);
             const p = byVideo.get(v.id);
             const ratio = lines.length ? Math.min(1, (p?.watched_lines ?? 0) / lines.length) : 0;
@@ -63,15 +77,18 @@ export default async function WatchPage() {
               <Link
                 key={v.id}
                 href={`/watch/${v.slug}`}
-                className="card group flex flex-col overflow-hidden transition-transform hover:-translate-y-1"
+                className={cn("card group flex flex-col overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-brut-lg", tint.card)}
               >
-                <div className="relative aspect-video border-b-2 border-line bg-pink-faint">
+                <div className={cn("relative aspect-video border-b-2 border-line", tint.art)}>
                   {v.source === "youtube" && v.thumbnail_url ? (
                     <Image src={v.thumbnail_url} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                   ) : (
                     <div className="bg-dots grid h-full place-items-center">
-                      <span className="text-6xl transition-transform group-hover:scale-110 group-hover:-rotate-6" aria-hidden>
-                        {v.cover_emoji ?? "🎧"}
+                      <span
+                        className={cn("grid h-24 w-24 place-items-center rounded-full border-2 border-line shadow-brut transition-transform group-hover:-rotate-6 group-hover:scale-110", tint.solid)}
+                        aria-hidden
+                      >
+                        <StoryIcon id={v.slug} className="h-11 w-11" />
                       </span>
                     </div>
                   )}

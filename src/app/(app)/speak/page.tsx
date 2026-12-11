@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Mic, Sparkles } from "lucide-react";
+import { ArrowRight, Drama, Mic, Sparkles, Trophy } from "lucide-react";
+import { ScenarioIcon } from "@/components/ui/icons";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { hasGemini } from "@/lib/gemini";
 import { SCENARIOS } from "@/lib/scenarios";
 import { LevelBadge } from "@/components/ui/badge";
+import { HeroPill, PageHero } from "@/components/ui/page-hero";
+import { tintAt } from "@/lib/tints";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Luyện nói AI" };
 
@@ -22,33 +26,50 @@ export default async function SpeakPage() {
 
   return (
     <div className="space-y-8">
-      <header className="card relative overflow-hidden bg-pink p-6 text-white sm:p-8">
-        <div className="relative max-w-xl">
-          <p className="chip mb-3 w-fit bg-white text-pink">
-            <Sparkles className="h-3.5 w-3.5" /> Gemini AI
+      <PageHero
+        tint="mint"
+        eyebrow={
+          <>
+            <Sparkles className="h-4 w-4" /> Gemini AI
+          </>
+        }
+        title={
+          <>
+            Luyện nói <span className="text-[#22b07d]">cùng Miu</span>
+          </>
+        }
+        subtitle="Chọn một tình huống, bấm micro và nói tiếng Anh. Miu đóng vai, trả lời bằng giọng nói và sửa lỗi ngay sau mỗi câu."
+        mascot="talking"
+        mascotMessage="Let's talk!"
+      >
+        <HeroPill>
+          <Drama className="h-4 w-4 text-[#22b07d]" /> {SCENARIOS.length} tình huống
+        </HeroPill>
+        <HeroPill>
+          <Trophy className="h-4 w-4 text-gold" /> Đã thử {best.size}
+        </HeroPill>
+        {!hasGemini() && (
+          <p className="w-full rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm font-bold">
+            Chưa cấu hình GEMINI_API_KEY trên máy chủ, nên AI chưa trả lời được.
           </p>
-          <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Luyện nói cùng Miu</h1>
-          <p className="mt-2 font-semibold text-white/90">
-            Chọn một tình huống, bấm micro và nói tiếng Anh. Miu sẽ đóng vai, trả lời bằng giọng nói và chấm ngữ pháp, gợi ý cách nói tự nhiên
-            hơn sau mỗi câu.
-          </p>
-          {!hasGemini() && (
-            <p className="mt-4 rounded-xl border-2 border-line bg-white px-3 py-2 text-sm font-bold text-ink">
-              Chưa cấu hình GEMINI_API_KEY trên máy chủ, nên AI chưa trả lời được.
-            </p>
-          )}
-        </div>
-        <Mic className="absolute -bottom-6 -right-4 h-44 w-44 rotate-12 text-white/15" aria-hidden />
-      </header>
+        )}
+      </PageHero>
+
+      <h2 className="font-display text-xl font-extrabold">Chọn tình huống</h2>
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {SCENARIOS.map((s) => {
+        {SCENARIOS.map((s, i) => {
           const score = best.get(s.id);
+          const tint = tintAt(i + 2);
           return (
-            <Link key={s.id} href={`/speak/${s.id}`} className="card group flex flex-col gap-3 p-5 transition-transform hover:-translate-y-1">
+            <Link
+              key={s.id}
+              href={`/speak/${s.id}`}
+              className={cn("card group flex flex-col gap-3 p-5 transition-transform hover:-translate-y-1 hover:shadow-brut-lg", tint.card)}
+            >
               <div className="flex items-start justify-between">
-                <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-line bg-pink-faint text-4xl transition-transform group-hover:-rotate-6 group-hover:scale-105">
-                  {s.emoji}
+                <span className={cn("grid h-16 w-16 place-items-center rounded-2xl border-2 border-line shadow-brut-sm transition-transform group-hover:-rotate-6 group-hover:scale-105", tint.solid)}>
+                  <ScenarioIcon id={s.id} className="h-8 w-8" />
                 </span>
                 {score !== undefined && <span className="chip bg-success-soft text-xs">Tốt nhất {score}</span>}
               </div>
@@ -56,13 +77,19 @@ export default async function SpeakPage() {
                 <h2 className="font-display text-lg font-extrabold">{s.title}</h2>
                 <LevelBadge level={s.level} className="mt-1" />
               </div>
-              <ul className="space-y-0.5 text-sm text-ink-soft">
+              <ul className="space-y-1 text-sm font-semibold text-ink-soft">
                 {s.mission.map((m) => (
-                  <li key={m}>• {m}</li>
+                  <li key={m} className="flex gap-2">
+                    <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", tint.solid)} />
+                    {m}
+                  </li>
                 ))}
               </ul>
-              <span className="mt-auto flex items-center gap-1 pt-2 text-sm font-extrabold text-pink">
-                Bắt đầu <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <span className="mt-auto flex items-center justify-between pt-2">
+                <span className={cn("inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-line px-3 text-sm font-extrabold shadow-brut-sm", tint.solid)}>
+                  <Mic className="h-4 w-4" /> Bắt đầu nói
+                </span>
+                <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </span>
             </Link>
           );

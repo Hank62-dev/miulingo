@@ -171,7 +171,7 @@ export function AudioSniperGame({ words, exitHref, refId }: { words: Vocab[]; ex
         right={
           <div className="flex items-center gap-2">
             <ComboBadge combo={combo} />
-            <span className="chip bg-surface tabular">🎯 {score}</span>
+            <span className="chip bg-surface tabular"><Crosshair className="h-4 w-4 text-pink" /> {score}</span>
           </div>
         }
       />

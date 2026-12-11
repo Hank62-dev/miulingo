@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { Coins, RotateCcw, Star, X, Zap } from "lucide-react";
+import { Coins, Flame, RotateCcw, Star, X, Zap } from "lucide-react";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Mascot } from "@/components/mascot/mascot";
@@ -39,7 +39,7 @@ export function ComboBadge({ combo }: { combo: number }) {
       animate={{ scale: 1, rotate: 0 }}
       className="chip shrink-0 bg-gold text-obsidian"
     >
-      🔥 x{combo}
+      <Flame className="h-4 w-4 fill-current" /> x{combo}
     </motion.span>
   );
 }

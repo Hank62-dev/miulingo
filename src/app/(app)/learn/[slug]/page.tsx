@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { DeckIcon, ModeIcon } from "@/components/ui/icons";
 import { getDeck } from "@/lib/decks";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { GAME_MODES, POS_VI } from "@/lib/vocab";
@@ -38,8 +39,8 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
       </Link>
 
       <header className="flex flex-wrap items-center gap-4">
-        <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-line bg-pink-soft text-4xl shadow-brut-sm" aria-hidden>
-          {deck.emoji}
+        <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-line bg-pink-soft text-pink shadow-brut-sm" aria-hidden>
+          <DeckIcon id={deck.slug} className="h-8 w-8" />
         </span>
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -63,8 +64,8 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
               href={`/learn/${deck.slug}/${m.id}`}
               className="card group flex flex-col p-5 transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-lg"
             >
-              <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line text-2xl", m.color)} aria-hidden>
-                {m.emoji}
+              <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line", m.color)} aria-hidden>
+                <ModeIcon id={m.id} className="h-6 w-6" />
               </span>
               <h3 className="mt-4 font-display text-lg font-extrabold">{m.title}</h3>
               <p className="mt-1 flex-1 text-sm text-ink-soft">{m.desc}</p>

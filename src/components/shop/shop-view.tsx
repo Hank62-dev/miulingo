@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Coins, Loader2, Lock, Sparkles } from "lucide-react";
+import { Check, Coins, Loader2, Lock, Shirt, ShoppingBag, Sparkles } from "lucide-react";
 import { buyItem, equipItem } from "@/app/actions/shop";
 import { Mascot } from "@/components/mascot/mascot";
 import { ItemIcon } from "@/components/mascot/accessories";
@@ -79,9 +79,16 @@ export function ShopView({ items }: { items: ShopItem[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="card bg-dots flex flex-col items-center gap-3 p-6">
-          <Mascot mood={busy ? "thinking" : "happy"} config={shown} size={200} />
-          <div className="text-center">
+        <div className="card relative flex flex-col items-center gap-3 overflow-hidden bg-gradient-to-b from-[#ffe1ec] via-[#fff4f8] to-[#efe6ff] p-6 dark:from-[#3a1f2c] dark:via-[#26202b] dark:to-[#2a2440]">
+          <span className="pointer-events-none absolute -top-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full bg-white/70 dark:bg-white/5" aria-hidden />
+          <span className="relative inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 py-1 font-display text-xs font-bold text-pink shadow-brut-sm">
+            <Shirt className="h-3.5 w-3.5" /> Phòng thay đồ
+          </span>
+          <div className="relative flex flex-col items-center">
+            <Mascot mood={busy ? "thinking" : "happy"} config={shown} size={200} />
+            <div className="-mt-5 h-7 w-44 rounded-[50%] bg-white shadow-[0_5px_0_rgba(0,0,0,0.06)] dark:bg-white/10" aria-hidden />
+          </div>
+          <div className="relative text-center">
             <p className="font-display text-xl font-extrabold">Miu của {user.displayName}</p>
             {(preview.accessory || preview.skin) && <p className="text-sm font-semibold text-pink">Đang thử đồ · chưa lưu</p>}
           </div>
@@ -96,8 +103,13 @@ export function ShopView({ items }: { items: ShopItem[] }) {
       <section className="space-y-5">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-3xl font-extrabold sm:text-4xl">Cửa hàng</h1>
-            <p className="text-ink-soft">Bấm để thử, mua bằng xu kiếm được khi học.</p>
+            <p className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 py-1 font-display text-sm font-bold text-pink shadow-brut-sm">
+              <ShoppingBag className="h-4 w-4" /> Cửa hàng
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">
+              Sắm đồ <span className="text-pink">xinh</span> cho Miu
+            </h1>
+            <p className="font-semibold text-ink-soft">Bấm vào món đồ để thử, mua bằng xu kiếm được khi học.</p>
           </div>
           <div className="flex rounded-2xl border-2 border-line bg-surface p-1 shadow-brut-sm" role="tablist">
             {TABS.map((t) => (
@@ -124,7 +136,12 @@ export function ShopView({ items }: { items: ShopItem[] }) {
             return (
               <div
                 key={item.id}
-                className={cn("card flex flex-col gap-3 p-4 transition-transform", trying && "-translate-y-1 shadow-brut-pink", isOn && "bg-pink-faint")}
+                className={cn(
+                  "card flex flex-col gap-3 p-4 transition-transform hover:-translate-y-0.5",
+                  tab === "skin" ? "bg-[#f5f0ff] dark:bg-[#26213a]" : "bg-[#fff0f5] dark:bg-[#2e1d26]",
+                  trying && "-translate-y-1 shadow-brut-pink",
+                  isOn && "ring-2 ring-success ring-offset-2 ring-offset-surface",
+                )}
               >
                 <button
                   type="button"
@@ -132,8 +149,8 @@ export function ShopView({ items }: { items: ShopItem[] }) {
                   className="flex items-center gap-3 text-left"
                   aria-label={`Thử ${item.name}`}
                 >
-                  <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-line bg-pink-faint text-ink">
-                    <ItemIcon id={item.id} category={item.category} size={item.category === "skin" ? 52 : 44} />
+                  <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl border-2 border-line bg-surface text-ink shadow-brut-sm">
+                    <ItemIcon id={item.id} category={item.category} size={item.category === "skin" ? 60 : 50} />
                   </span>
                   <span className="min-w-0">
                     <span className="block font-display font-extrabold leading-tight">{item.name}</span>

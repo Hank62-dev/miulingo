@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export function Logo({ invert, compact, className }: { invert?: boolean; compact?: boolean; className?: string }) {
@@ -5,12 +6,12 @@ export function Logo({ invert, compact, className }: { invert?: boolean; compact
     <span className={cn("inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight", className)}>
       <span
         className={cn(
-          "grid h-9 w-9 place-items-center rounded-xl border-2 border-obsidian text-lg shadow-[2px_2px_0_#111]",
-          invert ? "bg-white" : "bg-pink",
+          "grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-obsidian shadow-[2px_2px_0_#111]",
+          invert ? "bg-white" : "bg-[#ffd6e6]",
         )}
         aria-hidden
       >
-        🐾
+        <Image src="/images/mascot/miu-face.webp" alt="" width={96} height={96} className="mt-1 h-9 w-9 object-contain" priority />
       </span>
       {!compact && (
         <span className={invert ? "text-white" : "text-ink"}>

@@ -5,20 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import YouTube from "react-youtube";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ArrowLeft,
-  Captions,
-  Headphones,
-  Keyboard,
-  Pause,
-  PenLine,
-  Play,
-  Repeat,
-  Repeat1,
-  SkipBack,
-  SkipForward,
-  Trash2,
-} from "lucide-react";
+import { ArrowLeft, Captions, Headphones, Keyboard, PartyPopper, Pause, PenLine, Play, Repeat, Repeat1, SkipBack, SkipForward, Trash2 } from "lucide-react";
+import { StoryIcon } from "@/components/ui/icons";
 import { deleteVideo, saveVideoProgress } from "@/app/actions/video";
 import { LevelBadge } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
@@ -194,9 +182,7 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
                     animate={{ opacity: 1, y: 0 }}
                     className="card flex flex-wrap items-center gap-4 bg-pink-faint p-4"
                   >
-                    <span className="text-3xl" aria-hidden>
-                      🎉
-                    </span>
+                    <PartyPopper className="h-8 w-8 text-pink" aria-hidden />
                     <div className="flex-1">
                       <p className="font-display font-extrabold">Bạn đã nghe hết bài này!</p>
                       <p className="text-sm text-ink-soft">Thử chép chính tả để luyện tai thật sự nhé.</p>
@@ -280,7 +266,7 @@ function StoryStage({
       {line ? (
         <motion.div key={player.index} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="max-w-xl">
           {hideText ? (
-            <p className="font-display text-xl font-extrabold text-muted">🎧 Nghe thật kỹ nhé…</p>
+            <p className="inline-flex items-center gap-2 font-display text-xl font-extrabold text-muted"><Headphones className="h-6 w-6" /> Nghe thật kỹ nhé…</p>
           ) : (
             <>
               {line.speaker && (
@@ -300,9 +286,9 @@ function StoryStage({
         </motion.div>
       ) : (
         <div>
-          <p className="text-5xl" aria-hidden>
-            {video.coverEmoji ?? "🎧"}
-          </p>
+          <span className="mx-auto grid h-20 w-20 place-items-center rounded-full border-2 border-line bg-surface text-pink shadow-brut-sm" aria-hidden>
+            <StoryIcon id={video.slug} className="h-10 w-10" />
+          </span>
           <button className={cn(buttonClass("primary", "lg"), "mt-4")} onClick={() => player.play()}>
             <Play className="h-5 w-5" fill="currentColor" /> Bắt đầu nghe
           </button>

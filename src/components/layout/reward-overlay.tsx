@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Coins, Flame, Sparkles, Zap } from "lucide-react";
+import { RankIcon } from "@/components/ui/icons";
 import { useUserStore } from "@/store/useUserStore";
 import { Mascot } from "@/components/mascot/mascot";
 import { Button } from "@/components/ui/button";
@@ -116,7 +117,7 @@ export function RewardOverlay() {
                   Cấp {levelUp.level}
                 </h2>
                 <p className="mt-2 font-semibold text-ink-soft">
-                  Danh hiệu: {rank.emoji} <span className="text-ink">{rank.name}</span>
+                  Danh hiệu: <RankIcon id={rank.name} className="inline h-5 w-5 align-[-3px] text-pink" /> <span className="text-ink">{rank.name}</span>
                 </p>
                 <Button className="mt-6 w-full" size="lg" onClick={() => closeLevelUp()} autoFocus>
                   Tuyệt vời!

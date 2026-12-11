@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Keyboard, Lightbulb, Shuffle, SkipForward } from "lucide-react";
+import { Crown, Keyboard, Lightbulb, Shuffle, SkipForward } from "lucide-react";
 import { ComboBadge, GameHeader, GameResult, useGameFinish } from "./game-shell";
 import { Button } from "@/components/ui/button";
 import { SpeakButton } from "@/components/speak-button";
@@ -187,7 +187,7 @@ export function ClozeGame({ words, exitHref, refId }: { words: Vocab[]; exitHref
         right={
           <div className="flex items-center gap-2">
             <ComboBadge combo={combo} />
-            <span className="chip bg-surface tabular">👑 {score}</span>
+            <span className="chip bg-surface tabular"><Crown className="h-4 w-4 text-gold" /> {score}</span>
           </div>
         }
       />

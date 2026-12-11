@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clapperboard, Flame, MessageCircleHeart, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, Clapperboard, Flame, MessageCircleHeart, ShoppingBag, Sparkles, Trophy } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LandingMascot } from "./landing-mascot";
@@ -76,7 +76,7 @@ export default function Landing() {
             <div className="mt-8 flex flex-wrap gap-5 text-sm font-bold text-ink-soft">
               <span className="flex items-center gap-1.5"><Flame className="h-4 w-4 fill-pink text-pink" /> Chuỗi ngày học</span>
               <span className="flex items-center gap-1.5"><Trophy className="h-4 w-4 text-gold" /> Bảng xếp hạng tuần</span>
-              <span className="flex items-center gap-1.5">🛍️ Sắm đồ cho Miu</span>
+              <span className="flex items-center gap-1.5"><ShoppingBag className="h-4 w-4 text-pink" /> Sắm đồ cho Miu</span>
             </div>
           </div>
           <LandingMascot />
@@ -97,7 +97,7 @@ export default function Landing() {
         </section>
 
         <section className="mx-auto max-w-6xl px-5 py-20 text-center">
-          <h2 className="font-display text-4xl font-extrabold">Sẵn sàng giữ lửa chưa? 🔥</h2>
+          <h2 className="font-display text-4xl font-extrabold"><span className="inline-flex items-center gap-2">Sẵn sàng giữ lửa chưa? <Flame className="h-9 w-9 fill-pink text-pink" /></span></h2>
           <p className="mx-auto mt-3 max-w-md text-ink-soft">Miễn phí. Không quảng cáo. Chỉ cần một tài khoản Google hoặc email.</p>
           <Link
             href="/login?mode=signup"

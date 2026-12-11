@@ -3,7 +3,10 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getUserStats, lastDaysVN } from "@/lib/data";
 import { levelProgress, rankForLevel } from "@/lib/level";
-import { Mascot } from "@/components/mascot/mascot";
+import { Award, BookOpen, Clapperboard, Flame, NotebookPen, Shirt, Zap } from "lucide-react";
+import { PageHero } from "@/components/ui/page-hero";
+import { RankIcon } from "@/components/ui/icons";
+import { tintAt } from "@/lib/tints";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { cn } from "@/lib/utils";
 import { SettingsForm } from "./settings-form";
@@ -46,46 +49,48 @@ export default async function ProfilePage() {
   const lp = levelProgress(stats.xp);
   const rank = rankForLevel(lp.level);
   const tiles = [
-    { label: "Tổng XP", value: stats.xp, emoji: "⚡" },
-    { label: "Chuỗi dài nhất", value: `${stats.bestStreak} ngày`, emoji: "🔥" },
-    { label: "Từ đã học", value: words.length, emoji: "📚" },
-    { label: "Từ thành thạo", value: words.filter((w) => w.status === "mastered").length, emoji: "🏅" },
-    { label: "Video đã xem", value: videos.data?.length ?? 0, emoji: "🎬" },
-    { label: "Từ trong sổ tay", value: notebook.count ?? 0, emoji: "📒" },
+    { label: "Tổng XP", value: stats.xp, icon: Zap },
+    { label: "Chuỗi dài nhất", value: `${stats.bestStreak} ngày`, icon: Flame },
+    { label: "Từ đã học", value: words.length, icon: BookOpen },
+    { label: "Từ thành thạo", value: words.filter((w) => w.status === "mastered").length, icon: Award },
+    { label: "Video đã xem", value: videos.data?.length ?? 0, icon: Clapperboard },
+    { label: "Từ trong sổ tay", value: notebook.count ?? 0, icon: NotebookPen },
   ];
 
   return (
     <div className="space-y-6">
-      <section className="card flex flex-col items-center gap-6 p-6 sm:flex-row">
-        <div className="bg-dots grid place-items-center rounded-3xl border-2 border-line p-3">
-          <Mascot config={stats.mascot} size={140} mood="happy" />
+      <PageHero
+        tint="pink"
+        eyebrow={
+          <>
+            <RankIcon id={rank.name} className="h-4 w-4" /> {rank.name} · Cấp {lp.level}
+          </>
+        }
+        title={stats.displayName}
+        subtitle={`Đã học ${activeDays} ngày trong ${WEEKS} tuần qua. Giữ phong độ nhé!`}
+        mascot="happy"
+      >
+        <div className="w-full max-w-md space-y-1.5">
+          <ProgressBar value={lp.ratio} label="Tiến độ lên cấp" className="h-4" />
+          <p className="tabular text-xs font-bold text-ink-soft">
+            {lp.current}/{lp.needed} XP tới cấp {lp.level + 1}
+          </p>
         </div>
-        <div className="w-full flex-1 space-y-3 text-center sm:text-left">
-          <div>
-            <h1 className="font-display text-3xl font-extrabold">{stats.displayName}</h1>
-            <p className="font-bold text-ink-soft">
-              {rank.emoji} {rank.name} · Cấp {lp.level}
-            </p>
-          </div>
-          <div className="space-y-1">
-            <ProgressBar value={lp.ratio} label="Tiến độ lên cấp" />
-            <p className="tabular text-xs font-bold text-muted">
-              {lp.current}/{lp.needed} XP tới cấp {lp.level + 1}
-            </p>
-          </div>
-          <Link href="/shop" className="chip w-fit bg-surface text-sm shadow-brut-sm max-sm:mx-auto">
-            🎀 Thay đồ cho Miu
-          </Link>
-        </div>
-      </section>
+        <Link
+          href="/shop"
+          className="inline-flex h-10 items-center gap-1.5 rounded-2xl border-2 border-line bg-pink px-4 text-sm font-extrabold text-white shadow-brut-sm transition-transform hover:-translate-y-0.5"
+        >
+          <Shirt className="h-4 w-4" /> Thay đồ cho Miu
+        </Link>
+      </PageHero>
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {tiles.map((t) => (
-          <div key={t.label} className="card p-4">
-            <p className="text-2xl" aria-hidden>
-              {t.emoji}
+        {tiles.map((t, i) => (
+          <div key={t.label} className={cn("card p-4 transition-transform hover:-translate-y-0.5", tintAt(i).card)}>
+            <p className="grid h-11 w-11 place-items-center rounded-full border-2 border-line bg-surface text-pink" aria-hidden>
+              <t.icon className="h-5 w-5" strokeWidth={2.5} />
             </p>
-            <p className="tabular mt-1 font-display text-2xl font-extrabold">{t.value}</p>
+            <p className="tabular mt-2 font-display text-2xl font-extrabold">{t.value}</p>
             <p className="text-xs font-bold text-muted">{t.label}</p>
           </div>
         ))}
