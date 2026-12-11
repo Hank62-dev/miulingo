@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Design tokens: Pink / White / Obsidian, light neo-brutalism ── */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #fff0f5;
+  --ink: #111111;
+  --ink-soft: #4a4a4a;
+  --muted: #8a8a8a;
+  --line: #111111;
+  --pink: #ff4d8d;
+  --pink-strong: #e8306f;
+  --pink-soft: #ffe4ee;
+  --pink-faint: #fff0f5;
+  --success: #10b981;
+  --success-soft: #d1fae5;
+  --danger: #f43f5e;
+  --danger-soft: #ffe4e6;
+  --gold: #f59e0b;
+  --gold-soft: #fef3c7;
+  --shadow: #111111;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #111111;
+  --surface: #1a1a1a;
+  --surface-2: #2a1520;
+  --ink: #f5f5f5;
+  --ink-soft: #c9c9c9;
+  --muted: #8f8f8f;
+  --line: #f5f5f5;
+  --pink-soft: #3d1a2a;
+  --pink-faint: #241119;
+  --success-soft: #0c3326;
+  --danger-soft: #3d1420;
+  --gold-soft: #3a2a0a;
+  --shadow: #ff4d8d;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-pink: var(--pink);
+  --color-pink-strong: var(--pink-strong);
+  --color-pink-soft: var(--pink-soft);
+  --color-pink-faint: var(--pink-faint);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-obsidian: #111111;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --shadow-brut-sm: 2px 2px 0 0 var(--shadow);
+  --shadow-brut: 4px 4px 0 0 var(--shadow);
+  --shadow-brut-lg: 6px 6px 0 0 var(--shadow);
+  --shadow-brut-pink: 4px 4px 0 0 var(--pink);
+
+  --radius-card: 1.25rem;
+
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-wiggle: wiggle 0.5s ease-in-out;
+  --animate-shake: shake 0.4s ease-in-out;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--pink);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+/* Dotted paper background for the app canvas */
+.bg-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Shared neo-brutalist surfaces */
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-brut);
+  }
+  .card-flat {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

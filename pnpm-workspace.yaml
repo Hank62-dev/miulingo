@@ -1,0 +1,4 @@
+allowBuilds:
+  protobufjs: false
+minimumReleaseAgeExclude:
+  - lucide-react@1.90.0

@@ -1,0 +1,63 @@
+import "server-only";
+import { cache } from "react";
+import { createClient, getProfile } from "@/lib/supabase/server";
+import { parseMascotConfig } from "@/components/mascot/mascot-data";
+import type { UserStats } from "@/store/useUserStore";
+
+/** Start of today in Vietnam time, as an ISO timestamp. */
+export function startOfTodayVN() {
+  const now = new Date();
+  const vn = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
+  const offset = now.getTime() - vn.getTime();
+  vn.setHours(0, 0, 0, 0);
+  return new Date(vn.getTime() + offset).toISOString();
+}
+
+export function todayVN() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+}
+
+export const getUserStats = cache(async (): Promise<UserStats | null> => {
+  const profile = await getProfile();
+  if (!profile) return null;
+  const supabase = await createClient();
+  const { data: today } = await supabase
+    .from("activity_log")
+    .select("xp_earned")
+    .eq("user_id", profile.id)
+    .gte("created_at", startOfTodayVN());
+  const todayXp = (today ?? []).reduce((s, r) => s + r.xp_earned, 0);
+
+  // A streak only survives if the last study day is today or yesterday.
+  const t = todayVN();
+  const y = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(Date.now() - 86_400_000));
+  const alive = profile.last_study_date === t || profile.last_study_date === y;
+
+  return {
+    id: profile.id,
+    displayName: profile.display_name ?? "bạn",
+    avatarUrl: profile.avatar_url,
+    xp: profile.xp,
+    coins: profile.coins,
+    streakDays: alive ? profile.streak_days : 0,
+    bestStreak: profile.best_streak,
+    todayXp,
+    dailyGoalXp: profile.daily_goal_xp,
+    mascot: parseMascotConfig(profile.mascot_config),
+    ownedItems: profile.owned_items,
+  };
+});
+
+/** The last n days in Vietnam time, oldest first, with an XP bucket each. */
+export function lastDaysVN(n: number) {
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+  const now = Date.now();
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(now - (n - 1 - i) * 86_400_000);
+    return { date: fmt.format(d), weekday: d.toLocaleDateString("vi-VN", { weekday: "short", timeZone: "Asia/Ho_Chi_Minh" }), xp: 0 };
+  });
+}
+
+export function nowIso() {
+  return new Date().toISOString();
+}

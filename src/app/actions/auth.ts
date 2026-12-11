@@ -1,0 +1,78 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "@/lib/utils";
+
+export type AuthState = { error?: string; message?: string } | undefined;
+
+async function siteUrl() {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "http";
+  return host ? `${proto}://${host}` : (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000");
+}
+
+const Credentials = z.object({
+  email: z.email("Email chưa đúng định dạng"),
+  password: z.string().min(6, "Mật khẩu cần ít nhất 6 ký tự").max(72),
+});
+
+const ERRORS: Record<string, string> = {
+  "Invalid login credentials": "Email hoặc mật khẩu chưa đúng",
+  "Email not confirmed": "Bạn chưa xác nhận email. Hãy mở hộp thư để kích hoạt tài khoản.",
+  "User already registered": "Email này đã có tài khoản, hãy đăng nhập nhé",
+};
+
+function vi(message: string) {
+  if (/rate limit/i.test(message)) return "Bạn thao tác hơi nhanh, đợi một chút rồi thử lại nhé";
+  return ERRORS[message] ?? message;
+}
+
+export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
+  const parsed = Credentials.safeParse({ email: form.get("email"), password: form.get("password") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) return { error: vi(error.message) };
+  redirect(safeNext(form.get("next") as string | null));
+}
+
+export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
+  const parsed = Credentials.extend({
+    name: z.string().trim().min(1, "Hãy cho Miu biết tên của bạn").max(50),
+  }).safeParse({ email: form.get("email"), password: form.get("password"), name: form.get("name") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      data: { full_name: parsed.data.name },
+      emailRedirectTo: `${await siteUrl()}/auth/confirm`,
+    },
+  });
+  if (error) return { error: vi(error.message) };
+  if (data.session) redirect("/home");
+  return { message: "Đã gửi email xác nhận! Mở hộp thư và bấm vào liên kết để bắt đầu học nhé 💌" };
+}
+
+export async function signInWithGoogle(form: FormData) {
+  const supabase = await createClient();
+  const next = safeNext(form.get("next") as string | null);
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${await siteUrl()}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error || !data.url) redirect(`/login?error=${encodeURIComponent("Chưa đăng nhập được bằng Google. Hãy thử email nhé.")}`);
+  redirect(data.url);
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}

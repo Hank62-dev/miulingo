@@ -1,0 +1,271 @@
+// Generated from the Supabase schema (supabase/migrations). Regenerate after schema changes.
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type Rel = {
+  foreignKeyName: string;
+  columns: string[];
+  isOneToOne: boolean;
+  referencedRelation: string;
+  referencedColumns: string[];
+};
+
+type Table<Row, Insert> = {
+  Row: Row;
+  Insert: Insert;
+  Update: Partial<Insert>;
+  Relationships: Rel[];
+};
+
+export type Database = {
+  __InternalSupabase: { PostgrestVersion: "17.1" };
+  public: {
+    Tables: {
+      activity_log: Table<
+        {
+          activity: string;
+          coins_earned: number;
+          created_at: string;
+          id: number;
+          ref_id: string | null;
+          score: number | null;
+          user_id: string;
+          xp_earned: number;
+        },
+        {
+          activity: string;
+          coins_earned?: number;
+          created_at?: string;
+          ref_id?: string | null;
+          score?: number | null;
+          user_id: string;
+          xp_earned?: number;
+        }
+      >;
+      ai_sessions: Table<
+        {
+          created_at: string;
+          id: string;
+          messages: Json;
+          overall_score: number | null;
+          scenario_id: string;
+          scenario_title: string;
+          updated_at: string;
+          user_id: string;
+        },
+        {
+          created_at?: string;
+          id?: string;
+          messages?: Json;
+          overall_score?: number | null;
+          scenario_id: string;
+          scenario_title: string;
+          updated_at?: string;
+          user_id: string;
+        }
+      >;
+      ai_usage: Table<
+        { calls: number; usage_date: string; user_id: string },
+        { calls?: number; usage_date?: string; user_id: string }
+      >;
+      decks: Table<
+        {
+          cover_image: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          emoji: string | null;
+          id: string;
+          is_public: boolean;
+          level: string;
+          slug: string | null;
+          title: string;
+        },
+        {
+          cover_image?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          emoji?: string | null;
+          id?: string;
+          is_public?: boolean;
+          level?: string;
+          slug?: string | null;
+          title: string;
+        }
+      >;
+      notebook_words: Table<
+        {
+          context_sentence: string | null;
+          created_at: string;
+          id: string;
+          meaning_vi: string | null;
+          part_of_speech: string | null;
+          phonetic: string | null;
+          source: string | null;
+          user_id: string;
+          word: string;
+        },
+        {
+          context_sentence?: string | null;
+          created_at?: string;
+          id?: string;
+          meaning_vi?: string | null;
+          part_of_speech?: string | null;
+          phonetic?: string | null;
+          source?: string | null;
+          user_id: string;
+          word: string;
+        }
+      >;
+      profiles: Table<
+        {
+          avatar_url: string | null;
+          best_streak: number;
+          coins: number;
+          created_at: string;
+          daily_goal_xp: number;
+          display_name: string | null;
+          id: string;
+          last_study_date: string | null;
+          mascot_config: Json;
+          owned_items: string[];
+          streak_days: number;
+          username: string | null;
+          xp: number;
+        },
+        {
+          avatar_url?: string | null;
+          daily_goal_xp?: number;
+          display_name?: string | null;
+          id: string;
+          username?: string | null;
+        }
+      >;
+      shop_items: Table<
+        {
+          category: string;
+          description: string | null;
+          emoji: string | null;
+          id: string;
+          name: string;
+          price: number;
+          sort_order: number;
+        },
+        {
+          category: string;
+          description?: string | null;
+          emoji?: string | null;
+          id: string;
+          name: string;
+          price: number;
+          sort_order?: number;
+        }
+      >;
+      user_vocab_progress: Table<
+        {
+          ease_factor: number;
+          id: string;
+          interval_days: number;
+          last_reviewed_at: string | null;
+          next_review_at: string;
+          repetition: number;
+          status: string;
+          user_id: string;
+          vocab_id: string;
+        },
+        {
+          ease_factor?: number;
+          id?: string;
+          interval_days?: number;
+          last_reviewed_at?: string | null;
+          next_review_at?: string;
+          repetition?: number;
+          status?: string;
+          user_id: string;
+          vocab_id: string;
+        }
+      >;
+      videos: Table<
+        {
+          category: string | null;
+          created_at: string;
+          description: string | null;
+          duration_seconds: number | null;
+          id: string;
+          level: string | null;
+          slug: string | null;
+          subtitles: Json;
+          thumbnail_url: string | null;
+          title: string;
+          youtube_id: string;
+        },
+        {
+          category?: string | null;
+          description?: string | null;
+          duration_seconds?: number | null;
+          id?: string;
+          level?: string | null;
+          slug?: string | null;
+          subtitles: Json;
+          thumbnail_url?: string | null;
+          title: string;
+          youtube_id: string;
+        }
+      >;
+      vocabularies: Table<
+        {
+          audio_url: string | null;
+          deck_id: string;
+          example_en: string | null;
+          example_vi: string | null;
+          id: string;
+          image_url: string | null;
+          meaning_vi: string;
+          part_of_speech: string | null;
+          phonetic: string | null;
+          position: number;
+          word: string;
+        },
+        {
+          audio_url?: string | null;
+          deck_id: string;
+          example_en?: string | null;
+          example_vi?: string | null;
+          id?: string;
+          image_url?: string | null;
+          meaning_vi: string;
+          part_of_speech?: string | null;
+          phonetic?: string | null;
+          position?: number;
+          word: string;
+        }
+      >;
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      buy_item: { Args: { p_item_id: string }; Returns: Json };
+      consume_ai_quota: { Args: { p_daily_limit?: number }; Returns: number };
+      equip_item: { Args: { p_item_id: string; p_slot: string }; Returns: Json };
+      level_for_xp: { Args: { p_xp: number }; Returns: number };
+      record_activity: {
+        Args: { p_activity: string; p_ref_id?: string; p_score?: number; p_total?: number };
+        Returns: Json;
+      };
+      weekly_leaderboard: {
+        Args: { p_limit?: number };
+        Returns: {
+          avatar_url: string;
+          display_name: string;
+          level: number;
+          mascot_config: Json;
+          user_id: string;
+          weekly_xp: number;
+        }[];
+      };
+    };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
+
+export type Tables<T extends keyof Database["public"]["Tables"]> = Database["public"]["Tables"][T]["Row"];
