@@ -29,7 +29,8 @@ Mở http://localhost:3000.
 | `NEXT_PUBLIC_SUPABASE_URL` | URL project Supabase |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (an toàn ở client nhờ RLS) |
 | `GEMINI_API_KEY` | **Chỉ ở server.** Tạo tại https://aistudio.google.com/apikey |
-| `GEMINI_MODEL` | Mặc định `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Mặc định `gemini-3.5-flash` |
+| `GEMINI_FALLBACK_MODEL` | Model dự phòng khi model chính chậm/lỗi, mặc định `gemini-3.5-flash-lite` |
 | `AI_DAILY_LIMIT` | Số lượt gọi AI mỗi người mỗi ngày |
 
 ## Cơ sở dữ liệu

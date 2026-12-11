@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient, getUser } from "@/lib/supabase/server";
-import { generateJson, hasGemini } from "@/lib/gemini";
+import { describeGeminiError, generateJson, hasGemini } from "@/lib/gemini";
 import { getScenario, MAX_TURNS, type Hint, type Scenario, type SpeakReply } from "@/lib/scenarios";
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
@@ -172,6 +172,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ...r, left });
   } catch (e) {
     console.error("[speak] gemini error", e);
-    return NextResponse.json({ error: "AI đang bận, thử lại sau vài giây nhé." }, { status: 502 });
+    return NextResponse.json({ error: describeGeminiError(e) }, { status: 502 });
   }
 }
