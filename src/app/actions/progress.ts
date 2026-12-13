@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
@@ -36,5 +37,7 @@ export async function recordActivity(input: ActivityInput): Promise<{ ok: true; 
     p_ref_id: parsed.data.refId,
   });
   if (error) return { ok: false, error: error.message };
+  // XP, streak, quests and the leaderboard show on many tabs: drop every cached page.
+  revalidatePath("/", "layout");
   return { ok: true, data: data as unknown as ActivityResult };
 }

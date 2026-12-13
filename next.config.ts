@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
   },
   // Every screen behind login is per-user, so pages render at request time.
   // Cache Components stays off to keep Supabase cookie auth straightforward.
+  experimental: {
+    // Keep pages the learner just visited in the browser for 30s, so switching tabs back is instant.
+    // Server actions that change data call revalidatePath, which clears these copies at once.
+    staleTimes: { dynamic: 30 },
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com" },

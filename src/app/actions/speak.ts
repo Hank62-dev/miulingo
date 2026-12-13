@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { getScenario } from "@/lib/scenarios-db";
@@ -35,5 +36,7 @@ export async function saveAiSession(input: z.input<typeof Session>) {
     })
     .select("id")
     .single();
-  return error ? { ok: false as const } : { ok: true as const, id: data.id };
+  if (error) return { ok: false as const };
+  revalidatePath("/speak", "layout");
+  return { ok: true as const, id: data.id };
 }

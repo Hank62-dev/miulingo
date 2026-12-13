@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/utils";
@@ -37,6 +38,8 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: vi(error.message) };
+  // Pages are kept in the browser for 30s; never show one account's pages to the next.
+  revalidatePath("/", "layout");
   redirect(safeNext(form.get("next") as string | null));
 }
 
@@ -56,7 +59,10 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     },
   });
   if (error) return { error: vi(error.message) };
-  if (data.session) redirect("/home");
+  if (data.session) {
+    revalidatePath("/", "layout");
+    redirect("/home");
+  }
   return { message: "Đã gửi email xác nhận! Mở hộp thư và bấm vào liên kết để bắt đầu học nhé 💌" };
 }
 
@@ -74,5 +80,6 @@ export async function signInWithGoogle(form: FormData) {
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  revalidatePath("/", "layout");
   redirect("/login");
 }

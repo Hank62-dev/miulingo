@@ -39,6 +39,7 @@ export async function saveVideoProgress(input: z.input<typeof Progress>) {
     },
     { onConflict: "user_id,video_id" },
   );
+  if (!error) revalidatePath("/watch", "layout");
   return { ok: !error };
 }
 

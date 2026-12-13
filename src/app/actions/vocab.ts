@@ -44,6 +44,8 @@ export async function saveReview(vocabId: string, rating: Rating) {
     { onConflict: "user_id,vocab_id" },
   );
   if (error) return { ok: false as const };
+  // Due counts show on Trang chủ and Học.
+  revalidatePath("/", "layout");
   return { ok: true as const, intervalDays: next.intervalDays, status: next.status };
 }
 
