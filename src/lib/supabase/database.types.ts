@@ -288,6 +288,7 @@ export type Database = {
       buy_item: { Args: { p_item_id: string }; Returns: Json };
       consume_ai_quota: { Args: { p_daily_limit?: number }; Returns: number };
       equip_item: { Args: { p_item_id: string; p_slot: string }; Returns: Json };
+      home_summary: { Args: never; Returns: Json };
       level_for_xp: { Args: { p_xp: number }; Returns: number };
       record_activity: {
         Args: { p_activity: string; p_ref_id?: string; p_score?: number; p_total?: number };

@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { createClient, getProfile } from "@/lib/supabase/server";
+import { createClient, getProfile, getUser } from "@/lib/supabase/server";
 import { parseMascotConfig } from "@/components/mascot/mascot-data";
 import type { UserStats } from "@/store/useUserStore";
 
@@ -18,14 +18,15 @@ export function todayVN() {
 }
 
 export const getUserStats = cache(async (): Promise<UserStats | null> => {
-  const profile = await getProfile();
-  if (!profile) return null;
+  const user = await getUser();
+  if (!user) return null;
   const supabase = await createClient();
-  const { data: today } = await supabase
-    .from("activity_log")
-    .select("xp_earned")
-    .eq("user_id", profile.id)
-    .gte("created_at", startOfTodayVN());
+  // Profile and today's XP only need the user id: fetch them together.
+  const [profile, { data: today }] = await Promise.all([
+    getProfile(),
+    supabase.from("activity_log").select("xp_earned").eq("user_id", user.id).gte("created_at", startOfTodayVN()),
+  ]);
+  if (!profile) return null;
   const todayXp = (today ?? []).reduce((s, r) => s + r.xp_earned, 0);
 
   // A streak only survives if the last study day is today or yesterday.

@@ -1,5 +1,7 @@
 "use client";
 
+import { useUser } from "@/components/layout/store-hydrator";
+
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Coins, Loader2, Lock, Shirt, ShoppingBag, Sparkles } from "lucide-react";
@@ -31,7 +33,7 @@ const TABS = [
 ] as const;
 
 export function ShopView({ items }: { items: ShopItem[] }) {
-  const user = useUserStore((s) => s.user);
+  const user = useUser();
   const patch = useUserStore((s) => s.patch);
   const say = useUserStore((s) => s.say);
   const [tab, setTab] = useState<ShopItem["category"]>("accessory");

@@ -1,5 +1,7 @@
 "use client";
 
+import { useUser } from "@/components/layout/store-hydrator";
+
 import { motion } from "framer-motion";
 import { Mascot } from "@/components/mascot/mascot";
 import type { MascotMood } from "@/components/mascot/mascot-data";
@@ -49,7 +51,7 @@ export function PageHero({ tint = "pink", eyebrow, title, subtitle, children, ma
 }
 
 function HeroMascot({ mood, message }: { mood: MascotMood; message?: string }) {
-  const config = useUserStore((s) => s.user?.mascot);
+  const config = useUser()?.mascot;
   const storeMood = useUserStore((s) => s.mood);
   const storeMessage = useUserStore((s) => s.message);
   return (

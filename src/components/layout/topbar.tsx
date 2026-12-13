@@ -1,9 +1,10 @@
 "use client";
 
+import { useUser } from "@/components/layout/store-hydrator";
+
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Coins, Flame } from "lucide-react";
-import { useUserStore } from "@/store/useUserStore";
 import { levelProgress } from "@/lib/level";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SeasonPicker } from "@/components/season/season";
@@ -11,7 +12,7 @@ import { Logo } from "./logo";
 import { cn } from "@/lib/utils";
 
 export function Topbar() {
-  const user = useUserStore((s) => s.user);
+  const user = useUser();
   if (!user) return null;
   const lp = levelProgress(user.xp);
 

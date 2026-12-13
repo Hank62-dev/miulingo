@@ -11,8 +11,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   if (!user) redirect("/login");
 
   return (
+    <StoreHydrator user={user}>
     <div className="flex min-h-dvh">
-      <StoreHydrator user={user} />
       <Sidebar />
       <div className="bg-dots flex min-w-0 flex-1 flex-col">
         <Topbar />
@@ -22,5 +22,6 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <MascotDock />
       <RewardOverlay />
     </div>
+    </StoreHydrator>
   );
 }

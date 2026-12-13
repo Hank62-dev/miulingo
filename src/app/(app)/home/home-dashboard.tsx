@@ -1,5 +1,7 @@
 "use client";
 
+import { useUser } from "@/components/layout/store-hydrator";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
@@ -69,7 +71,7 @@ export function HomeDashboard({
   learnedCount: number;
   savedCount: number;
 }) {
-  const user = useUserStore((s) => s.user)!;
+  const user = useUser()!;
   const say = useUserStore((s) => s.say);
   const goalRatio = Math.min(user.todayXp / user.dailyGoalXp, 1);
   const goalDone = goalRatio >= 1;

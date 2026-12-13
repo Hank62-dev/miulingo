@@ -1,5 +1,7 @@
 "use client";
 
+import { useUser } from "@/components/layout/store-hydrator";
+
 import { usePathname } from "next/navigation";
 import { Mascot } from "@/components/mascot/mascot";
 import { useUserStore } from "@/store/useUserStore";
@@ -11,7 +13,7 @@ export function MascotDock() {
   const pathname = usePathname();
   const mood = useUserStore((s) => s.mood);
   const message = useUserStore((s) => s.message);
-  const mascot = useUserStore((s) => s.user?.mascot);
+  const mascot = useUser()?.mascot;
   if (HIDDEN_ON.some((p) => pathname === p || (p.endsWith("/") && pathname.startsWith(p)))) return null;
   return (
     <div className="pointer-events-none fixed bottom-20 right-3 z-30 hidden sm:block lg:bottom-6 lg:right-6">

@@ -1,5 +1,7 @@
 "use client";
 
+import { useUser } from "@/components/layout/store-hydrator";
+
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
@@ -24,7 +26,7 @@ export function burstConfetti(power = 1) {
 export function RewardOverlay() {
   const reward = useUserStore((s) => s.reward);
   const clearReward = useUserStore((s) => s.clearReward);
-  const mascot = useUserStore((s) => s.user?.mascot);
+  const mascot = useUser()?.mascot;
   const levelUp = useUserStore((s) => s.levelUp);
   const closeLevelUp = useUserStore((s) => s.closeLevelUp);
 

@@ -24,11 +24,16 @@ export async function createClient() {
   );
 }
 
-/** The signed-in user, verified against Supabase Auth. Cached per request. */
-export const getUser = cache(async () => {
+/**
+ * The signed-in user, from the session JWT. getClaims verifies the token's signature
+ * (locally with the project's published keys), so no round trip to Supabase Auth per page.
+ * Data access is still enforced by RLS. Cached per request.
+ */
+export const getUser = cache(async (): Promise<{ id: string; email?: string } | null> => {
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  return data.user;
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  return sub ? { id: sub, email: data.claims.email as string | undefined } : null;
 });
 
 export const getProfile = cache(async (): Promise<Tables<"profiles"> | null> => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useUser } from "@/components/layout/store-hydrator";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -14,7 +16,6 @@ import { LevelBadge } from "@/components/ui/badge";
 import { MAX_TURNS, type ChatTurn, type Hint, type Scenario, type SpeakReply } from "@/lib/scenarios";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { sfx } from "@/lib/sfx";
-import { useUserStore } from "@/store/useUserStore";
 import { cn } from "@/lib/utils";
 import { MAX_RECORD_SECONDS, useRecorder } from "./use-recorder";
 
@@ -31,7 +32,7 @@ function scoreTone(s: number) {
 }
 
 export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiReady: boolean }) {
-  const mascot = useUserStore((s) => s.user?.mascot);
+  const mascot = useUser()?.mascot;
   const [status, setStatus] = useState<Status>("intro");
   const [messages, setMessages] = useState<ChatTurn[]>([{ role: "ai", en: scenario.opening.en, vi: scenario.opening.vi }]);
   const [missionDone, setMissionDone] = useState<number[]>([]);

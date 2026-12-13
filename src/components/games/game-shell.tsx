@@ -1,5 +1,7 @@
 "use client";
 
+import { useUser } from "@/components/layout/store-hydrator";
+
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
@@ -9,7 +11,6 @@ import { Button, buttonClass } from "@/components/ui/button";
 import { Mascot } from "@/components/mascot/mascot";
 import { burstConfetti } from "@/components/layout/reward-overlay";
 import { useRecordActivity } from "@/lib/use-record-activity";
-import { useUserStore } from "@/store/useUserStore";
 import type { ActivityInput, ActivityResult } from "@/app/actions/progress";
 import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
@@ -86,7 +87,7 @@ export function GameResult({
   backHref: string;
   title?: string;
 }) {
-  const mascot = useUserStore((s) => s.user?.mascot);
+  const mascot = useUser()?.mascot;
   const ratio = total ? score / total : 0;
   const stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio > 0 ? 1 : 0;
   useEffect(() => {
