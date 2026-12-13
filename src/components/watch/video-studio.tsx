@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import YouTube from "react-youtube";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Captions, Headphones, Keyboard, PartyPopper, Pause, PenLine, Play, Repeat, Repeat1, SkipBack, SkipForward, Trash2 } from "lucide-react";
+import { ArrowLeft, Captions, Headphones, Keyboard, Loader2, PartyPopper, Pause, PenLine, Play, Repeat, Repeat1, SkipBack, SkipForward, Trash2 } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { StoryIcon } from "@/components/ui/icons";
 import { deleteVideo, saveVideoProgress } from "@/app/actions/video";
 import { LevelBadge } from "@/components/ui/badge";
@@ -485,26 +486,25 @@ function Transcript({
 
 function DeleteButton({ id }: { id: string }) {
   const router = useRouter();
-  const [state, setState] = useState<"idle" | "confirm" | "busy">("idle");
+  const confirm = useConfirm();
+  const [busy, setBusy] = useState(false);
   return (
     <button
       type="button"
-      disabled={state === "busy"}
-      onBlur={() => state === "confirm" && setState("idle")}
+      disabled={busy}
       onClick={async () => {
-        if (state === "idle") return setState("confirm");
-        setState("busy");
+        const ok = await confirm({ title: "Xoá video này?", description: "Phụ đề và tiến độ xem của video cũng bị xoá theo.", confirmLabel: "Xoá", tone: "danger" });
+        if (!ok) return;
+        setBusy(true);
         const r = await deleteVideo(id);
         if (r.ok) router.push("/watch");
-        else setState("idle");
+        else setBusy(false);
       }}
-      className={cn(
-        "chip text-xs transition-colors",
-        state === "idle" ? "bg-surface text-ink-soft hover:text-danger" : "bg-danger text-white",
-      )}
+      className={cn("chip text-xs transition-colors", busy ? "bg-danger text-white" : "bg-surface text-ink-soft hover:text-danger")}
     >
-      <Trash2 className="h-3.5 w-3.5" />
-      {state === "idle" ? "Xoá video" : state === "confirm" ? "Bấm lần nữa để xoá" : "Đang xoá…"}
+      {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+      {busy ? "Đang xoá…" : "Xoá video"}
     </button>
   );
 }
+

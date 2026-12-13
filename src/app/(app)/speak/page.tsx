@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { SpeakHero } from "@/components/page-heroes";
 import Link from "next/link";
-import { ArrowRight, Drama, Mic, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, Drama, Mic, Trophy } from "lucide-react";
 import { ScenarioIcon } from "@/components/ui/icons";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { hasGemini } from "@/lib/gemini";
 import { listScenarios } from "@/lib/scenarios-db";
 import { LevelBadge } from "@/components/ui/badge";
-import { HeroPill, PageHero } from "@/components/ui/page-hero";
+import { HeroPill } from "@/components/ui/page-hero";
 import { tintAt } from "@/lib/tints";
 import { cn } from "@/lib/utils";
 
@@ -29,22 +30,7 @@ export default async function SpeakPage() {
 
   return (
     <div className="space-y-8">
-      <PageHero
-        tint="mint"
-        eyebrow={
-          <>
-            <Sparkles className="h-4 w-4" /> Gemini AI
-          </>
-        }
-        title={
-          <>
-            Luyện nói <span className="text-[#22b07d]">cùng Miu</span>
-          </>
-        }
-        subtitle="Chọn một tình huống, bấm micro và nói tiếng Anh. Miu đóng vai, trả lời bằng giọng nói và sửa lỗi ngay sau mỗi câu."
-        mascot="talking"
-        mascotMessage="Let's talk!"
-      >
+      <SpeakHero>
         <HeroPill>
           <Drama className="h-4 w-4 text-[#22b07d]" /> {SCENARIOS.length} tình huống
         </HeroPill>
@@ -56,7 +42,7 @@ export default async function SpeakPage() {
             Chưa cấu hình GEMINI_API_KEY trên máy chủ, nên AI chưa trả lời được.
           </p>
         )}
-      </PageHero>
+      </SpeakHero>
 
       <h2 className="font-display text-xl font-extrabold">Chọn tình huống</h2>
 

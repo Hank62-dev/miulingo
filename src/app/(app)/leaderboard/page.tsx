@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Crown, Flag, Medal, Target, Trophy, Users } from "lucide-react";
+import { LeaderboardHero } from "@/components/page-heroes";
+import { Crown, Flag, Medal, Target, Users } from "lucide-react";
 import { RankIcon } from "@/components/ui/icons";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { rankForLevel } from "@/lib/level";
 import { parseMascotConfig } from "@/components/mascot/mascot-data";
 import { Mascot } from "@/components/mascot/mascot";
 import { cn } from "@/lib/utils";
-import { HeroPill, PageHero } from "@/components/ui/page-hero";
+import { HeroPill } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = { title: "Bảng xếp hạng" };
 
@@ -24,26 +25,7 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <PageHero
-        tint="peach"
-        eyebrow={
-          <>
-            <Trophy className="h-4 w-4" /> Tuần này
-          </>
-        }
-        title={
-          <>
-            Bảng <span className="text-[#ff9f2e]">xếp hạng</span> tuần
-          </>
-        }
-        subtitle="Tổng XP kiếm được trong 7 ngày gần nhất. Học đều mỗi ngày để leo lên bục vinh quang!"
-        art={
-          <div className="relative hidden h-36 w-36 shrink-0 place-items-center sm:grid" aria-hidden>
-            <span className="absolute inset-0 rounded-full border-2 border-line bg-[#ffd98a] shadow-brut" />
-            <Trophy className="relative h-16 w-16 fill-[#ffe9a8] text-[#b8860b]" strokeWidth={2} />
-          </div>
-        }
-      >
+      <LeaderboardHero>
         {me ? (
           <HeroPill>
             <Target className="h-4 w-4 text-pink" /> Hạng #{me.place} · {me.weekly_xp} XP
@@ -56,7 +38,7 @@ export default async function LeaderboardPage() {
         <HeroPill>
           <Users className="h-4 w-4 text-[#ff9f2e]" /> {rows.length} người chơi
         </HeroPill>
-      </PageHero>
+      </LeaderboardHero>
 
       {rows.length === 0 ? (
         <div className="card p-10 text-center">

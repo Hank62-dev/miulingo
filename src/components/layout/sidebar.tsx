@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useNavTarget } from "@/components/nav-progress";
+import { FormPendingIcon } from "@/components/ui/form-pending-icon";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useState } from "react";
 import { BookOpen, Clapperboard, Home, LayoutGrid, LogOut, MessageCircleHeart, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
@@ -41,7 +42,7 @@ function useConfirmSignOut() {
 }
 
 export function Sidebar() {
-  const pathname = usePathname();
+  const pathname = useNavTarget();
   const confirmSignOut = useConfirmSignOut();
   const isAdmin = useUser()?.isAdmin ?? false;
   const muted = useUserStore((s) => s.muted);
@@ -109,7 +110,7 @@ export function Sidebar() {
             className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-pink-faint hover:text-ink"
             title="Đăng xuất"
           >
-            <LogOut className="h-4 w-4" /> <span className="collapsed:sr-only">Thoát</span>
+            <FormPendingIcon icon={LogOut} /> <span className="collapsed:sr-only">Thoát</span>
           </button>
         </form>
       </div>
@@ -187,7 +188,7 @@ const TABS = [
 ];
 
 export function MobileNav() {
-  const pathname = usePathname();
+  const pathname = useNavTarget();
   const confirmSignOut = useConfirmSignOut();
   const isAdmin = useUser()?.isAdmin ?? false;
   const [open, setOpen] = useState(false);
@@ -299,7 +300,7 @@ export function MobileNav() {
                 </button>
                 <form action={signOut} onSubmit={confirmSignOut} className="ml-auto">
                   <button type="submit" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-pink-faint">
-                    <LogOut className="h-4 w-4" /> Thoát
+                    <FormPendingIcon icon={LogOut} /> Thoát
                   </button>
                 </form>
               </div>

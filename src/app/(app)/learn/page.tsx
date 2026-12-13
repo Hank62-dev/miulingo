@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { LearnHero } from "@/components/page-heroes";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CircleCheck, GraduationCap, Library, NotebookPen, RotateCcw } from "lucide-react";
+import { ArrowRight, CircleCheck, GraduationCap, Library, NotebookPen, RotateCcw } from "lucide-react";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { nowIso } from "@/lib/data";
 import { DeckShelves, type ShelfDeck } from "@/components/learn/deck-shelves";
-import { HeroPill, PageHero } from "@/components/ui/page-hero";
+import { HeroPill } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = { title: "Từ vựng" };
 
@@ -52,22 +53,7 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
 
   return (
     <div className="space-y-8">
-      <PageHero
-        tint="pink"
-        eyebrow={
-          <>
-            <BookOpen className="h-4 w-4" /> Từ vựng
-          </>
-        }
-        title={
-          <>
-            Mỗi ngày một <span className="text-pink">bộ từ</span> mới!
-          </>
-        }
-        subtitle="Chọn một bộ từ có hình minh hoạ, học bằng flashcard rồi luyện lại với các mini-game siêu tốc."
-        mascot="wave"
-        mascotMessage={due > 0 ? `Có ${due} từ chờ ôn nè!` : "Chọn bộ từ nào ta?"}
-      >
+      <LearnHero mascotMessage={due > 0 ? `Có ${due} từ chờ ôn nè!` : "Chọn bộ từ nào ta?"}>
         <HeroPill>
           <Library className="h-4 w-4 text-pink" /> {sorted.length} bộ từ
         </HeroPill>
@@ -77,7 +63,7 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
         <Link href="/learn/notebook" className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-sm font-extrabold shadow-brut-sm transition-transform hover:-translate-y-0.5">
           <NotebookPen className="h-4 w-4 text-pink" /> Sổ tay ({savedCount ?? 0})
         </Link>
-      </PageHero>
+      </LearnHero>
 
       {due > 0 && (
         <Link

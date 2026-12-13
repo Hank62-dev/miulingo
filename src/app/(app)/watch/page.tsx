@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WatchHero } from "@/components/page-heroes";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, Headphones, MonitorPlay, Plus } from "lucide-react";
@@ -6,7 +7,7 @@ import { createClient, getUser } from "@/lib/supabase/server";
 import { parseSubtitles } from "@/lib/subtitles";
 import { LevelBadge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { HeroPill, PageHero } from "@/components/ui/page-hero";
+import { HeroPill } from "@/components/ui/page-hero";
 import { tintAt } from "@/lib/tints";
 import { StoryIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
@@ -35,22 +36,7 @@ export default async function WatchPage() {
 
   return (
     <div className="space-y-8">
-      <PageHero
-        tint="lilac"
-        eyebrow={
-          <>
-            <Headphones className="h-4 w-4" /> Xem & Nghe
-          </>
-        }
-        title={
-          <>
-            Nghe hội thoại, <span className="text-[#8b6cff]">bắt trọn từng chữ</span>
-          </>
-        }
-        subtitle="Phụ đề song ngữ chạy theo giọng đọc. Chạm vào từ bất kỳ để tra nghĩa, rồi thử sức với chép chính tả."
-        mascot="listening"
-        mascotMessage="Đeo tai nghe vào nào!"
-      >
+      <WatchHero>
         <HeroPill>
           <Check className="h-4 w-4 text-success" /> Đã xong {completed}/{all.length}
         </HeroPill>
@@ -60,7 +46,7 @@ export default async function WatchPage() {
         >
           <Plus className="h-4 w-4" /> Thêm video YouTube
         </Link>
-      </PageHero>
+      </WatchHero>
 
       {all.length === 0 ? (
         <div className="card p-10 text-center">

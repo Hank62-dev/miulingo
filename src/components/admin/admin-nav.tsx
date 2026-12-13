@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useNavTarget } from "@/components/nav-progress";
+import { FormPendingIcon } from "@/components/ui/form-pending-icon";
 import { motion } from "framer-motion";
 import { lockAdmin } from "@/app/actions/admin-lock";
 import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
@@ -23,7 +24,7 @@ function isActive(pathname: string, href: string) {
 }
 
 export function AdminNav() {
-  const pathname = usePathname();
+  const pathname = useNavTarget();
   return (
     <>
       {/* Desktop rail */}
@@ -99,7 +100,7 @@ function LockButton({ className }: { className?: string }) {
   return (
     <form action={lockAdmin}>
       <button type="submit" className={cn("flex items-center gap-2 rounded-xl text-sm font-bold text-ink-soft hover:bg-ink/5", className)}>
-        <Lock className="h-4 w-4" /> Khóa
+        <FormPendingIcon icon={Lock} /> Khóa
       </button>
     </form>
   );
