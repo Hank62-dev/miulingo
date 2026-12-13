@@ -14,7 +14,14 @@ export type Scenario = {
 
 // Scenarios live in the `scenarios` table and are managed from /admin (see lib/scenarios-db.ts).
 
-export type ChatTurn = { role: "ai" | "user"; en: string; vi?: string; feedback?: TurnFeedback };
+export type ChatTurn = {
+  role: "ai" | "user";
+  en: string;
+  vi?: string;
+  feedback?: TurnFeedback;
+  /** The coach's marks for this line are still on the way. */
+  checking?: boolean;
+};
 
 export type TurnFeedback = {
   score: number;

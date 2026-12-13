@@ -42,14 +42,23 @@ function accessoryTransform(art: MascotArt) {
 }
 const LINE = "#4a2340";
 
-const MOTION: Record<MascotMood, { y?: number[]; rotate?: number[] | number; scaleY?: number[]; scaleX?: number[] }> = {
-  idle: { y: [0, -4, 0], scaleY: [1, 1.015, 1], scaleX: [1, 0.995, 1] },
-  wave: { rotate: [0, -3, 2, -3, 0], y: [0, -3, 0] },
-  happy: { y: [0, -26, 0, -12, 0], scaleY: [1, 1.05, 0.93, 1.02, 1], scaleX: [1, 0.96, 1.05, 0.99, 1], rotate: [0, -4, 4, 0] },
-  sad: { y: [0, 3, 0], rotate: -4, scaleY: [0.98, 0.97, 0.98] },
-  listening: { rotate: [5, 7, 5], y: [0, -2, 0] },
-  thinking: { rotate: [-5, -7, -5], y: [0, -2, 0] },
-  talking: { y: [0, -4, 0], scaleY: [1, 1.025, 1] },
+type Pose = { y: number[]; rotate: number[]; scaleY: number[]; scaleX: number[] };
+
+/**
+ * Every mood sets all four values, even the ones that stay still. Then a change of mood replaces
+ * every running loop at once; leaving one running from the old mood makes framer-motion 15.0.2
+ * build a browser animation with a negative duration and throw.
+ */
+const pose = (p: Partial<Pose>): Pose => ({ y: [0, 0], rotate: [0, 0], scaleY: [1, 1], scaleX: [1, 1], ...p });
+
+const MOTION: Record<MascotMood, Pose> = {
+  idle: pose({ y: [0, -4, 0], scaleY: [1, 1.015, 1], scaleX: [1, 0.995, 1] }),
+  wave: pose({ rotate: [0, -3, 2, -3, 0], y: [0, -3, 0] }),
+  happy: pose({ y: [0, -26, 0, -12, 0], scaleY: [1, 1.05, 0.93, 1.02, 1], scaleX: [1, 0.96, 1.05, 0.99, 1], rotate: [0, -4, 4, 0] }),
+  sad: pose({ y: [0, 3, 0], rotate: [-4, -4], scaleY: [0.98, 0.97, 0.98] }),
+  listening: pose({ rotate: [5, 7, 5], y: [0, -2, 0] }),
+  thinking: pose({ rotate: [-5, -7, -5], y: [0, -2, 0] }),
+  talking: pose({ y: [0, -4, 0], scaleY: [1, 1.025, 1] }),
 };
 
 function transitionFor(mood: MascotMood): Transition {
@@ -104,7 +113,8 @@ export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message,
         aria-hidden
         className="absolute bottom-0 left-1/2 h-[6%] w-[55%] -translate-x-1/2 rounded-[50%] bg-black/15 blur-[2px]"
         animate={mood === "happy" ? { scaleX: [1, 0.7, 1, 0.85, 1], opacity: [1, 0.5, 1, 0.7, 1] } : { scaleX: 1, opacity: 1 }}
-        transition={transitionFor(mood)}
+        // Looping only while it hops: an endless tween to a single value makes the browser's animation engine throw.
+        transition={mood === "happy" ? transitionFor(mood) : { duration: 0.3 }}
       />}
 
       <motion.div

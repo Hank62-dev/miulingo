@@ -55,7 +55,8 @@ export function useRecorder() {
     }
     let s: MediaStream;
     try {
-      s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      // One channel is all speech needs; it keeps the upload small.
+      s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
     } catch (e) {
       setError((e as DOMException)?.name === "NotAllowedError" ? "denied" : "failed");
       return null;
@@ -85,7 +86,8 @@ export function useRecorder() {
     }
 
     const mime = pickMime();
-    const r = new MediaRecorder(s, mime ? { mimeType: mime } : undefined);
+    // 24 kbps is plenty for a voice (and for judging pronunciation) and uploads several times faster than the default.
+    const r = new MediaRecorder(s, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 24_000 });
     rec.current = r;
     chunks.current = [];
     r.ondataavailable = (e) => e.data.size > 0 && chunks.current.push(e.data);

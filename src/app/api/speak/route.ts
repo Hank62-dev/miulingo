@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient, getUser } from "@/lib/supabase/server";
-import { describeGeminiError, generateJson, hasGemini } from "@/lib/gemini";
+import { describeGeminiError, generateJson, hasGemini, streamJson } from "@/lib/gemini";
+import { partialJsonString } from "@/lib/partial-json";
 import { getScenario } from "@/lib/scenarios-db";
-import { MAX_TURNS, type Hint, type Scenario, type SpeakReply } from "@/lib/scenarios";
+import { MAX_TURNS, type Hint, type Scenario, type SpeakReply, type TurnFeedback } from "@/lib/scenarios";
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 const AUDIO_TYPES = /^audio\/(webm|ogg|mp4|mpeg|wav|x-wav|aac|mp3)/;
@@ -16,56 +17,64 @@ const Body = z.object({
   text: z.string().trim().max(600).optional(),
 });
 
-function systemPrompt(s: Scenario) {
-  return `You are role-playing as ${s.role}. ${s.setting}
-You are talking with a Vietnamese learner of English (level: ${s.level}).
-Learner's missions: ${s.mission.map((m, i) => `${i}. ${m}`).join("; ")} (written in Vietnamese).
+/** How many past lines Miu sees. Older ones only slow the call down; missions are kept by the app. */
+const HISTORY_WINDOW = 9;
 
-Rules for your in-character reply:
-- Stay in character, be warm and natural, like a real person in this situation.
-- Keep replies short: 1–2 sentences, at most 30 words, vocabulary suited to the learner's level.
-- Always end with a question or a prompt that keeps the conversation going, unless the conversation has naturally finished.
-- Never mention that you are an AI or a teacher inside the reply.
-
-You also act as a kind English coach for the learner's LAST message only:
-- "transcript": exactly what the learner said (transcribe the audio faithfully, keep their mistakes; if typed, copy it).
-- "feedback.score": 0–100 for grammar, vocabulary and naturalness (and pronunciation clarity if audio). Be encouraging: understandable with small mistakes ≈ 70–85.
-- "feedback.corrections": up to 3 real mistakes, each with the wrong part, the corrected part and a short explanation in Vietnamese. Empty array if none.
-- "feedback.better": a more natural way a native speaker would say the same thing.
-- "feedback.tip_vi": one short, friendly tip in Vietnamese (pronunciation tip if audio was provided).
-- "reply_vi": Vietnamese translation of your reply.
-- "mission_done": indexes of missions the learner has completed so far in the whole conversation.
-- "finished": true only when all missions are done and the conversation has reached a natural goodbye.
-If the audio is silent or unintelligible, set transcript to "" and reply asking them (in character) to repeat.`;
+function missionsLine(s: Scenario) {
+  return s.mission.map((m, i) => `${i}. ${m}`).join("; ");
 }
 
+/** The in-character partner: transcribes the learner and answers. Kept short, because the learner waits for it. */
+function replyPrompt(s: Scenario) {
+  return `You are ${s.role}. ${s.setting}
+You are chatting in English with a Vietnamese learner (level: ${s.level}). Their missions, in Vietnamese: ${missionsLine(s)}.
+Answer in character: warm and natural, 1–2 short sentences (at most 30 words), words suited to their level, usually ending with a question. Never say you are an AI or a teacher.
+Fields:
+- "transcript": exactly what the learner just said, mistakes kept (copy it if typed). If the audio is silent or unclear: "" and ask them in character to repeat.
+- "reply": your answer. "reply_vi": its Vietnamese translation.
+- "mission_done": indexes of missions the learner has completed in the conversation you can see.
+- "finished": true only when all missions are done and the conversation has reached a natural goodbye.`;
+}
+
+/** The coach: judges only the learner's last line. Runs alongside the reply, so it never delays it. */
+function coachPrompt(s: Scenario) {
+  return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is in a role-play: ${s.setting}
+Judge only the learner's LAST message (and how clearly it is pronounced, if it is audio).
+- "score": 0–100 for grammar, vocabulary and naturalness. Be encouraging: understandable with small mistakes ≈ 70–85.
+- "corrections": up to 3 real mistakes: the wrong part, the corrected part and a short explanation in Vietnamese. [] if none.
+- "better": how a native speaker would naturally say the same thing.
+- "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if it is audio).`;
+}
+
+// Field order matters: transcript and reply come first, so they can be used while the rest is written.
 const REPLY_SCHEMA = {
   type: "object",
   properties: {
     transcript: { type: "string" },
     reply: { type: "string" },
     reply_vi: { type: "string" },
-    feedback: {
-      type: "object",
-      properties: {
-        score: { type: "integer", minimum: 0, maximum: 100 },
-        corrections: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: { wrong: { type: "string" }, right: { type: "string" }, explain_vi: { type: "string" } },
-            required: ["wrong", "right", "explain_vi"],
-          },
-        },
-        better: { type: "string" },
-        tip_vi: { type: "string" },
-      },
-      required: ["score", "corrections", "better", "tip_vi"],
-    },
     mission_done: { type: "array", items: { type: "integer" } },
     finished: { type: "boolean" },
   },
-  required: ["transcript", "reply", "reply_vi", "feedback", "mission_done", "finished"],
+  required: ["transcript", "reply", "reply_vi", "mission_done", "finished"],
+};
+
+const FEEDBACK_SCHEMA = {
+  type: "object",
+  properties: {
+    score: { type: "integer", minimum: 0, maximum: 100 },
+    corrections: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { wrong: { type: "string" }, right: { type: "string" }, explain_vi: { type: "string" } },
+        required: ["wrong", "right", "explain_vi"],
+      },
+    },
+    better: { type: "string" },
+    tip_vi: { type: "string" },
+  },
+  required: ["score", "corrections", "better", "tip_vi"],
 };
 
 const HINT_SCHEMA = {
@@ -114,65 +123,163 @@ export async function POST(request: NextRequest) {
   if (hasAudio && (audio.size > MAX_AUDIO_BYTES || !AUDIO_TYPES.test(audio.type)))
     return NextResponse.json({ error: "File ghi âm quá dài hoặc không hỗ trợ." }, { status: 400 });
 
-  // Rate limit before spending any tokens.
+  const t0 = performance.now();
+  const ms = () => Math.round(performance.now() - t0);
+  const abort = new AbortController();
+
+  // The quota check runs alongside the AI call instead of before it; if the learner has no turns
+  // left, the AI call is cancelled before anything reaches them.
   const supabase = await createClient();
   const limit = Number(process.env.AI_DAILY_LIMIT) || 60;
-  const { data: left, error: quotaError } = await supabase.rpc("consume_ai_quota", { p_daily_limit: limit });
-  if (quotaError) {
-    const used = quotaError.code === "P0429";
-    return NextResponse.json(
-      { error: used ? `Bạn đã dùng hết ${limit} lượt AI hôm nay. Quay lại vào ngày mai nhé!` : "Không kiểm tra được lượt dùng AI." },
-      { status: used ? 429 : 500 },
-    );
-  }
+  const quota = supabase.rpc("consume_ai_quota", { p_daily_limit: limit }).then((res) => {
+    if (res.error) abort.abort();
+    return res;
+  });
+  const quotaFailure = async () => {
+    const { data: left, error } = await quota;
+    if (!error) return { left, response: null };
+    const used = error.code === "P0429";
+    return {
+      left: null,
+      response: NextResponse.json(
+        { error: used ? `Bạn đã dùng hết ${limit} lượt AI hôm nay. Quay lại vào ngày mai nhé!` : "Không kiểm tra được lượt dùng AI." },
+        { status: used ? 429 : 500 },
+      ),
+    };
+  };
 
-  // Gemini expects the conversation to open with a user turn.
+  // Gemini expects the conversation to open with a user turn. Only the latest lines are sent.
+  let recent = parsed.data.history.slice(-HISTORY_WINDOW);
+  while (recent[0]?.role === "user") recent = recent.slice(1);
   const turns = [
     { role: "user", parts: [{ text: "(Start the role-play. Greet me in character.)" }] },
-    ...parsed.data.history.map((t) => ({ role: t.role === "ai" ? "model" : "user", parts: [{ text: t.en }] })),
+    ...recent.map((t) => ({ role: t.role === "ai" ? "model" : "user", parts: [{ text: t.en }] })),
   ];
 
-  try {
-    if (parsed.data.mode === "hint") {
-      const r = await generateJson<{ hints: Hint[] }>({
-        system: systemPrompt(scenario),
-        contents: [
-          ...turns,
-          {
-            role: "user",
-            parts: [
-              {
-                text: "(Out of character.) Suggest 3 different short replies the LEARNER could say next, at their level, that move toward their missions. Return English with a Vietnamese translation.",
-              },
-            ],
-          },
-        ],
-        schema: HINT_SCHEMA,
-        temperature: 0.8,
-      });
-      return NextResponse.json({ hints: r.hints.slice(0, 3), left });
-    }
-
-    const lastParts: ({ text: string } | { inlineData: { mimeType: string; data: string } })[] = [];
-    if (hasAudio) {
-      const data = Buffer.from(await audio.arrayBuffer()).toString("base64");
-      lastParts.push({ inlineData: { mimeType: audio.type.split(";")[0], data } });
-      lastParts.push({ text: "(The learner's spoken reply is the audio above. Transcribe it, then respond.)" });
-    } else {
-      lastParts.push({ text: parsed.data.text! });
-    }
-    const r = await generateJson<SpeakReply>({
-      system: systemPrompt(scenario),
-      contents: [...turns, { role: "user", parts: lastParts }],
-      schema: REPLY_SCHEMA,
-      temperature: 0.7,
+  if (parsed.data.mode === "hint") {
+    const hints = generateJson<{ hints: Hint[] }>({
+      system: replyPrompt(scenario),
+      contents: [
+        ...turns,
+        {
+          role: "user",
+          parts: [
+            {
+              text: "(Out of character.) Suggest 3 different short replies the LEARNER could say next, at their level, that move toward their missions. Return English with a Vietnamese translation.",
+            },
+          ],
+        },
+      ],
+      schema: HINT_SCHEMA,
+      temperature: 0.8,
+      lightFirst: true,
+      timeoutMs: 6_000,
+      fallbackTimeoutMs: 10_000,
+      signal: abort.signal,
     });
-    r.feedback.score = Math.max(0, Math.min(100, Math.round(r.feedback.score)));
-    r.feedback.corrections = r.feedback.corrections.slice(0, 3);
-    r.mission_done = r.mission_done.filter((i) => i >= 0 && i < scenario.mission.length);
-    return NextResponse.json({ ...r, left });
-  } catch (e) {
-    console.error("[speak] gemini error", e);
-    return NextResponse.json({ error: describeGeminiError(e) }, { status: 502 });
+    hints.catch(() => {});
+    const { left, response } = await quotaFailure();
+    if (response) return response;
+    try {
+      const r = await hints;
+      console.info(`[speak] hint ${ms()}ms`);
+      return NextResponse.json({ hints: r.hints.slice(0, 3), left });
+    } catch (e) {
+      console.error("[speak] gemini error", e);
+      return NextResponse.json({ error: describeGeminiError(e) }, { status: 502 });
+    }
   }
+
+  const lastParts: ({ text: string } | { inlineData: { mimeType: string; data: string } })[] = [];
+  if (hasAudio) {
+    const data = Buffer.from(await audio.arrayBuffer()).toString("base64");
+    lastParts.push({ inlineData: { mimeType: audio.type.split(";")[0], data } });
+    lastParts.push({ text: "(The learner's spoken reply is the audio above.)" });
+  } else {
+    lastParts.push({ text: parsed.data.text! });
+  }
+  const contents = [...turns, { role: "user", parts: lastParts }];
+
+  // Events reach the learner as lines of JSON, as soon as each is ready:
+  // "say" (what they said and Miu's answer, so the voice can start), "reply" (translation, missions),
+  // then "feedback" (the coach's marks), or "error".
+  let emit: (event: object) => void;
+  const early: object[] = [];
+  emit = (e) => early.push(e);
+  const timings: string[] = [];
+
+  let said = false;
+  const reply = streamJson<Omit<SpeakReply, "feedback">>({
+    system: replyPrompt(scenario),
+    contents,
+    schema: REPLY_SCHEMA,
+    temperature: 0.7,
+    // The light model answers a short in-character line in ~2s; the main one is kept as the backup.
+    lightFirst: true,
+    timeoutMs: 6_000,
+    fallbackTimeoutMs: 10_000,
+    signal: abort.signal,
+    onText: (soFar) => {
+      if (said) return;
+      const transcript = partialJsonString(soFar, "transcript");
+      const answer = transcript === undefined ? undefined : partialJsonString(soFar, "reply");
+      if (answer === undefined) return;
+      said = true;
+      timings.push(`say ${ms()}ms`);
+      emit({ t: "say", transcript, reply: answer });
+    },
+  });
+  const coach = new AbortController();
+  const feedback = generateJson<TurnFeedback>({
+    system: coachPrompt(scenario),
+    // The coach needs only the line being answered and the learner's answer.
+    contents: [{ role: "user", parts: [{ text: `The partner said: "${recent.at(-1)?.en ?? scenario.opening.en}"\nThe learner answered:` }, ...lastParts] }],
+    schema: FEEDBACK_SCHEMA,
+    temperature: 0.3,
+    timeoutMs: 8_000,
+    fallbackTimeoutMs: 10_000,
+    signal: AbortSignal.any([abort.signal, coach.signal]),
+  });
+  reply.catch(() => {});
+  feedback.catch(() => {});
+
+  const { left, response } = await quotaFailure();
+  if (response) return response;
+  timings.push(`quota ${ms()}ms`);
+
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      emit = (e) => controller.enqueue(encoder.encode(JSON.stringify(e) + "\n"));
+      early.forEach(emit);
+      try {
+        const r = await reply;
+        timings.push(`reply ${ms()}ms`);
+        const mission_done = r.mission_done.filter((i) => i >= 0 && i < scenario.mission.length);
+        emit({ t: "reply", transcript: r.transcript, reply: r.reply, reply_vi: r.reply_vi, mission_done, finished: r.finished, left });
+        if (!r.transcript.trim()) {
+          coach.abort();
+        } else {
+          try {
+            const f = await feedback;
+            timings.push(`feedback ${ms()}ms`);
+            f.score = Math.max(0, Math.min(100, Math.round(f.score)));
+            f.corrections = f.corrections.slice(0, 3);
+            emit({ t: "feedback", feedback: f });
+          } catch (e) {
+            console.error("[speak] feedback error", e);
+            emit({ t: "feedback_error" });
+          }
+        }
+      } catch (e) {
+        coach.abort();
+        console.error("[speak] gemini error", e);
+        emit({ t: "error", error: describeGeminiError(e) });
+      } finally {
+        console.info(`[speak] ${hasAudio ? `audio ${Math.round(audio.size / 1024)}KB` : "text"} · ${timings.join(" · ")}`);
+        controller.close();
+      }
+    },
+  });
+  return new Response(body, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } });
 }

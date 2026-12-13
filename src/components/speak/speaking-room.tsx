@@ -13,7 +13,7 @@ import type { MascotMood } from "@/components/mascot/mascot-data";
 import { Button, buttonClass } from "@/components/ui/button";
 import { GameResult, useGameFinish } from "@/components/games/game-shell";
 import { LevelBadge } from "@/components/ui/badge";
-import { MAX_TURNS, type ChatTurn, type Hint, type Scenario, type SpeakReply } from "@/lib/scenarios";
+import { MAX_TURNS, type ChatTurn, type Hint, type Scenario, type TurnFeedback } from "@/lib/scenarios";
 import { speak, stopSpeaking } from "@/lib/speech";
 import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
@@ -45,7 +45,6 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   const [left, setLeft] = useState<number | null>(null);
   const recorder = useRecorder();
   const { result, finish, reset } = useGameFinish("ai_session", scenario.id);
-  const endRef = useRef<HTMLDivElement>(null);
   const [showMissions, setShowMissions] = useState(() => {
     try {
       return localStorage.getItem("pl-speak-missions") !== "0";
@@ -69,10 +68,22 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     : 0;
   const turnLimitReached = userTurns.length >= MAX_TURNS;
 
-  // Keep the newest line in view, above the sticky controls.
+  // Keep the newest line in view. Scrolling to the very bottom of the page puts the sticky controls
+  // back in their own place below the conversation, so they never cover the last line. Only new
+  // content scrolls: pressing the mic doesn't, and marks arriving later don't pull the learner
+  // back down if they have scrolled up to read.
+  const seen = useRef({ count: messages.length, hints: false });
   useEffect(() => {
-    if (messages.length > 1 || hints) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, status, hints]);
+    const grew = messages.length > seen.current.count || (Boolean(hints) && !seen.current.hints);
+    seen.current = { count: messages.length, hints: Boolean(hints) };
+    if (messages.length <= 1 && !hints) return;
+    const doc = document.documentElement;
+    const nearBottom = doc.scrollHeight - (window.scrollY + window.innerHeight) < 320;
+    if (!grew && !nearBottom) return;
+    // Wait a frame so the new bubble has its height.
+    const id = requestAnimationFrame(() => window.scrollTo({ top: doc.scrollHeight, behavior: "smooth" }));
+    return () => cancelAnimationFrame(id);
+  }, [messages, hints]);
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -87,10 +98,14 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     void say(scenario.opening.en);
   }
 
+  // Bumped on restart, so a late answer from an old conversation is ignored.
+  const run = useRef(0);
+
   async function send(input: { audio?: Blob; text?: string }) {
     setError(null);
     setHints(null);
     setStatus("thinking");
+    const at = messages.length; // where the learner's line goes
     const placeholder: ChatTurn = { role: "user", en: input.text ?? "" };
     setMessages((m) => [...m, placeholder]);
 
@@ -101,31 +116,84 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     if (input.audio) fd.set("audio", input.audio, "reply.webm");
     if (input.text) fd.set("text", input.text);
 
+    const mine = run.current;
+    let shown = false;
+    let heard = "";
+    const startedAt = performance.now();
+
+    // Miu's answer is shown and spoken the moment it arrives; translation and marks follow.
+    const show = (transcript: string, reply: string) => {
+      shown = true;
+      heard = transcript.trim();
+      if (process.env.NODE_ENV !== "production") console.info(`[speak] answer after ${Math.round(performance.now() - startedAt)}ms`);
+      if (!heard) {
+        setMessages((m) => [...m.slice(0, at), { role: "ai", en: reply }]);
+        sfx.wrong();
+      } else {
+        setMessages((m) => [...m.slice(0, at), { role: "user", en: heard, checking: true }, { role: "ai", en: reply }]);
+      }
+      void say(reply);
+    };
+    const patch = (index: number, change: Partial<ChatTurn>) =>
+      setMessages((m) => m.map((t, k) => (k === index ? { ...t, ...change } : t)));
+
+    type Event =
+      | { t: "say"; transcript: string; reply: string }
+      | { t: "reply"; transcript: string; reply: string; reply_vi: string; mission_done: number[]; finished: boolean; left: number | null }
+      | { t: "feedback"; feedback: TurnFeedback }
+      | { t: "feedback_error" }
+      | { t: "error"; error: string };
+
+    const handle = (e: Event) => {
+      if (run.current !== mine) return;
+      if (e.t === "say") {
+        if (!shown) show(e.transcript, e.reply);
+      } else if (e.t === "reply") {
+        if (!shown) show(e.transcript, e.reply);
+        patch(heard ? at + 1 : at, { vi: e.reply_vi });
+        if (typeof e.left === "number") setLeft(e.left);
+        if (heard) setMissionDone((d) => [...new Set([...d, ...e.mission_done])]);
+        if (heard && e.finished) setFinishedByAi(true);
+      } else if (e.t === "feedback") {
+        patch(at, { feedback: e.feedback, checking: false });
+        if (e.feedback.score >= 85) sfx.correct();
+        if (process.env.NODE_ENV !== "production") console.info(`[speak] marks after ${Math.round(performance.now() - startedAt)}ms`);
+      } else if (e.t === "feedback_error") {
+        patch(at, { checking: false });
+      } else {
+        throw new Error(e.error);
+      }
+    };
+
     try {
       const r = await fetch("/api/speak", { method: "POST", body: fd });
-      const data = (await r.json()) as SpeakReply & { error?: string; left?: number };
-      if (!r.ok || data.error) throw new Error(data.error ?? "Có lỗi xảy ra.");
-      if (typeof data.left === "number") setLeft(data.left);
-      const heard = data.transcript.trim();
-      if (!heard) {
-        setMessages((m) => [...m.slice(0, -1), { role: "ai", en: data.reply, vi: data.reply_vi }]);
-        sfx.wrong();
-        void say(data.reply);
-        return;
+      if (!r.ok || !r.body || !r.headers.get("content-type")?.includes("ndjson")) {
+        const data = (await r.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error ?? "Có lỗi xảy ra.");
       }
-      setMessages((m) => [
-        ...m.slice(0, -1),
-        { role: "user", en: heard, feedback: data.feedback },
-        { role: "ai", en: data.reply, vi: data.reply_vi },
-      ]);
-      setMissionDone((d) => [...new Set([...d, ...data.mission_done])]);
-      if (data.feedback.score >= 85) sfx.correct();
-      if (data.finished) setFinishedByAi(true);
-      void say(data.reply);
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (value) buffer += value;
+        let nl: number;
+        while ((nl = buffer.indexOf("\n")) >= 0) {
+          const line = buffer.slice(0, nl).trim();
+          buffer = buffer.slice(nl + 1);
+          if (line) handle(JSON.parse(line) as Event);
+        }
+        if (done) break;
+      }
+      if (!shown) throw new Error("Miu AI chưa trả lời được, thử lại nhé.");
     } catch (e) {
-      setMessages((m) => m.slice(0, -1));
+      if (run.current !== mine) return;
+      if (!shown) {
+        setMessages((m) => m.slice(0, at));
+        setStatus("idle");
+      } else if (heard) {
+        patch(at, { checking: false });
+      }
       setError(e instanceof Error ? e.message : "Có lỗi xảy ra.");
-      setStatus("idle");
     }
   }
 
@@ -181,6 +249,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   }
 
   function restart() {
+    run.current++;
     reset();
     setMessages([{ role: "ai", en: scenario.opening.en, vi: scenario.opening.vi }]);
     setMissionDone([]);
@@ -351,7 +420,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
         )}
         {status === "thinking" && (
           <div className="flex items-center gap-2 text-sm font-semibold text-muted">
-            <Loader2 className="h-4 w-4 animate-spin" /> Miu đang nghe và chấm điểm…
+            <Loader2 className="h-4 w-4 animate-spin" /> Miu đang nghe…
           </div>
         )}
         <AnimatePresence>
@@ -388,7 +457,6 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
             </Button>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       {/* Controls: stick to the bottom, right above the tab bar on phones */}
@@ -555,6 +623,11 @@ function UserBubble({ turn, pending }: { turn: ChatTurn; pending: boolean }) {
           turn.en
         )}
       </div>
+      {turn.checking && (
+        <p className="flex items-center gap-1.5 py-1 text-xs font-bold text-muted">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Đang chấm điểm…
+        </p>
+      )}
       {f && (
         <div className="w-full text-sm">
           <button
