@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { SKINS } from "./mascot-data";
+import { DEFAULT_ART, SKINS } from "./mascot-data";
 
 // Eye centres of the mascot head, shared so glasses sit exactly on the eyes.
 export const EYE_L = { x: 72, y: 100 };
@@ -206,17 +206,20 @@ const ICON_BOX: Record<string, string> = {
 export function ItemIcon({ id, category, size = 56 }: { id: string; category: "accessory" | "skin"; size?: number }) {
   if (category === "skin") {
     const skin = SKINS[id] ?? SKINS.default;
-    // The cat's face, cropped from the illustration and recoloured into this fur.
+    const art = skin.art ?? DEFAULT_ART;
+    // The cat's face, cropped around its eyes so every fur's portrait lines up the same way.
+    const k = (0.459 * size) / (art.eyeR.x - art.eyeL.x);
+    const midX = (art.eyeL.x + art.eyeR.x) / 2, midY = (art.eyeL.y + art.eyeR.y) / 2;
     return (
       <span className="relative inline-block overflow-hidden" style={{ width: size, height: size }} aria-hidden>
         <Image
-          src="/images/mascot/miu-wave.webp"
+          src={art.src}
           alt=""
-          width={576}
-          height={720}
+          width={art.w}
+          height={art.h}
           sizes={`${size * 2}px`}
           className="absolute max-w-none"
-          style={{ width: size * 1.75, height: "auto", left: -size * 0.38, top: -size * 0.04, filter: skin.filter }}
+          style={{ width: art.w * k, height: "auto", left: 0.475 * size - midX * k, top: 0.642 * size - midY * k, filter: skin.art ? undefined : skin.filter }}
         />
       </span>
     );

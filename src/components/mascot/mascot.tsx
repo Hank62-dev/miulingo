@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { AnimatePresence, motion, type Transition } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { SKINS, type MascotConfig, type MascotMood } from "./mascot-data";
+import { DEFAULT_ART, SKINS, type MascotArt, type MascotConfig, type MascotMood } from "./mascot-data";
 import { Accessory, EYE_L, EYE_R } from "./accessories";
 import { useSeason } from "@/components/season/season";
 
@@ -30,13 +30,11 @@ const MOOD_LABEL: Record<MascotMood, string> = {
   talking: "nói chuyện",
 };
 
-// The illustration and where its eyes are, in image pixels.
-const IMG = { src: "/images/mascot/miu-wave.webp", w: 576, h: 720 };
-const IMG_EYE_L = { x: 206, y: 223 };
-const IMG_EYE_R = { x: 357, y: 226 };
 // Accessories are drawn in the old 200×220 head space; map them onto the illustration's eyes.
-const ACC_SCALE = (IMG_EYE_R.x - IMG_EYE_L.x) / (EYE_R.x - EYE_L.x);
-const ACC_TRANSFORM = `translate(${IMG_EYE_L.x - EYE_L.x * ACC_SCALE} ${IMG_EYE_L.y - EYE_L.y * ACC_SCALE}) scale(${ACC_SCALE})`;
+function accessoryTransform(art: MascotArt) {
+  const k = (art.eyeR.x - art.eyeL.x) / (EYE_R.x - EYE_L.x);
+  return `translate(${art.eyeL.x - EYE_L.x * k} ${art.eyeL.y - EYE_L.y * k}) scale(${k})`;
+}
 const LINE = "#4a2340";
 
 const MOTION: Record<MascotMood, { y?: number[]; rotate?: number[] | number; scaleY?: number[]; scaleX?: number[] }> = {
@@ -62,6 +60,9 @@ function transitionFor(mood: MascotMood): Transition {
  */
 export function Mascot({ mood = "idle", config = { skin: "default", accessory: "none" }, size = 160, message, bubbleSide = "top", className, seasonal = true }: Props) {
   const skin = SKINS[config.skin] ?? SKINS.default;
+  const art = skin.art ?? DEFAULT_ART;
+  // Fur with its own illustration needs no recolouring filter.
+  const furFilter = skin.art ? undefined : skin.filter;
   const season = useSeason();
   const accessory =
     config.accessory !== "none" ? config.accessory : mood === "listening" ? "headphones" : seasonal && season ? season.accessory : "none";
@@ -101,28 +102,28 @@ export function Mascot({ mood = "idle", config = { skin: "default", accessory: "
 
       <motion.div
         className="relative h-full"
-        style={{ aspectRatio: `${IMG.w} / ${IMG.h}`, originX: 0.5, originY: 1 }}
+        style={{ aspectRatio: `${art.w} / ${art.h}`, originX: 0.5, originY: 1 }}
         animate={MOTION[mood]}
         transition={transitionFor(mood)}
         role="img"
         aria-label={`Mascot Miu đang ${MOOD_LABEL[mood]}`}
       >
         <Image
-          src={IMG.src}
+          src={art.src}
           alt=""
-          width={IMG.w}
-          height={IMG.h}
+          width={art.w}
+          height={art.h}
           sizes={`${Math.ceil(size)}px`}
           draggable={false}
           className="pointer-events-none h-full w-full object-contain drop-shadow-[0_4px_0_rgba(0,0,0,0.08)] transition-[filter] duration-500"
-          style={{ filter: [skin.filter, mood === "sad" ? "saturate(0.7)" : ""].filter(Boolean).join(" ") || undefined }}
+          style={{ filter: [furFilter, mood === "sad" ? "saturate(0.7)" : ""].filter(Boolean).join(" ") || undefined }}
           priority={size >= 140}
         />
-        <svg viewBox={`0 0 ${IMG.w} ${IMG.h}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
-          <g transform={ACC_TRANSFORM}>
+        <svg viewBox={`0 0 ${art.w} ${art.h}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
+          <g transform={accessoryTransform(art)}>
             <Accessory id={accessory} line={LINE} />
           </g>
-          <MoodEffects mood={mood} />
+          <MoodEffects mood={mood} art={art} />
         </svg>
       </motion.div>
     </div>
@@ -139,13 +140,13 @@ function heart(x: number, y: number, s = 2.4) {
 }
 
 /** Little effects around the character, in image pixel space (576×720). */
-function MoodEffects({ mood }: { mood: MascotMood }) {
+function MoodEffects({ mood, art }: { mood: MascotMood; art: MascotArt }) {
   return (
     <AnimatePresence>
       {mood === "sad" && (
         <motion.path
           key="tear"
-          d={`M${IMG_EYE_L.x - 18} ${IMG_EYE_L.y + 34} q-12 22 0 28 q12 -6 0 -28 Z`}
+          d={`M${art.eyeL.x - 18} ${art.eyeL.y + 34} q-12 22 0 28 q12 -6 0 -28 Z`}
           fill="#9bd7ff"
           stroke={LINE}
           strokeWidth="3"

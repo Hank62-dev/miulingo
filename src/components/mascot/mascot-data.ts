@@ -15,9 +15,19 @@ export type Skin = {
   line: string;
   /** Colour glint at the bottom of the eyes. */
   iris: string;
-  /** CSS filter that recolours the illustrated mascot into this fur. */
+  /** CSS filter that recolours the default illustration into this fur (used when there is no art). */
   filter?: string;
+  /** Its own illustration, drawn for this fur. */
+  art?: MascotArt;
 };
+
+/** An illustration of Miu and where its eyes are, in image pixels (accessories are placed by the eyes). */
+export type MascotArt = { src: string; w: number; h: number; eyeL: { x: number; y: number }; eyeR: { x: number; y: number } };
+
+export const DEFAULT_ART: MascotArt = { src: "/images/mascot/miu-wave.webp", w: 576, h: 720, eyeL: { x: 206, y: 223 }, eyeR: { x: 357, y: 226 } };
+
+// The four fur illustrations share one layout (same pose, cropped to the same box).
+const furArt = (id: string): MascotArt => ({ src: `/images/mascot/miu-${id}.webp`, w: 600, h: 728, eyeL: { x: 220, y: 213 }, eyeR: { x: 367, y: 232 } });
 
 export const SKINS: Record<string, Skin> = {
   default: {
@@ -39,7 +49,7 @@ export const SKINS: Record<string, Skin> = {
     blush: "#ff6f9f",
     line: "#1b1828",
     iris: "#b69cff",
-    filter: "grayscale(0.6) brightness(0.62) contrast(1.15) hue-rotate(230deg)",
+    art: furArt("midnight"),
   },
   snow: {
     head: "#ffffff",
@@ -50,7 +60,7 @@ export const SKINS: Record<string, Skin> = {
     blush: "#ffa3c4",
     line: "#4a3a55",
     iris: "#8fb8ff",
-    filter: "saturate(0.12) brightness(1.08)",
+    art: furArt("snow"),
   },
   strawberry: {
     head: "#ff8fb1",
@@ -61,7 +71,7 @@ export const SKINS: Record<string, Skin> = {
     blush: "#ff3d77",
     line: "#5a1630",
     iris: "#ff4d6d",
-    filter: "saturate(2.8) hue-rotate(-14deg) contrast(1.06) brightness(0.92)",
+    art: furArt("strawberry"),
   },
   mint: {
     head: "#bdf0db",
@@ -72,7 +82,7 @@ export const SKINS: Record<string, Skin> = {
     blush: "#ff8fb1",
     line: "#1f4a3c",
     iris: "#3ccf9c",
-    filter: "hue-rotate(155deg) saturate(1.1)",
+    art: furArt("mint"),
   },
 };
 
