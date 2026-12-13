@@ -77,7 +77,7 @@ export function SpeakHero({ children }: HeroProps) {
       tint="mint"
       eyebrow={
         <>
-          <Sparkles className="h-4 w-4" /> Gemini AI
+          <Sparkles className="h-4 w-4" /> Miu AI
         </>
       }
       title={

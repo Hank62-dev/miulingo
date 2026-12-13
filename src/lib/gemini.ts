@@ -80,8 +80,8 @@ export function describeGeminiError(e: unknown) {
   const msg = e instanceof Error ? e.message : String(e);
   if (/API key not valid|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) return "GEMINI_API_KEY không hợp lệ, kiểm tra lại key nhé.";
   if (/NOT_FOUND|no longer available|is not found/i.test(msg)) return `Model "${GEMINI_MODEL}" không dùng được, hãy đổi GEMINI_MODEL.`;
-  if (/abort|timeout/i.test(msg)) return "AI phản hồi quá lâu, thử lại nhé.";
-  if (/RESOURCE_EXHAUSTED|429|quota/i.test(msg)) return "Gemini đang hết hạn mức của key này, thử lại sau ít phút nhé.";
-  if (/audio|mime|inline/i.test(msg)) return "Gemini không đọc được file ghi âm, thử nói lại hoặc gõ câu trả lời.";
-  return "AI đang bận, thử lại sau vài giây nhé.";
+  if (/abort|timeout/i.test(msg)) return "Miu AI phản hồi quá lâu, thử lại nhé.";
+  if (/RESOURCE_EXHAUSTED|429|quota/i.test(msg)) return "Miu AI đang quá tải, thử lại sau ít phút nhé.";
+  if (/audio|mime|inline/i.test(msg)) return "Miu AI không nghe rõ bản ghi âm, thử nói lại hoặc gõ câu trả lời nhé.";
+  return "Miu AI đang bận, thử lại sau vài giây nhé.";
 }

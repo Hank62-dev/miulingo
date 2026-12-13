@@ -340,7 +340,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
 
       {!aiReady && (
         <p className="mt-3 rounded-xl bg-gold-soft px-3 py-2 text-sm font-semibold">
-          Máy chủ chưa có GEMINI_API_KEY nên AI chưa trả lời được. Bạn vẫn xem được tình huống mẫu.
+          Miu AI đang tạm nghỉ nên chưa trả lời được. Bạn vẫn xem được tình huống mẫu.
         </p>
       )}
 

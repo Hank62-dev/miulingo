@@ -104,17 +104,20 @@ function ThemeGallery({ open, onClose }: { open: boolean; onClose: () => void })
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/45 backdrop-blur-[2px] sm:items-center sm:p-6"
+          // The whole overlay is the scroller (like an iOS sheet): some phone browsers won't scroll
+          // a box inside a fixed layer, but they always scroll the fixed layer itself.
+          className="fixed inset-0 z-[70] touch-pan-y overflow-y-auto overscroll-contain bg-black/45"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           // React events bubble through portals: stop them here so a parent (the "Thêm" sheet,
           // which drags to close) never steals the swipe meant to scroll this gallery.
-          onPointerDown={(e) => {
-            e.stopPropagation();
-            if (e.target === e.currentTarget) onClose();
-          }}
+          onPointerDown={(e) => e.stopPropagation()}
         >
+          <div
+            className="flex min-h-full items-end justify-center pt-[12vh] sm:items-center sm:p-6"
+            onClick={(e) => e.target === e.currentTarget && onClose()}
+          >
           <motion.div
             ref={panel}
             role="dialog"
@@ -124,7 +127,7 @@ function ThemeGallery({ open, onClose }: { open: boolean; onClose: () => void })
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 36 }}
-            className="max-h-[88dvh] w-full touch-pan-y overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-2 border-b-0 border-line bg-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-3xl sm:rounded-[1.75rem] sm:border-b-2 sm:p-6"
+            className="w-full rounded-t-[1.75rem] border-2 border-b-0 border-line bg-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-3xl sm:rounded-[1.75rem] sm:border-b-2 sm:p-6"
           >
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-muted/40 sm:hidden" aria-hidden />
             <div className="flex items-start justify-between gap-3">
@@ -153,6 +156,7 @@ function ThemeGallery({ open, onClose }: { open: boolean; onClose: () => void })
               ))}
             </div>
           </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>,

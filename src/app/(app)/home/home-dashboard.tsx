@@ -53,7 +53,7 @@ const MODULES = [
     title: "Luyện nói với AI",
     desc: "Nhập vai tình huống thật, được sửa lỗi ngay",
     icon: MessageCircleHeart,
-    tag: "Gemini AI",
+    tag: "Miu AI",
     card: "bg-[#dcf7ec] dark:bg-[#1c3329]",
     badge: "bg-[#22b07d] text-white",
     icons: [Mic, MessagesSquare, Sparkles],

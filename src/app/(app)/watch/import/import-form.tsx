@@ -69,7 +69,7 @@ export function ImportForm({ canTranslate }: { canTranslate: boolean }) {
         <Sparkles className="h-4 w-4 text-pink" />
         {canTranslate
           ? "AI sẽ tự dịch phụ đề sang tiếng Việt."
-          : "Chưa cấu hình Gemini nên video chỉ có phụ đề tiếng Anh. Bạn vẫn bấm vào từ để tra nghĩa được."}
+          : "Miu AI đang tạm nghỉ nên video chỉ có phụ đề tiếng Anh. Bạn vẫn bấm vào từ để tra nghĩa được."}
       </p>
 
       {state.error && (

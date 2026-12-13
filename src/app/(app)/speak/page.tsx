@@ -50,7 +50,7 @@ export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
         </Link>
         {!hasGemini() && (
           <p className="w-full rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm font-bold">
-            Chưa cấu hình GEMINI_API_KEY trên máy chủ, nên AI chưa trả lời được.
+            Miu AI đang tạm nghỉ nên chưa trò chuyện được. Bạn quay lại sau nhé.
           </p>
         )}
       </SpeakHero>
