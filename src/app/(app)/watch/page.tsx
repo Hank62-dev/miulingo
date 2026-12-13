@@ -54,7 +54,7 @@ export default async function WatchPage() {
           <p className="mt-1 text-ink-soft">Thêm một video YouTube kèm phụ đề để bắt đầu.</p>
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {all.map((v, i) => {
             const tint = tintAt(i + 1);
             const lines = parseSubtitles(v.subtitles);
