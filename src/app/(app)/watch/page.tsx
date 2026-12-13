@@ -54,7 +54,7 @@ export default async function WatchPage() {
           <p className="mt-1 text-ink-soft">Thêm một video YouTube kèm phụ đề để bắt đầu.</p>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {all.map((v, i) => {
             const tint = tintAt(i + 1);
             const lines = parseSubtitles(v.subtitles);
@@ -65,45 +65,45 @@ export default async function WatchPage() {
               <Link
                 key={v.id}
                 href={`/watch/${v.slug}`}
-                className={cn("card group flex flex-col overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-brut-lg", tint.card)}
+                className={cn("card group flex overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-brut-lg sm:flex-col", tint.card)}
               >
-                <div className={cn("relative aspect-video border-b-2 border-line", tint.art)}>
+                <div className={cn("relative w-32 shrink-0 border-r-2 border-line max-sm:self-stretch sm:aspect-video sm:w-auto sm:border-b-2 sm:border-r-0", tint.art)}>
                   {v.source === "youtube" && v.thumbnail_url ? (
-                    <Image src={v.thumbnail_url} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                    <Image src={v.thumbnail_url} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 128px" className="object-cover" />
                   ) : (
                     <div className="bg-dots grid h-full place-items-center">
                       <span
-                        className={cn("grid h-24 w-24 place-items-center rounded-full border-2 border-line shadow-brut transition-transform group-hover:-rotate-6 group-hover:scale-110", tint.solid)}
+                        className={cn("grid h-12 w-12 place-items-center rounded-full border-2 border-line shadow-brut-sm transition-transform group-hover:-rotate-6 group-hover:scale-110 sm:h-24 sm:w-24 sm:shadow-brut", tint.solid)}
                         aria-hidden
                       >
-                        <StoryIcon id={v.slug} className="h-11 w-11" />
+                        <StoryIcon id={v.slug} className="h-6 w-6 sm:h-11 sm:w-11" />
                       </span>
                     </div>
                   )}
-                  <span className="chip absolute left-3 top-3 bg-surface text-xs">
+                  <span className="chip absolute left-3 top-3 bg-surface text-xs max-sm:hidden">
                     {v.source === "youtube" ? <MonitorPlay className="h-3.5 w-3.5 text-danger" /> : <Headphones className="h-3.5 w-3.5 text-pink" />}
                     {v.source === "youtube" ? "YouTube" : "Hội thoại"}
                   </span>
                   {p?.completed_at && (
-                    <span className="chip absolute right-3 top-3 bg-success text-white">
-                      <Check className="h-3.5 w-3.5" /> Đã xem
+                    <span className="chip absolute right-1.5 top-1.5 bg-success px-1.5 text-white sm:right-3 sm:top-3 sm:px-3" aria-label="Đã xem">
+                      <Check className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Đã xem</span>
                     </span>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col gap-3 p-5">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3 sm:gap-3 sm:p-5">
+                  <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
                     <LevelBadge level={v.level} />
-                    {v.category && <span className="chip bg-surface-2 text-xs">{v.category}</span>}
+                    {v.category && <span className="chip bg-surface-2 text-xs max-sm:hidden">{v.category}</span>}
                     <span className="text-xs font-bold text-muted">{lines.length} câu</span>
                   </div>
-                  <h2 className="font-display text-lg font-extrabold leading-snug">{v.title}</h2>
-                  {v.description && <p className="line-clamp-2 text-sm text-ink-soft">{v.description}</p>}
-                  <div className="mt-auto space-y-1.5 pt-2">
-                    <div className="flex justify-between text-xs font-bold text-muted">
+                  <h2 className="line-clamp-2 font-display text-base font-extrabold leading-snug max-sm:order-1 sm:text-lg">{v.title}</h2>
+                  {v.description && <p className="line-clamp-2 text-sm text-ink-soft max-sm:hidden">{v.description}</p>}
+                  <div className="mt-auto space-y-1.5 pt-1 max-sm:order-3 sm:pt-2">
+                    <div className="flex justify-between gap-2 text-xs font-bold text-muted">
                       <span>Đã nghe {pct}%</span>
-                      {p?.best_dictation != null && <span>Chính tả tốt nhất {p.best_dictation}%</span>}
+                      {p?.best_dictation != null && <span className="truncate">Chính tả {p.best_dictation}%</span>}
                     </div>
-                    <ProgressBar value={ratio} className="h-3" label="Tiến độ nghe" />
+                    <ProgressBar value={ratio} className="h-2 sm:h-3" label="Tiến độ nghe" />
                   </div>
                 </div>
               </Link>

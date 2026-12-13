@@ -53,7 +53,7 @@ export default async function SpeakPage() {
 
       <h2 className="font-display text-xl font-extrabold">Chọn tình huống</h2>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {SCENARIOS.map((s, i) => {
           const score = best.get(s.id);
           const tint = tintAt(i + 2);
@@ -61,19 +61,24 @@ export default async function SpeakPage() {
             <Link
               key={s.id}
               href={`/speak/${s.id}`}
-              className={cn("card group flex flex-col gap-3 p-5 transition-transform hover:-translate-y-1 hover:shadow-brut-lg", tint.card)}
+              className={cn("card group flex items-center gap-3 p-3 transition-transform hover:-translate-y-1 hover:shadow-brut-lg sm:flex-col sm:items-stretch sm:p-5", tint.card)}
             >
-              <div className="flex items-start justify-between">
-                <span className={cn("grid h-16 w-16 place-items-center rounded-2xl border-2 border-line shadow-brut-sm transition-transform group-hover:-rotate-6 group-hover:scale-105", tint.solid)}>
-                  <ScenarioIcon id={s.id} className="h-8 w-8" />
+              <div className="flex shrink-0 items-start justify-between">
+                <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line shadow-brut-sm transition-transform group-hover:-rotate-6 group-hover:scale-105 sm:h-16 sm:w-16", tint.solid)}>
+                  <ScenarioIcon id={s.id} className="h-6 w-6 sm:h-8 sm:w-8" />
                 </span>
-                {score !== undefined && <span className="chip bg-success-soft text-xs">Tốt nhất {score}</span>}
+                {score !== undefined && <span className="chip bg-success-soft text-xs max-sm:hidden">Tốt nhất {score}</span>}
               </div>
-              <div>
-                <h2 className="font-display text-lg font-extrabold">{s.title}</h2>
-                <LevelBadge level={s.level} className="mt-1" />
+              <div className="min-w-0 flex-1 sm:flex-none">
+                <h2 className="truncate font-display text-base font-extrabold sm:text-lg">{s.title}</h2>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <LevelBadge level={s.level} />
+                  <span className="text-xs font-bold text-muted sm:hidden">
+                    {s.mission.length} nhiệm vụ{score !== undefined && ` · tốt nhất ${score}`}
+                  </span>
+                </div>
               </div>
-              <ul className="space-y-1 text-sm font-semibold text-ink-soft">
+              <ul className="space-y-1 text-sm font-semibold text-ink-soft max-sm:hidden">
                 {s.mission.map((m) => (
                   <li key={m} className="flex gap-2">
                     <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", tint.solid)} />
@@ -81,7 +86,8 @@ export default async function SpeakPage() {
                   </li>
                 ))}
               </ul>
-              <span className="mt-auto flex items-center justify-between pt-2">
+              <ArrowRight className="h-5 w-5 shrink-0 text-ink-soft sm:hidden" aria-hidden />
+              <span className="mt-auto flex items-center justify-between pt-2 max-sm:hidden">
                 <span className={cn("inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-line px-3 text-sm font-extrabold shadow-brut-sm", tint.solid)}>
                   <Mic className="h-4 w-4" /> Bắt đầu nói
                 </span>
