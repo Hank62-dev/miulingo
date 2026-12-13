@@ -135,7 +135,7 @@ function TabOrb({ active, icon: Icon }: { active: boolean; icon: TabIcon }) {
       {active && (
         <motion.span
           layoutId="tab-orb"
-          className="absolute -top-6 left-1/2 h-[54px] w-[54px] -translate-x-1/2 rounded-full border-2 border-line bg-pink shadow-[0_4px_0_var(--line)]"
+          className="absolute -top-6 left-1/2 h-[54px] w-[54px] -translate-x-1/2 rounded-full bg-pink shadow-[0_4px_0_var(--pink-strong),0_10px_22px_-8px_var(--pink)]"
           transition={TAB_SPRING}
         />
       )}

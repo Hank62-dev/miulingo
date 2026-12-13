@@ -6,7 +6,7 @@ export function Logo({ invert, compact, className }: { invert?: boolean; compact
     <span className={cn("inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight", className)}>
       <span
         className={cn(
-          "grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-obsidian shadow-[2px_2px_0_#111]",
+          "grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl shadow-[0_3px_10px_-3px_rgba(255,77,141,0.5)]",
           invert ? "bg-white" : "bg-[#ffd6e6]",
         )}
         aria-hidden
