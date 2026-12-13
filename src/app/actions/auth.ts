@@ -7,7 +7,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/utils";
 
-export type AuthState = { error?: string; message?: string } | undefined;
+/** sentTo: the address a confirmation email just went to (sign-up without an instant session). */
+export type AuthState = { error?: string; message?: string; sentTo?: string } | undefined;
 
 async function siteUrl() {
   const h = await headers();
@@ -63,7 +64,20 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
     revalidatePath("/", "layout");
     redirect("/home");
   }
-  return { message: "Đã gửi email xác nhận! Mở hộp thư và bấm vào liên kết để bắt đầu học nhé 💌" };
+  return { sentTo: parsed.data.email };
+}
+
+/** Sends the sign-up confirmation email again. */
+export async function resendConfirmation(email: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const parsed = z.email().safeParse(email);
+  if (!parsed.success) return { ok: false, error: "Email chưa đúng định dạng" };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data,
+    options: { emailRedirectTo: `${await siteUrl()}/auth/confirm` },
+  });
+  return error ? { ok: false, error: vi(error.message) } : { ok: true };
 }
 
 export async function signInWithGoogle(form: FormData) {

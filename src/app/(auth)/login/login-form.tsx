@@ -2,10 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Loader2, Mail } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { signIn, signInWithGoogle, signUp, type AuthState } from "@/app/actions/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { EmailSent } from "./email-sent";
 
 type Mode = "signin" | "signup";
 
@@ -16,6 +17,12 @@ export function LoginForm({ next, initialError, initialMode }: { next: string; i
   const state = mode === "signin" ? signInState : signUpState;
   const pending = signingIn || signingUp;
   const error = state?.error ?? (state ? undefined : initialError);
+  // "Sửa lại email" hides the inbox screen for this sign-up result only.
+  const [dismissed, setDismissed] = useState<AuthState>(undefined);
+
+  if (mode === "signup" && signUpState?.sentTo && dismissed !== signUpState) {
+    return <EmailSent email={signUpState.sentTo} onBack={() => setDismissed(signUpState)} />;
+  }
 
   return (
     <div>
@@ -79,11 +86,6 @@ export function LoginForm({ next, initialError, initialMode }: { next: string; i
           {error && (
             <motion.p key={error} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="animate-shake rounded-xl border-2 border-danger bg-danger-soft px-3 py-2 text-sm font-semibold" role="alert">
               {error}
-            </motion.p>
-          )}
-          {state?.message && (
-            <motion.p key="ok" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="flex items-start gap-2 rounded-xl border-2 border-success bg-success-soft px-3 py-2 text-sm font-semibold" role="status">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0" /> {state.message}
             </motion.p>
           )}
         </AnimatePresence>
