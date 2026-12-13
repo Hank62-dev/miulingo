@@ -2,7 +2,6 @@
 
 import { useUser } from "@/components/layout/store-hydrator";
 
-import { motion } from "framer-motion";
 import { Mascot } from "@/components/mascot/mascot";
 import type { MascotMood } from "@/components/mascot/mascot-data";
 import { useUserStore } from "@/store/useUserStore";
@@ -24,28 +23,23 @@ type Props = {
   className?: string;
 };
 
-/** The big pastel header shared by every tab: gradient, blobs, twinkles and Miu. */
+/** The open header shared by every tab: title on the page, a tinted glow and Miu peeking in. */
 export function PageHero({ tint = "pink", eyebrow, title, subtitle, children, mascot, mascotMessage, art, className }: Props) {
   const t = TINTS[tint];
   return (
-    <section className={cn("card relative overflow-hidden bg-gradient-to-br p-6 sm:p-8", t.hero, className)}>
-      <span className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/60 dark:bg-white/5" aria-hidden />
-      <span className={cn("pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full", t.blob)} aria-hidden />
-      <Twinkles />
+    <section className={cn("relative", className)}>
+      {/* A soft tinted glow instead of a boxed card: the header sits on the page itself */}
+      <span className={cn("pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-70 blur-3xl", t.blob)} aria-hidden />
 
-      <div className="relative flex flex-col items-center gap-5 md:flex-row md:gap-8">
-        <div className="min-w-0 flex-1 text-center md:text-left">
-          {eyebrow && (
-            <p className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 py-1 font-display text-sm font-bold shadow-brut-sm">
-              <span className={cn("inline-flex items-center gap-1.5", t.text)}>{eyebrow}</span>
-            </p>
-          )}
-          <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-[2.6rem]">{title}</h1>
-          {subtitle && <p className="mx-auto mt-2 max-w-xl font-semibold text-ink-soft md:mx-0">{subtitle}</p>}
-          {children && <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 md:justify-start">{children}</div>}
+      <div className="relative flex items-start gap-3 md:items-center md:gap-8">
+        <div className="min-w-0 flex-1">
+          {eyebrow && <p className={cn("inline-flex items-center gap-1.5 font-display text-sm font-bold", t.text)}>{eyebrow}</p>}
+          <h1 className="mt-1.5 font-display text-[1.9rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.6rem]">{title}</h1>
+          {subtitle && <p className="mt-2 max-w-xl font-semibold text-ink-soft">{subtitle}</p>}
         </div>
-        {art ?? (mascot && <HeroMascot mood={mascot} message={mascotMessage} />)}
+        {art ? <div className="shrink-0 max-md:hidden">{art}</div> : mascot && <HeroMascot mood={mascot} message={mascotMessage} />}
       </div>
+      {children && <div className="relative mt-4 flex flex-wrap items-center gap-2">{children}</div>}
     </section>
   );
 }
@@ -55,41 +49,17 @@ function HeroMascot({ mood, message }: { mood: MascotMood; message?: string }) {
   const storeMood = useUserStore((s) => s.mood);
   const storeMessage = useUserStore((s) => s.message);
   return (
-    <div className="relative hidden shrink-0 flex-col items-center sm:flex">
+    <div className="relative -mr-2 flex shrink-0 flex-col items-center max-md:mt-7 md:mr-0">
       <Mascot
         mood={storeMood !== "idle" ? storeMood : mood}
         config={config}
         size={170}
         message={storeMessage ?? message ?? null}
         bubbleSide="left"
+        className="max-md:!h-[112px] max-md:!w-[100px]"
       />
-      <div className="-mt-5 h-7 w-40 rounded-[50%] bg-white shadow-[0_5px_0_rgba(0,0,0,0.06)] dark:bg-white/10" aria-hidden />
+      <div className="-mt-5 h-7 w-40 max-md:hidden rounded-[50%] bg-white shadow-[0_5px_0_rgba(0,0,0,0.06)] dark:bg-white/10" aria-hidden />
     </div>
-  );
-}
-
-function Twinkles() {
-  const items = [
-    { x: "6%", y: "16%", d: 0 },
-    { x: "44%", y: "9%", d: 0.6 },
-    { x: "60%", y: "80%", d: 1.2 },
-    { x: "93%", y: "58%", d: 0.3 },
-  ];
-  return (
-    <>
-      {items.map((p, i) => (
-        <motion.span
-          key={i}
-          aria-hidden
-          className="pointer-events-none absolute text-lg text-[#ffcf33]"
-          style={{ left: p.x, top: p.y }}
-          animate={{ scale: [0.6, 1.1, 0.6], opacity: [0.4, 1, 0.4], rotate: [0, 20, 0] }}
-          transition={{ duration: 2.4, repeat: Infinity, delay: p.d }}
-        >
-          ✦
-        </motion.span>
-      ))}
-    </>
   );
 }
 

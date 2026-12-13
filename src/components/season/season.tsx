@@ -275,36 +275,35 @@ export function SeasonCard() {
   if (!season) return null;
   const Icon = SEASON_ICONS[season.id];
   return (
-    <section className="card season-card relative overflow-hidden p-5">
-      <div className="flex flex-wrap items-center gap-4">
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-line bg-surface text-pink shadow-brut-sm">
-          <Icon className="h-7 w-7" strokeWidth={2.4} />
+    <section>
+      <div className="flex items-center gap-3">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-line bg-pink-faint text-pink">
+          <Icon className="h-5 w-5" strokeWidth={2.4} />
         </span>
         <div className="min-w-0 flex-1">
           <button
             type="button"
             onClick={() => speak(season.greetingEn)}
-            className="inline-flex items-center gap-2 font-display text-2xl font-extrabold hover:text-pink"
+            className="inline-flex items-center gap-1.5 font-display text-xl font-extrabold tracking-tight active:text-pink"
             title="Nghe phát âm"
           >
-            {season.greetingEn} <Volume2 className="h-5 w-5" />
+            {season.greetingEn} <Volume2 className="h-4 w-4 text-muted" />
           </button>
-          <p className="text-sm font-semibold text-ink-soft">
-            {season.greetingVi} Học vài từ mùa lễ nè:
-          </p>
+          <p className="text-sm font-semibold text-ink-soft">{season.greetingVi}</p>
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* Holiday words as a swipeable strip of chips */}
+      <div className="-mx-4 mt-3 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
         {season.words.map((w) => (
           <button
             key={w.en}
             type="button"
             onClick={() => speak(w.en)}
-            className="group flex items-center gap-2 rounded-2xl border-2 border-line bg-surface px-3 py-2 text-left transition-transform hover:-translate-y-0.5"
+            className="key-3d group flex shrink-0 snap-start items-center gap-2 rounded-full bg-surface py-1.5 pl-4 pr-3 text-left [--key-depth:3px]"
           >
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-display font-extrabold">{w.en}</span>
-              <span className="block truncate text-xs font-semibold text-ink-soft">{w.vi}</span>
+            <span>
+              <span className="block font-display text-[15px] font-extrabold leading-tight">{w.en}</span>
+              <span className="block text-xs font-semibold leading-tight text-ink-soft">{w.vi}</span>
             </span>
             <Volume2 className="h-4 w-4 shrink-0 text-muted group-hover:text-pink" />
           </button>

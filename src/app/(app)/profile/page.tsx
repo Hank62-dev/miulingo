@@ -6,7 +6,6 @@ import { levelProgress, rankForLevel } from "@/lib/level";
 import { Award, BookOpen, Clapperboard, Flame, NotebookPen, Shirt, Zap } from "lucide-react";
 import { PageHero } from "@/components/ui/page-hero";
 import { RankIcon } from "@/components/ui/icons";
-import { tintAt } from "@/lib/tints";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { cn } from "@/lib/utils";
 import { SettingsForm } from "./settings-form";
@@ -78,25 +77,24 @@ export default async function ProfilePage() {
         </div>
         <Link
           href="/shop"
-          className="inline-flex h-10 items-center gap-1.5 rounded-2xl border-2 border-line bg-pink px-4 text-sm font-extrabold text-white shadow-brut-sm transition-transform hover:-translate-y-0.5"
+          className="key-3d inline-flex h-11 items-center gap-1.5 rounded-2xl bg-pink px-5 text-sm font-extrabold text-white [--key-depth:4px]"
         >
           <Shirt className="h-4 w-4" /> Thay đồ cho Miu
         </Link>
       </PageHero>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {tiles.map((t, i) => (
-          <div key={t.label} className={cn("card p-4 transition-transform hover:-translate-y-0.5", tintAt(i).card)}>
-            <p className="grid h-11 w-11 place-items-center rounded-full border-2 border-line bg-surface text-pink" aria-hidden>
-              <t.icon className="h-5 w-5" strokeWidth={2.5} />
-            </p>
-            <p className="tabular mt-2 font-display text-2xl font-extrabold">{t.value}</p>
-            <p className="text-xs font-bold text-muted">{t.label}</p>
+      {/* Totals as an open grid of numbers separated by hairlines */}
+      <section className="grid grid-cols-3 gap-y-5 border-y-2 border-line/10 py-5">
+        {tiles.map((t) => (
+          <div key={t.label} className="px-1">
+            <t.icon className="h-5 w-5 text-pink" strokeWidth={2.5} aria-hidden />
+            <p className="tabular mt-1.5 font-display text-2xl font-extrabold leading-none">{t.value}</p>
+            <p className="mt-1 text-xs font-bold text-muted">{t.label}</p>
           </div>
         ))}
       </section>
 
-      <section className="card p-5">
+      <section>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-display text-xl font-extrabold">Hoạt động {WEEKS} tuần qua</h2>
           <p className="text-sm font-bold text-ink-soft">{activeDays} ngày có học</p>

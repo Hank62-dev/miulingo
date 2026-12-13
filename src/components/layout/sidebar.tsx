@@ -99,6 +99,45 @@ export function Sidebar() {
   );
 }
 
+const TAB_SPRING = { type: "spring", stiffness: 520, damping: 38 } as const;
+
+/** A tiny haptic tick on Android when switching tabs. */
+function buzz() {
+  try {
+    navigator.vibrate?.(8);
+  } catch {}
+}
+
+function TabItem({ href, label, icon: Icon, active }: { href: string; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; active: boolean }) {
+  return (
+    <li className={cn("min-w-0", active ? "flex-[1.9]" : "flex-1")}>
+      <Link
+        href={href}
+        onClick={buzz}
+        aria-current={active ? "page" : undefined}
+        aria-label={label}
+        className={cn(
+          "relative flex h-12 items-center justify-center gap-1.5 rounded-[1.3rem] px-2 transition-[color,transform] active:scale-90",
+          active ? "text-white" : "text-ink-soft",
+        )}
+      >
+        {active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[1.3rem] border-2 border-line bg-pink" transition={TAB_SPRING} />}
+        <Icon className="relative h-[22px] w-[22px] shrink-0" strokeWidth={2.5} />
+        {active && (
+          <motion.span
+            initial={{ opacity: 0, x: -4 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.08 }}
+            className="relative truncate font-display text-[13px] font-extrabold"
+          >
+            {label}
+          </motion.span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
 const MORE_ITEMS = [
   { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-[#fff0f5] dark:bg-[#2e1d26]" },
   { href: "/leaderboard", label: "Bảng xếp hạng", icon: Trophy, tint: "bg-[#fff7e8] dark:bg-[#2e2718]" },
@@ -116,40 +155,33 @@ export function MobileNav() {
   return (
     <>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+0.6rem)] lg:hidden"
         aria-label="Điều hướng chính"
       >
-        <ul className="grid grid-cols-5">
+        <ul className="pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-1 rounded-[1.75rem] border-2 border-line bg-surface/90 p-1.5 shadow-brut backdrop-blur-xl">
           {NAV_ITEMS.filter((i) => i.mobile).map((item) => {
             const active = pathname === item.href || (pathname.startsWith(item.href + "/") && !moreActive);
-            const Icon = item.icon;
             return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-bold", active ? "text-pink" : "text-ink-soft")}
-                >
-                  <span className={cn("grid h-8 w-12 place-items-center rounded-full transition-colors", active && "bg-pink-soft")}>
-                    <Icon className="h-[22px] w-[22px]" strokeWidth={2.5} />
-                  </span>
-                  <span className="max-w-full truncate px-0.5">{item.label.replace("Luyện nói AI", "Luyện nói")}</span>
-                </Link>
-              </li>
+              <TabItem key={item.href} href={item.href} label={item.short ?? item.label} icon={item.icon} active={active} />
             );
           })}
-          <li>
+          <li className="flex-none">
             <button
               type="button"
-              onClick={() => setOpen(true)}
+              onClick={() => {
+                buzz();
+                setOpen(true);
+              }}
               aria-haspopup="dialog"
               aria-expanded={open}
-              className={cn("flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-bold", moreActive || open ? "text-pink" : "text-ink-soft")}
+              aria-label="Thêm"
+              className={cn(
+                "relative grid h-12 w-12 place-items-center rounded-[1.3rem] transition-colors active:scale-90",
+                moreActive || open ? "text-pink" : "text-ink-soft",
+              )}
             >
-              <span className={cn("grid h-8 w-12 place-items-center rounded-full transition-colors", (moreActive || open) && "bg-pink-soft")}>
-                <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={2.5} />
-              </span>
-              Thêm
+              {moreActive && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[1.3rem] bg-pink-soft" transition={TAB_SPRING} />}
+              <LayoutGrid className="relative h-[22px] w-[22px]" strokeWidth={2.5} />
             </button>
           </li>
         </ul>

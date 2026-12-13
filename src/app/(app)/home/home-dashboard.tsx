@@ -6,8 +6,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, NotebookPen, PenLine, RotateCcw, Sparkles, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, PenLine, RotateCcw, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import { RankIcon } from "@/components/ui/icons";
+import { Tilt } from "@/components/ui/tilt";
 import { SeasonCard } from "@/components/season/season";
 import { Mascot } from "@/components/mascot/mascot";
 import { useUserStore } from "@/store/useUserStore";
@@ -116,284 +117,228 @@ export function HomeDashboard({
     },
   ];
 
-  return (
-    <div className="space-y-6">
-      {/* Hero */}
-      <section className="card relative overflow-hidden bg-gradient-to-br from-[#ffe1ec] via-[#fff1f5] to-[#efe6ff] p-5 dark:from-[#3a1f2c] dark:via-[#26202b] dark:to-[#2a2440] sm:p-8">
-        <Blob className="-right-10 -top-16 h-56 w-56 bg-white/70 dark:bg-white/5" />
-        <Blob className="-bottom-20 left-1/3 h-48 w-48 bg-[#ffd0e1] dark:bg-pink/10" />
-        <Twinkles />
+  const xpLeft = Math.max(user.dailyGoalXp - user.todayXp, 0);
+  const doneQuests = quests.filter((q) => q.value >= q.total).length;
 
-        <div className="relative flex flex-col items-center gap-4 md:flex-row md:gap-8">
-          <div className="flex-1 text-center md:text-left">
-            <p className="inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 py-1 font-display text-sm font-bold text-pink shadow-brut-sm">
+  return (
+    <div className="space-y-9 md:space-y-10">
+      {/* Greeting: open layout, Miu peeks in beside the headline */}
+      <section className="relative">
+        <span className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(circle,#ffd0e1_0%,transparent_68%)] opacity-80 dark:bg-[radial-gradient(circle,rgba(255,92,154,0.22)_0%,transparent_68%)]" aria-hidden />
+        <div className="relative flex items-start gap-3 md:items-center md:gap-10">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 font-display text-sm font-bold text-pink">
               <Sparkles className="h-4 w-4" /> {greeting()}
             </p>
-            <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-5xl">
-              Hi, <span className="text-pink">{user.displayName}</span>!
+            <h1 className="mt-1.5 font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl">
+              Hi, {user.displayName}!
             </h1>
-            <p className="mt-2 max-w-md font-semibold text-ink-soft">
-              {goalDone
-                ? "Bạn đã hoàn thành mục tiêu hôm nay. Học thêm để kiếm xu mua đồ cho Miu nhé!"
-                : `Còn ${Math.max(user.dailyGoalXp - user.todayXp, 0)} XP nữa là đạt mục tiêu hôm nay. Cố lên nào!`}
-            </p>
 
-            <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
-              <Pill className="bg-[#fff0d6] dark:bg-[#3a2e16]">
-                <Flame className="h-4 w-4 fill-[#ff8a3d] text-[#ff8a3d]" /> {user.streakDays} ngày
-              </Pill>
-              <Pill className="bg-pink-soft">
-                <Zap className="h-4 w-4 fill-pink text-pink" /> {user.todayXp} XP hôm nay
-              </Pill>
-              <Pill className="bg-gold-soft">
-                <Coins className="h-4 w-4 text-gold" /> {user.coins} xu
-              </Pill>
-              <Pill className="bg-surface">
-                <RankIcon id={rank.name} className="h-4 w-4 text-success" /> {rank.name} · Cấp {lp.level}
-              </Pill>
-            </div>
-
-            <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
-              <Link
-                href={dueCount > 0 ? "/learn/review" : "/learn"}
-                className="group inline-flex h-13 items-center gap-2 rounded-2xl border-2 border-line bg-pink px-6 font-display text-lg font-extrabold text-white shadow-brut transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
-              >
-                {dueCount > 0 ? (
-                  <>
-                    <RotateCcw className="h-5 w-5" /> Ôn {dueCount} từ
-                  </>
-                ) : (
-                  <>
-                    Học bài mới <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                  </>
-                )}
-              </Link>
-              <Link
-                href="/speak"
-                className="inline-flex h-13 items-center gap-2 rounded-2xl border-2 border-line bg-surface px-5 font-display font-bold shadow-brut-sm transition-transform hover:-translate-y-0.5"
-              >
-                <MessageCircleHeart className="h-5 w-5 text-pink" /> Nói chuyện với Miu
-              </Link>
+            {/* Daily goal as a thin meter instead of a boxed stat */}
+            <div className="mt-4 max-w-md">
+              <div className="flex items-baseline justify-between text-sm font-bold">
+                <span className="text-ink-soft">{goalDone ? "Đã đạt mục tiêu hôm nay" : `Còn ${xpLeft} XP tới mục tiêu`}</span>
+                <span className="tabular">
+                  {user.todayXp}/{user.dailyGoalXp}
+                </span>
+              </div>
+              <div className="mt-1.5 h-3 overflow-hidden rounded-full border-2 border-line bg-surface">
+                <motion.div
+                  className="h-full rounded-full bg-pink"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${goalRatio * 100}%` }}
+                  transition={{ type: "spring", stiffness: 120, damping: 20, delay: 0.15 }}
+                />
+              </div>
+              <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-bold text-ink-soft">
+                <span className="inline-flex items-center gap-1">
+                  <Flame className="h-4 w-4 fill-[#ff8a3d] text-[#ff8a3d]" /> {user.streakDays} ngày
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Coins className="h-4 w-4 text-gold" /> {user.coins} xu
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <RankIcon id={rank.name} className="h-4 w-4 text-success" /> {rank.name}, cấp {lp.level}
+                </span>
+              </p>
             </div>
           </div>
 
-          <div className="relative order-first flex flex-col items-center max-md:mt-10 md:order-none" onPointerEnter={() => say("wave", tip, 2400)}>
+          <button
+            type="button"
+            onClick={() => say("happy", tip, 2400)}
+            className="relative -mr-2 shrink-0 max-md:mt-7 md:mr-0"
+            aria-label="Chạm vào Miu"
+          >
             <Mascot
               mood={goalDone ? "happy" : "wave"}
               config={user.mascot}
-              size={210}
+              size={220}
               message={tip}
               bubbleSide="left"
-              className="max-md:!h-[150px] max-md:!w-[136px]"
+              className="max-md:!h-[128px] max-md:!w-[116px]"
             />
-            {/* little cloud to stand on */}
-            <div className="-mt-6 h-8 w-48 rounded-[50%] max-md:-mt-4 max-md:h-6 max-md:w-32 bg-white shadow-[0_6px_0_rgba(0,0,0,0.06)] dark:bg-white/10" aria-hidden />
-          </div>
+          </button>
+        </div>
+
+        <div className="relative mt-6 flex flex-col gap-3 sm:flex-row">
+          <Link
+            href={dueCount > 0 ? "/learn/review" : "/learn"}
+            className="key-3d inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-pink px-7 font-display text-lg font-extrabold text-white sm:w-auto"
+          >
+            {dueCount > 0 ? (
+              <>
+                <RotateCcw className="h-5 w-5" strokeWidth={2.75} /> Ôn {dueCount} từ đến hạn
+              </>
+            ) : (
+              <>
+                <BookOpen className="h-5 w-5" strokeWidth={2.75} /> Học bài mới
+              </>
+            )}
+          </Link>
+          <Link
+            href="/speak"
+            className="key-3d inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-surface px-6 font-display font-extrabold"
+          >
+            <MessageCircleHeart className="h-5 w-5 text-pink" strokeWidth={2.5} /> Nói chuyện với Miu
+          </Link>
         </div>
       </section>
 
       <SeasonCard />
 
-      <div className="grid gap-6 lg:grid-cols-5">
-        {/* Daily quests */}
-        <section className="card p-5 lg:col-span-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-extrabold">Nhiệm vụ hôm nay</h2>
-            <span className="chip bg-pink-faint text-xs">
-              {quests.filter((q) => q.value >= q.total).length}/{quests.length} xong
-            </span>
-          </div>
-          <ul className="mt-4 space-y-3">
-            {quests.map((q, i) => {
+      <div className="grid gap-9 lg:grid-cols-5 lg:gap-10">
+        {/* Daily quests: a plain list, rows separated by hairlines */}
+        <section className="lg:col-span-3">
+          <SectionTitle title="Nhiệm vụ hôm nay" aside={`${doneQuests}/${quests.length} xong`} />
+          <ul className="mt-2 divide-y-2 divide-line/10">
+            {quests.map((q) => {
               const done = q.value >= q.total;
+              const pct = Math.round((q.value / q.total) * 100);
               return (
-                <motion.li key={q.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}>
-                  <Link
-                    href={q.href}
-                    className={cn(
-                      "flex items-center gap-3 rounded-2xl border-2 border-line p-3 transition-transform hover:-translate-y-0.5",
-                      done ? "bg-success-soft" : "bg-surface-2",
-                    )}
-                  >
-                    <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-line", done ? "bg-success text-white" : "bg-surface text-pink")}>
-                      <q.icon className="h-5 w-5" strokeWidth={2.5} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-bold">{q.label}</p>
-                      <div className="mt-1.5 h-3 overflow-hidden rounded-full border-2 border-line bg-surface">
-                        <motion.div
-                          className={cn("h-full rounded-full", done ? "bg-success" : "bg-pink")}
-                          initial={{ width: 0 }}
-                          animate={{ width: `${(q.value / q.total) * 100}%` }}
-                          transition={{ duration: 0.8, delay: 0.2 + i * 0.1 }}
-                        />
-                      </div>
-                    </div>
+                <li key={q.label}>
+                  <Link href={q.href} className="group flex items-center gap-3.5 py-3.5 active:opacity-70">
                     <span
                       className={cn(
-                        "grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-line",
-                        done ? "bg-success text-white" : "bg-surface text-muted",
+                        "grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-line transition-transform group-active:scale-90",
+                        done ? "bg-success text-white" : "bg-pink-faint text-pink",
                       )}
                     >
-                      {done ? <Check className="h-5 w-5" strokeWidth={3} /> : <span className="tabular text-xs font-extrabold">{Math.round((q.value / q.total) * 100)}%</span>}
+                      {done ? <Check className="h-5 w-5" strokeWidth={3} /> : <q.icon className="h-5 w-5" strokeWidth={2.5} />}
                     </span>
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("font-bold", done && "text-ink-soft line-through decoration-2")}>{q.label}</p>
+                      {!done && (
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line/10">
+                          <div className="h-full rounded-full bg-pink" style={{ width: `${pct}%` }} />
+                        </div>
+                      )}
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" />
                   </Link>
-                </motion.li>
+                </li>
               );
             })}
           </ul>
         </section>
 
-        {/* Week streak */}
-        <section className="card flex flex-col p-5 lg:col-span-2">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-display text-xl font-extrabold">
-              <Flame className={cn("h-6 w-6", user.streakDays > 0 ? "fill-[#ff8a3d] text-[#ff8a3d]" : "text-muted")} />
-              Chuỗi {user.streakDays} ngày
-            </h2>
-            <span className="chip bg-gold-soft text-xs">Kỷ lục {Math.max(user.bestStreak, user.streakDays)}</span>
-          </div>
-          <div className="mt-5 grid grid-cols-7 gap-1.5" role="list" aria-label="Các ngày đã học trong tuần">
+        {/* Week streak: seven flames in a row, no box */}
+        <section className="lg:col-span-2">
+          <SectionTitle title={`Chuỗi ${user.streakDays} ngày`} aside={`Kỷ lục ${Math.max(user.bestStreak, user.streakDays)}`} />
+          <div className="mt-4 grid grid-cols-7 gap-1.5" role="list" aria-label="Các ngày đã học trong tuần">
             {days.map((d, i) => {
               const today = i === days.length - 1;
               const active = d.xp > 0;
               return (
                 <div key={d.date} role="listitem" aria-label={`${d.weekday}: ${d.xp} XP`} className="flex flex-col items-center gap-1.5">
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: i * 0.05, type: "spring", stiffness: 300, damping: 15 }}
+                  <span
                     className={cn(
-                      "grid aspect-square w-full max-w-11 place-items-center rounded-full border-2 border-line text-lg",
-                      active ? "bg-[#ffb36b]" : "bg-surface-2",
-                      today && "ring-2 ring-pink ring-offset-2 ring-offset-surface",
+                      "grid aspect-square w-full max-w-11 place-items-center rounded-full border-2",
+                      active ? "border-line bg-[#ff9f4a]" : "border-dashed border-line/30",
+                      today && !active && "border-solid border-pink",
                     )}
                   >
-                    {active ? <Flame className="h-5 w-5 fill-white text-white" /> : <span className="h-2 w-2 rounded-full bg-line/20" />}
-                  </motion.span>
+                    {active && <Flame className="h-5 w-5 fill-white text-white" />}
+                  </span>
                   <span className={cn("text-[11px] font-bold capitalize", today ? "text-pink" : "text-muted")}>{today ? "Nay" : d.weekday}</span>
                 </div>
               );
             })}
           </div>
-          <p className="mt-auto pt-4 text-sm font-semibold text-ink-soft">
+          <p className="mt-3 text-sm font-semibold text-ink-soft">
             {user.todayXp > 0 ? "Hôm nay bạn đã giữ lửa rồi, giỏi quá!" : "Học một bài nhỏ để giữ ngọn lửa hôm nay nhé."}
           </p>
         </section>
       </div>
 
-      {/* Modules */}
+      {/* Modules: the only blocks on the page, because they are things to tap */}
       <section>
-        <h2 className="mb-3 font-display text-xl font-extrabold">Hôm nay học gì nè?</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {MODULES.map((m, i) => (
-            <motion.div key={m.href} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 * i }}>
-              <Link
-                href={m.href}
-                className={cn("card group relative flex h-full flex-col overflow-hidden p-5 transition-transform hover:-translate-y-1 hover:shadow-brut-lg", m.card)}
-              >
-                <div className="flex items-start justify-between">
-                  <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line shadow-brut-sm", m.badge)}>
+        <SectionTitle title="Hôm nay học gì nè?" />
+        <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
+          {MODULES.map((m) => (
+            <Tilt key={m.href} className="w-[78%] shrink-0 snap-start rounded-[1.6rem] sm:w-auto">
+              <Link href={m.href} className={cn("key-3d group flex h-full flex-col rounded-[1.6rem] p-5", m.card)}>
+                <div className="flex items-start justify-between" style={{ transform: "translateZ(30px)" }}>
+                  <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line", m.badge)}>
                     <m.icon className="h-6 w-6" strokeWidth={2.5} />
                   </span>
-                  <div className="flex -space-x-3">
+                  <div className="flex -space-x-2.5">
                     {"art" in m
-                      ? m.art.map((src, k) => (
-                          <span
-                            key={src}
-                            className="grid h-12 w-12 place-items-center rounded-full border-2 border-line bg-surface transition-transform group-hover:-translate-y-1"
-                            style={{ transitionDelay: `${k * 50}ms` }}
-                          >
-                            <Image src={src} alt="" width={40} height={40} className="h-9 w-9 object-contain" />
+                      ? m.art.map((src) => (
+                          <span key={src} className="grid h-10 w-10 place-items-center rounded-full border-2 border-line bg-surface">
+                            <Image src={src} alt="" width={36} height={36} className="h-7 w-7 object-contain" />
                           </span>
                         ))
                       : m.icons.map((Icon: LucideIcon, k) => (
-                          <span
-                            key={k}
-                            className="grid h-12 w-12 place-items-center rounded-full border-2 border-line bg-surface transition-transform group-hover:-translate-y-1"
-                            style={{ transitionDelay: `${k * 50}ms` }}
-                          >
-                            <Icon className="h-5 w-5" strokeWidth={2.5} />
+                          <span key={k} className="grid h-10 w-10 place-items-center rounded-full border-2 border-line bg-surface">
+                            <Icon className="h-4 w-4" strokeWidth={2.5} />
                           </span>
                         ))}
                   </div>
                 </div>
-                <h3 className="mt-4 font-display text-xl font-extrabold">{m.title}</h3>
+                <h3 className="mt-5 font-display text-xl font-extrabold" style={{ transform: "translateZ(20px)" }}>
+                  {m.title}
+                </h3>
                 <p className="mt-1 flex-1 text-sm font-semibold text-ink-soft">{m.desc}</p>
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="chip bg-surface text-xs">{m.tag}</span>
-                  <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-line bg-surface transition-transform group-hover:translate-x-1">
-                    <ArrowRight className="h-4 w-4" />
-                  </span>
-                </div>
+                <span className="mt-4 text-xs font-extrabold text-ink-soft">{m.tag}</span>
               </Link>
-            </motion.div>
+            </Tilt>
           ))}
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <MiniStat label="Từ đã học" value={learnedCount} icon={<BookOpen className="h-5 w-5" />} tint="bg-pink-faint" />
-        <MiniStat label="Cần ôn" value={dueCount} icon={<RotateCcw className="h-5 w-5" />} href={dueCount > 0 ? "/learn/review" : undefined} tint="bg-[#fff0d6] dark:bg-[#3a2e16]" />
-        <MiniStat label="Sổ tay" value={savedCount} icon={<NotebookPen className="h-5 w-5" />} href="/learn/notebook" tint="bg-[#ece4ff] dark:bg-[#2a2440]" />
-        <MiniStat label="Tổng XP" value={user.xp} icon={<Zap className="h-5 w-5" />} href="/profile" tint="bg-[#dcf7ec] dark:bg-[#1c3329]" />
+      {/* Totals as a quiet row of numbers */}
+      <section className="grid grid-cols-4 gap-2 border-t-2 border-line/10 pt-6 text-center sm:text-left">
+        <Stat label="Từ đã học" value={learnedCount} href="/learn" />
+        <Stat label="Cần ôn" value={dueCount} href={dueCount > 0 ? "/learn/review" : undefined} highlight={dueCount > 0} />
+        <Stat label="Sổ tay" value={savedCount} href="/learn/notebook" />
+        <Stat label="Tổng XP" value={user.xp} href="/profile" />
       </section>
     </div>
   );
 }
 
-function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
+function SectionTitle({ title, aside }: { title: string; aside?: string }) {
   return (
-    <span className={cn("tabular inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-line px-3 text-sm font-extrabold", className)}>
-      {children}
-    </span>
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 className="font-display text-xl font-extrabold tracking-tight">{title}</h2>
+      {aside && <span className="text-sm font-bold text-muted">{aside}</span>}
+    </div>
   );
 }
 
-function Blob({ className }: { className: string }) {
-  return <span className={cn("pointer-events-none absolute rounded-full", className)} aria-hidden />;
-}
-
-function Twinkles() {
-  const items = [
-    { x: "8%", y: "18%", d: 0 },
-    { x: "46%", y: "10%", d: 0.6 },
-    { x: "58%", y: "78%", d: 1.2 },
-    { x: "92%", y: "62%", d: 0.3 },
-  ];
-  return (
-    <>
-      {items.map((t, i) => (
-        <motion.span
-          key={i}
-          aria-hidden
-          className="pointer-events-none absolute text-lg text-[#ffcf33]"
-          style={{ left: t.x, top: t.y }}
-          animate={{ scale: [0.6, 1.1, 0.6], opacity: [0.4, 1, 0.4], rotate: [0, 20, 0] }}
-          transition={{ duration: 2.4, repeat: Infinity, delay: t.d }}
-        >
-          ✦
-        </motion.span>
-      ))}
-    </>
-  );
-}
-
-function MiniStat({ label, value, icon, href, tint }: { label: string; value: number; icon: React.ReactNode; href?: string; tint: string }) {
+function Stat({ label, value, href, highlight }: { label: string; value: number; href?: string; highlight?: boolean }) {
   const body = (
     <>
-      <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-line bg-surface text-pink">{icon}</span>
-      <p className="mt-2 font-display text-2xl font-extrabold tabular">{value.toLocaleString("vi-VN")}</p>
-      <p className="text-sm font-semibold text-ink-soft">{label}</p>
+      <p className={cn("tabular font-display text-2xl font-extrabold sm:text-3xl", highlight && "text-pink")}>{value.toLocaleString("vi-VN")}</p>
+      <p className="text-xs font-bold text-muted sm:text-sm">{label}</p>
     </>
   );
-  const cls = cn("rounded-[1.25rem] border-2 border-line p-4", tint);
   return href ? (
-    <Link href={href} className={cn(cls, "transition-transform hover:-translate-y-0.5")}>
+    <Link href={href} className="rounded-xl py-1 transition-opacity active:opacity-60">
       {body}
     </Link>
   ) : (
-    <div className={cls}>{body}</div>
+    <div className="py-1">{body}</div>
   );
 }

@@ -277,3 +277,31 @@ html.dark[data-season="teacher"] {
     display: none;
   }
 }
+
+/* ---------- Pressable 3D keys: the button physically sinks when tapped ---------- */
+.key-3d {
+  --key-depth: 5px;
+  position: relative;
+  border: 2px solid var(--line);
+  box-shadow: 0 var(--key-depth) 0 var(--line);
+  transform: translateY(0);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, filter 150ms;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.key-3d:hover {
+  filter: brightness(1.04);
+}
+.key-3d:active {
+  transform: translateY(var(--key-depth));
+  box-shadow: 0 0 0 var(--line);
+}
+.key-3d:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .key-3d {
+    transition: none;
+  }
+}
