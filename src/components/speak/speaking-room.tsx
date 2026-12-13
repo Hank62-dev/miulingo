@@ -45,7 +45,23 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   const [left, setLeft] = useState<number | null>(null);
   const recorder = useRecorder();
   const { result, finish, reset } = useGameFinish("ai_session", scenario.id);
-  const listRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const [showMissions, setShowMissions] = useState(() => {
+    try {
+      return localStorage.getItem("pl-speak-missions") !== "0";
+    } catch {
+      return true;
+    }
+  });
+
+  function toggleMissions() {
+    setShowMissions((v) => {
+      try {
+        localStorage.setItem("pl-speak-missions", v ? "0" : "1");
+      } catch {}
+      return !v;
+    });
+  }
 
   const userTurns = messages.filter((m) => m.role === "user" && m.feedback);
   const avgScore = userTurns.length
@@ -53,8 +69,9 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     : 0;
   const turnLimitReached = userTurns.length >= MAX_TURNS;
 
+  // Keep the newest line in view, above the sticky controls.
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+    if (messages.length > 1 || hints) endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, status, hints]);
 
   useEffect(() => () => stopSpeaking(), []);
@@ -216,11 +233,11 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
           </div>
         )}
         {corrections.length > 0 && (
-          <div className="card p-5">
+          <div>
             <p className="font-display text-lg font-extrabold">Những lỗi cần nhớ</p>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-2 divide-y divide-line">
               {corrections.map((c, i) => (
-                <li key={i} className="rounded-xl border-2 border-line bg-surface-2 p-3 text-sm">
+                <li key={i} className="py-3 text-sm">
                   <span className="text-danger line-through">{c.wrong}</span> → <span className="font-bold text-success">{c.right}</span>
                   <p className="mt-0.5 text-ink-soft">{c.explain_vi}</p>
                 </li>
@@ -232,206 +249,246 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     );
   }
 
+  const missionCount = `${missionDone.length}/${scenario.mission.length}`;
+  const statusText =
+    status === "intro"
+      ? "Miu sẽ mở lời trước"
+      : status === "recording"
+        ? null
+        : status === "thinking"
+          ? "Miu đang nghe và chấm điểm…"
+          : status === "ai-speaking"
+            ? "Miu đang nói…"
+            : "Bấm micro để nói";
+
   return (
-    <div className="mx-auto grid max-w-5xl gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
-      {/* Left: scenario + mascot + missions */}
-      <aside className="space-y-4">
-        <div className="flex items-center gap-3">
+    // Open layout: the page itself scrolls; the header and the controls stick to the top and bottom.
+    // min-h fills the screen between the top bar and the tab bar, so the controls sit right above it.
+    <div className="mx-auto flex min-h-[calc(100dvh-154px)] max-w-3xl min-w-0 flex-col max-lg:-mb-12 lg:-mb-12 lg:min-h-[calc(100dvh-138px)]">
+      {/* Sticky header: scenario, Miu and the mission list (hide/show, remembered) */}
+      <header className="sticky top-[66px] z-20 -mx-4 bg-bg/85 px-4 pb-2 pt-1 backdrop-blur-md lg:-mx-8 lg:px-8">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/speak"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface shadow-brut-sm"
+            className="-ml-2 grid h-10 w-9 shrink-0 place-items-center rounded-xl text-ink-soft hover:bg-ink/5"
             aria-label="Về danh sách tình huống"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
+          {/* No eye tracking at this size: it is invisible here and trips a motion bug on fast mood changes. */}
+          <Mascot mood={mood} config={mascot} size={52} className="shrink-0" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate font-display text-xl font-extrabold">
-              <span className="inline-flex items-center gap-2"><ScenarioIcon id={scenario.id} className="h-5 w-5 text-pink" /> {scenario.title}</span>
+            <h1 className="line-clamp-2 font-display text-base font-extrabold leading-tight sm:text-lg">
+              <ScenarioIcon id={scenario.id} className="mr-1 inline h-4 w-4 align-[-2px] text-pink" />
+              {scenario.title}
             </h1>
             <LevelBadge level={scenario.level} />
           </div>
-          <Mascot mood={mood} config={mascot} size={60} className="shrink-0 lg:hidden" />
+          <button
+            type="button"
+            onClick={() => toggleMissions()}
+            aria-expanded={showMissions}
+            aria-controls="speak-missions"
+            className={cn(
+              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-extrabold",
+              missionDone.length === scenario.mission.length ? "bg-success-soft text-success" : "bg-pink-faint text-pink",
+            )}
+          >
+            <Flag className="h-4 w-4" />
+            <span className="tabular">{missionCount}</span>
+            <ChevronDown className={cn("h-4 w-4 transition-transform", showMissions && "rotate-180")} />
+          </button>
         </div>
-        <div className="card bg-dots hidden justify-center py-4 lg:flex">
-          <Mascot mood={mood} config={mascot} size={150} track={status === "idle"} />
-        </div>
-        <div className="card p-4">
-          <p className="flex items-center gap-2 font-display font-extrabold">
-            <Flag className="h-4 w-4 text-pink" /> Nhiệm vụ
-          </p>
-          <ul className="mt-2 space-y-1.5 text-sm">
-            {scenario.mission.map((m, i) => {
-              const ok = missionDone.includes(i);
-              return (
-                <li key={i} className={cn("flex items-start gap-2", ok && "text-ink-soft line-through")}>
-                  <span
-                    className={cn(
-                      "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border-2 border-line",
-                      ok ? "bg-success text-white" : "bg-surface",
-                    )}
-                  >
-                    {ok && <Check className="h-3 w-3" strokeWidth={4} />}
-                  </span>
-                  {m}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        {left !== null && <p className="text-center text-xs font-semibold text-muted">Còn {left} lượt AI hôm nay</p>}
-      </aside>
+        <AnimatePresence initial={false}>
+          {showMissions && (
+            <motion.div
+              id="speak-missions"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="overflow-hidden"
+            >
+              <p className="mt-3 text-xs font-extrabold text-muted">Nhiệm vụ trong buổi này</p>
+              <ul className="mt-1.5 space-y-1.5 pb-1 text-sm font-semibold">
+                {scenario.mission.map((m, i) => {
+                  const ok = missionDone.includes(i);
+                  return (
+                    <li key={i} className={cn("flex items-start gap-2", ok && "text-ink-soft line-through")}>
+                      <span
+                        className={cn(
+                          "mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2",
+                          ok ? "border-success bg-success text-white" : "border-line bg-surface",
+                        )}
+                      >
+                        {ok && <Check className="h-3 w-3" strokeWidth={4} />}
+                      </span>
+                      {m}
+                    </li>
+                  );
+                })}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
 
-      {/* Right: chat */}
-      <section className="card flex h-[calc(100dvh-13rem)] min-h-[460px] flex-col overflow-hidden p-0 lg:h-[calc(100dvh-9rem)] lg:min-h-[520px]">
-        {!aiReady && (
-          <div className="border-b-2 border-line bg-gold-soft px-4 py-2 text-sm font-semibold">
-            Máy chủ chưa có GEMINI_API_KEY nên AI chưa trả lời được. Bạn vẫn xem được tình huống mẫu.
+      {!aiReady && (
+        <p className="mt-3 rounded-xl bg-gold-soft px-3 py-2 text-sm font-semibold">
+          Máy chủ chưa có GEMINI_API_KEY nên AI chưa trả lời được. Bạn vẫn xem được tình huống mẫu.
+        </p>
+      )}
+
+      {/* Conversation: bubbles straight on the page */}
+      <div className="flex-1 space-y-5 py-5">
+        {messages.map((m, i) =>
+          m.role === "ai" ? <AiBubble key={i} turn={m} /> : <UserBubble key={i} turn={m} pending={!m.feedback && status === "thinking" && i === messages.length - 1} />,
+        )}
+        {status === "thinking" && (
+          <div className="flex items-center gap-2 text-sm font-semibold text-muted">
+            <Loader2 className="h-4 w-4 animate-spin" /> Miu đang nghe và chấm điểm…
           </div>
         )}
-        <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
-          {messages.map((m, i) =>
-            m.role === "ai" ? <AiBubble key={i} turn={m} /> : <UserBubble key={i} turn={m} pending={!m.feedback && status === "thinking" && i === messages.length - 1} />,
-          )}
-          {status === "thinking" && (
-            <div className="flex items-center gap-2 text-sm font-semibold text-muted">
-              <Loader2 className="h-4 w-4 animate-spin" /> Miu đang nghe và chấm điểm…
-            </div>
-          )}
-          <AnimatePresence>
-            {hints && (
-              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-2">
-                <p className="text-xs font-extrabold uppercase tracking-wide text-muted">Bạn có thể nói…</p>
-                {hints.map((h, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => void speak(h.en)}
-                    className="flex w-full items-start gap-3 rounded-2xl border-2 border-dashed border-line/50 bg-gold-soft p-3 text-left transition-colors hover:border-line"
-                  >
-                    <Volume2 className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>
-                      <span className="block font-bold">{h.en}</span>
-                      <span className="block text-sm text-ink-soft">{h.vi}</span>
-                    </span>
-                  </button>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-          {(finishedByAi || turnLimitReached) && status !== "thinking" && (
-            <div className="card flex flex-wrap items-center gap-3 bg-pink-faint p-4">
-              <PartyPopper className="h-7 w-7 text-pink" aria-hidden />
-              <p className="flex-1 font-bold">
-                {finishedByAi ? "Bạn đã hoàn thành cuộc hội thoại!" : "Đã đủ số lượt nói cho buổi này."} Xem nhận xét tổng nhé.
+        <AnimatePresence>
+          {hints && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-1">
+              <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink-soft">
+                <Lightbulb className="h-4 w-4 text-gold" /> Bạn có thể nói…
               </p>
-              <Button size="sm" onClick={end}>
-                Xem kết quả
-              </Button>
-            </div>
+              {hints.map((h, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => void speak(h.en)}
+                  className="flex w-full items-start gap-3 rounded-2xl px-2 py-2 text-left hover:bg-gold-soft"
+                >
+                  <Volume2 className="mt-1 h-4 w-4 shrink-0 text-gold" />
+                  <span>
+                    <span className="block font-bold">{h.en}</span>
+                    <span className="block text-sm text-ink-soft">{h.vi}</span>
+                  </span>
+                </button>
+              ))}
+            </motion.div>
           )}
-        </div>
+        </AnimatePresence>
+        {(finishedByAi || turnLimitReached) && status !== "thinking" && (
+          <div className="flex flex-wrap items-center gap-3 border-y-2 border-line py-4">
+            <PartyPopper className="h-7 w-7 text-pink" aria-hidden />
+            <p className="min-w-0 flex-1 font-bold">
+              {finishedByAi ? "Bạn đã hoàn thành cuộc hội thoại!" : "Đã đủ số lượt nói cho buổi này."} Xem nhận xét tổng nhé.
+            </p>
+            <Button size="sm" onClick={end}>
+              Xem kết quả
+            </Button>
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
 
+      {/* Controls: stick to the bottom, right above the tab bar on phones */}
+      <div className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-20 -mx-4 bg-bg/85 px-4 pb-3 pt-2 backdrop-blur-md lg:bottom-0 lg:-mx-8 lg:px-8 lg:pb-5">
         {error && (
-          <p role="alert" className="mx-4 mb-2 rounded-xl border-2 border-line bg-danger-soft px-3 py-2 text-sm font-bold text-danger">
+          <p role="alert" className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-sm font-bold text-danger">
             {error}
           </p>
         )}
         {recorder.error && status !== "recording" && (
-          <p role="alert" className="mx-4 mb-2 rounded-xl border-2 border-line bg-danger-soft px-3 py-2 text-sm font-bold text-danger">
+          <p role="alert" className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-sm font-bold text-danger">
             {MIC_ERRORS[recorder.error]}
           </p>
         )}
 
-        {/* Controls */}
-        <div className="border-t-2 border-line bg-surface-2 p-3 sm:p-4">
-          {status === "intro" ? (
-            <Button size="lg" className="w-full" onClick={begin}>
-              <Volume2 className="h-5 w-5" /> Bắt đầu hội thoại
+        {status === "intro" ? (
+          <Button size="lg" className="w-full" onClick={begin}>
+            <Volume2 className="h-5 w-5" /> Bắt đầu hội thoại
+          </Button>
+        ) : typing ? (
+          <form
+            className="flex min-w-0 gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const t = draft.trim();
+              if (!t || status === "thinking") return;
+              setDraft("");
+              void send({ text: t });
+            }}
+          >
+            <button type="button" onClick={() => setTyping(false)} className={buttonClass("secondary", "md")} aria-label="Quay lại nói">
+              <Mic className="h-5 w-5" />
+            </button>
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              maxLength={600}
+              autoFocus
+              placeholder="Gõ câu trả lời bằng tiếng Anh…"
+              className="h-12 min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 font-semibold outline-none focus:border-pink"
+            />
+            <Button type="submit" size="md" disabled={!draft.trim() || status === "thinking" || !aiReady} aria-label="Gửi">
+              <Send className="h-5 w-5" />
             </Button>
-          ) : typing ? (
-            <form
-              className="flex gap-2"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const t = draft.trim();
-                if (!t || status === "thinking") return;
-                setDraft("");
-                void send({ text: t });
-              }}
-            >
-              <button type="button" onClick={() => setTyping(false)} className={buttonClass("secondary", "md")} aria-label="Quay lại nói">
-                <Mic className="h-5 w-5" />
-              </button>
-              <input
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                maxLength={600}
-                autoFocus
-                placeholder="Gõ câu trả lời bằng tiếng Anh…"
-                className="h-12 min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 font-semibold outline-none focus:shadow-brut-pink"
-              />
-              <Button type="submit" size="md" disabled={!draft.trim() || status === "thinking" || !aiReady} aria-label="Gửi">
-                <Send className="h-5 w-5" />
-              </Button>
-            </form>
-          ) : (
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setTyping(true)}
-                className={buttonClass("secondary", "md")}
-                aria-label="Gõ thay vì nói"
-                title="Gõ thay vì nói"
-              >
-                <Keyboard className="h-5 w-5" />
-              </button>
-
-              <div className="flex flex-1 items-center justify-center gap-4">
-                {status === "recording" ? (
+          </form>
+        ) : (
+          <>
+            <div className="mb-1 flex h-6 items-center justify-center gap-3 text-sm font-semibold text-muted" aria-live="polite">
+              {status === "recording" ? (
+                <>
                   <Waveform levels={recorder.levels} />
-                ) : (
-                  <span className="hidden text-sm font-semibold text-muted sm:block">
-                    {status === "thinking" ? "Đang chấm…" : status === "ai-speaking" ? "Miu đang nói…" : "Bấm micro để nói"}
-                  </span>
-                )}
-                <motion.button
-                  type="button"
-                  onClick={toggleMic}
-                  disabled={status === "thinking" || !aiReady}
-                  whileTap={{ scale: 0.92 }}
-                  className={cn(
-                    "relative grid h-16 w-16 shrink-0 place-items-center rounded-full border-2 border-line text-white shadow-brut transition-colors disabled:opacity-50",
-                    status === "recording" ? "bg-danger" : "bg-pink",
-                  )}
-                  aria-label={status === "recording" ? "Dừng ghi âm và gửi" : "Bắt đầu nói"}
-                >
-                  {status === "recording" && <span className="absolute inset-0 animate-ping rounded-full bg-danger/40" />}
-                  {status === "recording" ? <Square className="relative h-6 w-6" fill="currentColor" /> : <Mic className="h-7 w-7" />}
-                </motion.button>
-                {status === "recording" && (
-                  <span className="tabular w-14 text-sm font-extrabold">
+                  <span className="tabular font-extrabold text-danger">
                     {recorder.seconds}s/{MAX_RECORD_SECONDS}
                   </span>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={getHints}
-                disabled={hintLoading || status === "thinking" || status === "recording" || !aiReady}
-                className={buttonClass("secondary", "md")}
-                aria-label="Gợi ý câu trả lời"
-                title="Gợi ý câu trả lời"
-              >
-                {hintLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lightbulb className="h-5 w-5" />}
-              </button>
-              <Button variant="dark" size="md" onClick={end} disabled={status === "thinking" || status === "recording"}>
-                Kết thúc
-              </Button>
+                </>
+              ) : (
+                statusText
+              )}
             </div>
-          )}
-        </div>
-      </section>
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTyping(true)}
+                  className="grid h-11 w-11 place-items-center rounded-xl bg-surface text-ink-soft ring-1 ring-line hover:text-ink disabled:opacity-50"
+                  aria-label="Gõ thay vì nói"
+                  title="Gõ thay vì nói"
+                >
+                  <Keyboard className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={getHints}
+                  disabled={hintLoading || status === "thinking" || status === "recording" || !aiReady}
+                  className="grid h-11 w-11 place-items-center rounded-xl bg-surface text-ink-soft ring-1 ring-line hover:text-ink disabled:opacity-50"
+                  aria-label="Gợi ý câu trả lời"
+                  title="Gợi ý câu trả lời"
+                >
+                  {hintLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lightbulb className="h-5 w-5" />}
+                </button>
+              </div>
+              <motion.button
+                type="button"
+                onClick={toggleMic}
+                disabled={status === "thinking" || !aiReady}
+                whileTap={{ scale: 0.92 }}
+                className={cn(
+                  "relative grid h-16 w-16 shrink-0 place-items-center rounded-full text-white shadow-brut-pink transition-colors disabled:opacity-50",
+                  status === "recording" ? "bg-danger" : "bg-pink",
+                )}
+                aria-label={status === "recording" ? "Dừng ghi âm và gửi" : "Bắt đầu nói"}
+              >
+                {status === "recording" && <span className="absolute inset-0 animate-ping rounded-full bg-danger/40" />}
+                {status === "recording" ? <Square className="relative h-6 w-6" fill="currentColor" /> : <Mic className="h-7 w-7" />}
+              </motion.button>
+              <div className="flex justify-end">
+                <Button variant="dark" size="sm" onClick={end} disabled={status === "thinking" || status === "recording"}>
+                  Kết thúc
+                </Button>
+              </div>
+            </div>
+            {left !== null && <p className="mt-1 text-center text-xs font-semibold text-muted">Còn {left} lượt AI hôm nay</p>}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -450,9 +507,9 @@ function AiBubble({ turn }: { turn: ChatTurn }) {
   const [showVi, setShowVi] = useState(false);
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex max-w-[85%] flex-col items-start gap-1">
-      <div className="rounded-2xl rounded-tl-sm border-2 border-line bg-surface px-4 py-3 font-semibold shadow-brut-sm">
+      <div className="rounded-3xl rounded-tl-md bg-surface px-4 py-3 font-semibold ring-1 ring-line">
         {turn.en}
-        {showVi && turn.vi && <p className="mt-1.5 border-t-2 border-dashed border-line/20 pt-1.5 text-sm text-ink-soft">{turn.vi}</p>}
+        {showVi && turn.vi && <p className="mt-1.5 border-t border-dashed border-line pt-1.5 text-sm text-ink-soft">{turn.vi}</p>}
       </div>
       <div className="flex gap-1">
         <button
@@ -484,7 +541,7 @@ function UserBubble({ turn, pending }: { turn: ChatTurn; pending: boolean }) {
   const f = turn.feedback;
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="ml-auto flex max-w-[85%] flex-col items-end gap-1.5">
-      <div className="rounded-2xl rounded-tr-sm border-2 border-line bg-pink px-4 py-3 font-semibold text-white shadow-brut-sm">
+      <div className="rounded-3xl rounded-tr-md bg-pink px-4 py-3 font-semibold text-white">
         {pending && !turn.en ? (
           <span className="flex items-center gap-2">
             <Mic className="h-4 w-4" /> Đã ghi âm
@@ -494,19 +551,19 @@ function UserBubble({ turn, pending }: { turn: ChatTurn; pending: boolean }) {
         )}
       </div>
       {f && (
-        <div className="w-full rounded-2xl border-2 border-line bg-surface-2 text-sm">
+        <div className="w-full text-sm">
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="flex w-full items-center gap-2 px-3 py-2 text-left font-extrabold"
+            className="ml-auto flex items-center gap-2 py-1 text-left font-extrabold"
             aria-expanded={open}
           >
-            <span className={cn("tabular rounded-lg border-2 border-line px-2 py-0.5 text-xs", scoreTone(f.score))}>{f.score}</span>
+            <span className={cn("tabular rounded-full px-2 py-0.5 text-xs", scoreTone(f.score))}>{f.score}</span>
             {f.corrections.length === 0 ? "Chuẩn rồi!" : `${f.corrections.length} điểm cần sửa`}
-            <ChevronDown className={cn("ml-auto h-4 w-4 transition-transform", open && "rotate-180")} />
+            <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
           </button>
           {open && (
-            <div className="space-y-2 border-t-2 border-dashed border-line/20 px-3 py-2">
+            <div className="space-y-2 border-r-2 border-pink/40 py-1 pr-3 text-right">
               {f.corrections.map((c, i) => (
                 <p key={i}>
                   <span className="text-danger line-through">{c.wrong}</span> → <span className="font-bold text-success">{c.right}</span>
@@ -514,7 +571,7 @@ function UserBubble({ turn, pending }: { turn: ChatTurn; pending: boolean }) {
                 </p>
               ))}
               {f.better && (
-                <p className="flex items-start gap-2">
+                <p className="flex items-start justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => void speak(f.better)}
@@ -530,7 +587,7 @@ function UserBubble({ turn, pending }: { turn: ChatTurn; pending: boolean }) {
                 </p>
               )}
               {f.tip_vi && (
-                <p className="flex gap-1.5 text-ink-soft">
+                <p className="flex justify-end gap-1.5 text-ink-soft">
                   <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden /> {f.tip_vi}
                 </p>
               )}
