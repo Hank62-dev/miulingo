@@ -13,6 +13,7 @@ import { useUser } from "@/components/layout/store-hydrator";
 import { signOut } from "@/app/actions/auth";
 import { useUserStore } from "@/store/useUserStore";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 /** Collapsed state lives on <html data-sidebar>, set before paint by the theme script. */
 function toggleSidebar() {
@@ -25,8 +26,23 @@ function toggleSidebar() {
   } catch {}
 }
 
+/** Sign-out forms ask first; once confirmed the form is resubmitted with the flag set. */
+function useConfirmSignOut() {
+  const confirm = useConfirm();
+  return async (e: React.FormEvent<HTMLFormElement>) => {
+    const form = e.currentTarget;
+    if (form.dataset.confirmed) return;
+    e.preventDefault();
+    const ok = await confirm({ title: "Đăng xuất?", description: "Tiến độ học đã được lưu, lần sau đăng nhập là học tiếp được.", confirmLabel: "Đăng xuất", icon: LogOut });
+    if (!ok) return;
+    form.dataset.confirmed = "1";
+    form.requestSubmit();
+  };
+}
+
 export function Sidebar() {
   const pathname = usePathname();
+  const confirmSignOut = useConfirmSignOut();
   const isAdmin = useUser()?.isAdmin ?? false;
   const muted = useUserStore((s) => s.muted);
   const toggleMuted = useUserStore((s) => s.toggleMuted);
@@ -87,7 +103,7 @@ export function Sidebar() {
         >
           {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
         </button>
-        <form action={signOut} className="ml-auto collapsed:ml-0">
+        <form action={signOut} onSubmit={confirmSignOut} className="ml-auto collapsed:ml-0">
           <button
             type="submit"
             className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-pink-faint hover:text-ink"
@@ -172,6 +188,7 @@ const TABS = [
 
 export function MobileNav() {
   const pathname = usePathname();
+  const confirmSignOut = useConfirmSignOut();
   const isAdmin = useUser()?.isAdmin ?? false;
   const [open, setOpen] = useState(false);
   const muted = useUserStore((s) => s.muted);
@@ -270,7 +287,7 @@ export function MobileNav() {
                 >
                   {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />} {muted ? "Đang tắt tiếng" : "Âm thanh"}
                 </button>
-                <form action={signOut} className="ml-auto">
+                <form action={signOut} onSubmit={confirmSignOut} className="ml-auto">
                   <button type="submit" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-pink-faint">
                     <LogOut className="h-4 w-4" /> Thoát
                   </button>

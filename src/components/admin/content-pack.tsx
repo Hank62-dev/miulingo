@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Package } from "lucide-react";
 import { importContentPack } from "@/app/actions/admin";
 import { Btn, Toggle, useAdminAction, useToast } from "@/components/admin/ui";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 /** Uploads a JSON content pack (decks, lessons, dialogues, scenarios); existing slugs are skipped. */
 export function ContentPackImport() {
@@ -12,6 +13,7 @@ export function ContentPackImport() {
   const [publish, setPublish] = useState(true);
   const { pending, exec } = useAdminAction();
   const toast = useToast();
+  const confirm = useConfirm();
   const router = useRouter();
 
   async function onFile(file: File | undefined) {
@@ -24,6 +26,14 @@ export function ContentPackImport() {
     } finally {
       if (input.current) input.current.value = "";
     }
+    const pack = data as Partial<Record<"decks" | "lessons" | "stories" | "scenarios", unknown[]>>;
+    const n = (k: keyof typeof pack) => (Array.isArray(pack?.[k]) ? pack[k]!.length : 0);
+    const ok = await confirm({
+      title: "Nhập gói nội dung?",
+      description: `${n("decks")} bộ từ, ${n("lessons")} bài giảng, ${n("stories")} hội thoại, ${n("scenarios")} tình huống${publish ? ", hiện ngay cho học viên" : ", ở chế độ ẩn"}. Mục đã có sẽ được giữ nguyên.`,
+      confirmLabel: "Nhập",
+    });
+    if (!ok) return;
     exec(
       () => importContentPack(data, publish),
       (r) => (r ? `Đã thêm ${r.decks} bộ từ (${r.words} từ), ${r.lessons} bài giảng, ${r.stories} hội thoại, ${r.scenarios} tình huống. Bỏ qua ${r.skipped} mục đã có.` : "Đã nhập"),

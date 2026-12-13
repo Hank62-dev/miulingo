@@ -1,9 +1,10 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CircleAlert, CircleCheck, Loader2, Trash2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 /* ───────── Inputs ───────── */
 
@@ -92,33 +93,28 @@ export function Btn({ tone = "plain", busy, size = "md", className, children, di
   );
 }
 
-/** Delete button that asks for a second tap instead of a modal; the confirm state times out after 4s. */
-export function ConfirmDelete({ onConfirm, label = "Xoá", what, size = "sm" }: { onConfirm: () => Promise<void> | void; label?: string; what: string; size?: "sm" | "md" }) {
-  const [armed, setArmed] = useState(false);
+/** Delete button that asks in a confirm dialog before anything is removed. */
+export function ConfirmDelete({ onConfirm, label = "Xoá", what, size = "sm", detail }: { onConfirm: () => Promise<void> | void; label?: string; what: string; size?: "sm" | "md"; detail?: string }) {
   const [busy, start] = useTransition();
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const confirm = useConfirm();
   return (
     <Btn
-      tone={armed ? "danger" : "ghost"}
+      tone="ghost"
       size={size}
       busy={busy}
-      aria-label={armed ? `Xác nhận xoá ${what}` : `Xoá ${what}`}
-      onClick={() => {
-        if (!armed) {
-          setArmed(true);
-          timer.current = setTimeout(() => setArmed(false), 4000);
-          return;
-        }
-        clearTimeout(timer.current);
-        start(async () => {
-          await onConfirm();
-          setArmed(false);
+      aria-label={`Xoá ${what}`}
+      onClick={async () => {
+        const ok = await confirm({
+          title: `Xoá ${what}?`,
+          description: detail ?? "Thao tác này không hoàn tác được.",
+          confirmLabel: "Xoá",
+          tone: "danger",
         });
+        if (ok) start(async () => void (await onConfirm()));
       }}
     >
       <Trash2 className="h-4 w-4" />
-      {armed ? "Bấm lần nữa để xoá" : label}
+      {label}
     </Btn>
   );
 }

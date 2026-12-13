@@ -12,6 +12,7 @@ import { burstConfetti } from "@/components/layout/reward-overlay";
 import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 import { useUserStore } from "@/store/useUserStore";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 export type ShopItem = {
   id: string;
@@ -39,6 +40,7 @@ export function ShopView({ items }: { items: ShopItem[] }) {
   const [tab, setTab] = useState<ShopItem["category"]>("accessory");
   const [preview, setPreview] = useState<{ accessory?: string; skin?: string }>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const confirm = useConfirm();
   const [toast, setToast] = useState<{ text: string; ok: boolean } | null>(null);
 
   if (!user) return null;
@@ -63,6 +65,13 @@ export function ShopView({ items }: { items: ShopItem[] }) {
   }
 
   async function buy(item: ShopItem) {
+    const ok = await confirm({
+      title: `Mua ${item.name}?`,
+      description: `Dùng ${item.price} xu, còn lại ${(user?.coins ?? 0) - item.price} xu. Mua rồi Miu sẽ mặc ngay.`,
+      confirmLabel: `Mua · ${item.price} xu`,
+      icon: Coins,
+    });
+    if (!ok) return;
     setBusy(item.id);
     const r = await buyItem(item.id);
     if (!r.ok) {

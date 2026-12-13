@@ -9,6 +9,7 @@ import { Btn, ConfirmDelete, Field, Input, Select, Textarea, Toggle, useAdminAct
 import { TOPIC_SUGGESTIONS } from "@/components/admin/deck-library";
 import { cn } from "@/lib/utils";
 import type { Level } from "@/lib/admin";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Meta = { id: string; slug: string | null; title: string; topic: string; level: string; emoji: string | null; description: string | null; is_public: boolean; position: number };
 type Word = {
@@ -55,6 +56,7 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
   const router = useRouter();
   const toast = useToast();
   const { pending, exec } = useAdminAction();
+  const confirm = useConfirm();
   const ai = useAdminAction();
   const [meta, setMeta] = useState({ ...deck, emoji: deck.emoji ?? "📚", description: deck.description ?? "" });
   const [rows, setRows] = useState<Word[]>(() => initial.map(toRow));
@@ -76,8 +78,14 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
   const incomplete = rows.filter((w) => w.word.trim() && (!w.meaning_vi.trim() || !w.phonetic.trim() || !w.example_en.trim()));
   const invalid = rows.filter((w) => !w.word.trim() || !w.meaning_vi.trim());
 
-  function saveAll() {
+  async function saveAll() {
     if (invalid.length) return toast(false, `${invalid.length} dòng còn thiếu từ hoặc nghĩa tiếng Việt.`);
+    const ok = await confirm({
+      title: "Lưu bộ từ?",
+      description: `${rows.length} từ trong “${meta.title}” sẽ được lưu${meta.is_public ? " và học viên thấy ngay" : ""}.`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     exec(
       async () => {
         const m = await saveDeck({ ...meta, slug: meta.slug ?? undefined, level: meta.level as Level });
@@ -312,6 +320,7 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
             size="md"
             label="Xoá bộ từ này"
             what={meta.title}
+            detail="Bộ từ, mọi từ bên trong và tiến độ học của học viên với bộ này sẽ bị xoá vĩnh viễn."
             onConfirm={async () => {
               const r = await deleteDeck(deck.id);
               if (!r.ok) return void toast(false, r.error);

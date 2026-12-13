@@ -8,6 +8,7 @@ import { aiGenerateDialogue, deleteVideo, saveStory, saveYoutube } from "@/app/a
 import { Btn, ConfirmDelete, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 import type { Level } from "@/lib/admin";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Line = { speaker: string; en: string; vi: string };
 type Story = {
@@ -67,12 +68,19 @@ export function NewVideo({ aiReady }: { aiReady: boolean }) {
 function YoutubeForm() {
   const router = useRouter();
   const { pending, exec } = useAdminAction();
+  const confirm = useConfirm();
   const [f, setF] = useState({ url: "", title: "", transcript: "", level: "Intermediate", category: "Tin tức", is_public: false });
   return (
     <form
       className="grid gap-3 sm:grid-cols-2"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+          title: "Thêm video này?",
+          description: "AI sẽ dịch phụ đề sang tiếng Việt, mất khoảng nửa phút.",
+          confirmLabel: "Thêm video",
+        });
+        if (!ok) return;
         exec(() => saveYoutube({ ...f, level: f.level as Level }), "Đã thêm video, phụ đề tiếng Việt do AI dịch", (id) => id && router.push(`/admin/videos/${id}`));
       }}
     >
@@ -119,6 +127,7 @@ export function StoryEditor({ initial, aiReady, embedded }: { initial: Story; ai
   const router = useRouter();
   const toast = useToast();
   const { pending, exec } = useAdminAction();
+  const confirm = useConfirm();
   const gen = useAdminAction();
   const [s, setS] = useState(initial);
   const [brief, setBrief] = useState({ topic: "", lines: 12 });
@@ -134,8 +143,14 @@ export function StoryEditor({ initial, aiReady, embedded }: { initial: Story; ai
       return { ...x, lines };
     });
 
-  function save() {
+  async function save() {
     if (s.lines.length < 2) return toast(false, "Cần ít nhất 2 câu.");
+    const ok = await confirm({
+      title: s.id ? "Lưu thay đổi hội thoại?" : "Tạo hội thoại mới?",
+      description: `“${s.title || "Chưa đặt tên"}”, ${s.lines.length} câu${s.is_public ? ", học viên thấy ngay." : ", đang ẩn với học viên."}`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     exec(
       () => saveStory({ ...s, level: s.level as Level }),
       "Đã lưu",

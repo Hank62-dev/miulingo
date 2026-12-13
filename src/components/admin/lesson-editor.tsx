@@ -9,6 +9,7 @@ import { Btn, ConfirmDelete, Field, Input, Select, Textarea, Toggle, useAdminAct
 import { LessonMarkdown } from "@/components/lesson/markdown";
 import { cn } from "@/lib/utils";
 import type { Level } from "@/lib/admin";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type L = { id?: string; title: string; slug: string; topic: string; level: string; summary: string; body: string; is_public: boolean; position: number };
 const TOPICS = ["Ngữ pháp", "Phát âm", "Giao tiếp", "Từ vựng", "Viết", "IELTS", "TOEIC"];
@@ -17,6 +18,7 @@ export function LessonEditor({ initial, aiReady, topics }: { initial: L; aiReady
   const router = useRouter();
   const toast = useToast();
   const { pending, exec } = useAdminAction();
+  const confirm = useConfirm();
   const gen = useAdminAction();
   const [l, setL] = useState(initial);
   const [view, setView] = useState<"write" | "preview">("write");
@@ -128,7 +130,13 @@ export function LessonEditor({ initial, aiReady, topics }: { initial: L; aiReady
           <Btn
             tone="pink"
             busy={pending}
-            onClick={() =>
+            onClick={async () => {
+              const ok = await confirm({
+                title: l.id ? "Lưu thay đổi bài giảng?" : "Tạo bài giảng mới?",
+                description: `“${l.title || "Bài chưa đặt tên"}”${l.is_public ? " sẽ hiện ngay cho học viên." : " đang ở chế độ nháp, học viên chưa thấy."}`,
+                confirmLabel: "Lưu",
+              });
+              if (!ok) return;
               exec(
                 () => saveLesson({ ...l, level: l.level as Level }),
                 "Đã lưu bài giảng",
@@ -136,8 +144,8 @@ export function LessonEditor({ initial, aiReady, topics }: { initial: L; aiReady
                   if (!l.id && id) router.replace(`/admin/lessons/${id}`);
                   else router.refresh();
                 },
-              )
-            }
+              );
+            }}
           >
             <Save className="h-4 w-4" /> Lưu
           </Btn>

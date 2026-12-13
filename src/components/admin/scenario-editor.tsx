@@ -8,6 +8,7 @@ import { deleteScenario, saveScenario } from "@/app/actions/admin";
 import { Btn, ConfirmDelete, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "@/components/admin/ui";
 import { slugifyClient } from "@/components/admin/slug";
 import type { Level } from "@/lib/admin";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type S = { id: string; title: string; emoji: string; level: string; role: string; setting: string; mission: string[]; opening_en: string; opening_vi: string; is_public: boolean; position: number };
 
@@ -15,14 +16,21 @@ export function ScenarioEditor({ initial, originalId }: { initial: S; originalId
   const router = useRouter();
   const toast = useToast();
   const { pending, exec } = useAdminAction();
+  const confirm = useConfirm();
   const [s, setS] = useState<S>(initial);
   const [idTouched, setIdTouched] = useState(Boolean(originalId));
 
   return (
     <form
       className="space-y-6"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        const ok = await confirm({
+          title: originalId ? "Lưu thay đổi tình huống?" : "Tạo tình huống mới?",
+          description: `“${s.title || "Tình huống chưa đặt tên"}”${s.is_public ? " sẽ hiện ngay cho học viên." : " đang ẩn với học viên."}`,
+          confirmLabel: "Lưu",
+        });
+        if (!ok) return;
         exec(
           () => saveScenario({ ...s, level: s.level as Level, mission: s.mission.filter((m) => m.trim()), originalId }),
           "Đã lưu tình huống",

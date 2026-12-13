@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { startTransition, useActionState, useEffect } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { updateProfile, type ProfileState } from "@/app/actions/profile";
 import { Button } from "@/components/ui/button";
 import { useUserStore } from "@/store/useUserStore";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 const GOALS = [
   { xp: 20, label: "Thong thả", note: "~5 phút" },
@@ -16,6 +17,7 @@ const GOALS = [
 export function SettingsForm({ displayName, dailyGoal }: { displayName: string; dailyGoal: number }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfile, {});
   const patch = useUserStore((s) => s.patch);
+  const confirm = useConfirm();
 
   useEffect(() => {
     // Keep the top bar in sync after a successful save.
@@ -24,9 +26,18 @@ export function SettingsForm({ displayName, dailyGoal }: { displayName: string; 
 
   return (
     <form
-      action={(fd) => {
+      onSubmit={async (e) => {
+        // Ask first; the form is only sent once the learner confirms.
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        const ok = await confirm({
+          title: "Lưu cài đặt?",
+          description: `Tên hiển thị “${String(fd.get("displayName") ?? "").trim()}”, mục tiêu ${fd.get("dailyGoal")} XP mỗi ngày.`,
+          confirmLabel: "Lưu",
+        });
+        if (!ok) return;
         patch({ displayName: String(fd.get("displayName") ?? "").trim(), dailyGoalXp: Number(fd.get("dailyGoal")) });
-        return action(fd);
+        startTransition(() => action(fd));
       }}
       className="card space-y-5 p-6"
     >

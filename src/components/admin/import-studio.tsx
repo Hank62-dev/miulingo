@@ -8,6 +8,7 @@ import { aiGenerateDeck, importGroups } from "@/app/actions/admin";
 import { AdminHeader, Btn, EmptyState, Field, Input, LEVEL_VI, Select, Textarea, Toggle, useAdminAction, useToast } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 import type { Level } from "@/lib/admin";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Word = { word: string; phonetic: string; part_of_speech: string; meaning_vi: string; example_en: string; example_vi: string };
 type Group = { topic: string; title: string; level: string; words: Word[] };
@@ -22,6 +23,7 @@ const MODES = [
 export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: string; title: string; topic: string }[]; initialMode: "file" | "topic"; aiReady: boolean }) {
   const router = useRouter();
   const toast = useToast();
+  const confirm = useConfirm();
   const [mode, setMode] = useState<(typeof MODES)[number]["id"]>(initialMode);
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState("");
@@ -181,14 +183,22 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
                 </p>
               </div>
               <div className="flex gap-2">
-                <Btn tone="ghost" onClick={() => setDrafts([])}>
+                <Btn
+                  tone="ghost"
+                  onClick={async () => {
+                    const ok = await confirm({ title: "Huỷ kết quả AI?", description: "Các nhóm từ AI vừa phân tích sẽ mất, muốn có lại phải phân tích lại.", confirmLabel: "Huỷ kết quả", cancelLabel: "Giữ lại", tone: "danger" });
+                    if (ok) setDrafts([]);
+                  }}
+                >
                   Huỷ kết quả
                 </Btn>
                 <Btn
                   tone="pink"
                   busy={save.pending}
                   disabled={!chosen}
-                  onClick={() =>
+                  onClick={async () => {
+                    const ok = await confirm({ title: `Lưu ${chosen} từ vào kho?`, description: "Từ trùng với bộ có sẵn sẽ được bỏ qua.", confirmLabel: "Lưu vào kho" });
+                    if (!ok) return;
                     save.exec(
                       () =>
                         importGroups(
@@ -202,8 +212,8 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
                         setDrafts([]);
                         router.push("/admin/decks");
                       },
-                    )
-                  }
+                    );
+                  }}
                 >
                   Lưu {chosen} từ vào kho
                 </Btn>

@@ -9,6 +9,7 @@ import { saveDeck } from "@/app/actions/admin";
 import { AdminHeader, Btn, EmptyState, Field, Input, LEVEL_VI, Select, StatusDot, Toggle, useAdminAction } from "@/components/admin/ui";
 import { cn } from "@/lib/utils";
 import type { Level } from "@/lib/admin";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Deck = { id: string; slug: string | null; title: string; topic: string; level: string; emoji: string | null; is_public: boolean; words: number };
 
@@ -105,6 +106,7 @@ export function DeckLibrary({ decks }: { decks: Deck[] }) {
 function NewDeck({ topics, onDone }: { topics: string[]; onDone: () => void }) {
   const router = useRouter();
   const { pending, exec } = useAdminAction();
+  const confirm = useConfirm();
   const [f, setF] = useState({ title: "", topic: topics[0] ?? "Đời sống", level: "Beginner", emoji: "📚", is_public: false });
   return (
     <motion.form
@@ -112,8 +114,10 @@ function NewDeck({ topics, onDone }: { topics: string[]; onDone: () => void }) {
       animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0 }}
       className="overflow-hidden"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        const ok = await confirm({ title: "Tạo bộ từ mới?", description: `“${f.title}” trong thư viện ${f.topic}.`, confirmLabel: "Tạo bộ từ" });
+        if (!ok) return;
         exec(() => saveDeck({ ...f, level: f.level as Level, position: 0, description: "" }), "Đã tạo bộ từ", (id) => {
           onDone();
           if (id) router.push(`/admin/decks/${id}`);

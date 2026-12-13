@@ -9,6 +9,7 @@ import { SpeakButton } from "@/components/speak-button";
 import { Mascot } from "@/components/mascot/mascot";
 import { buttonClass } from "@/components/ui/button";
 import { POS_VI } from "@/lib/vocab";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 type Word = {
   id: string;
@@ -24,6 +25,7 @@ export function NotebookList({ initial }: { initial: Word[] }) {
   const [words, setWords] = useState(initial);
   const [q, setQ] = useState("");
   const [, startTransition] = useTransition();
+  const confirm = useConfirm();
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     return s ? words.filter((w) => w.word.includes(s) || w.meaning_vi?.toLowerCase().includes(s)) : words;
@@ -80,7 +82,9 @@ export function NotebookList({ initial }: { initial: Word[] }) {
                 <SpeakButton text={w.word} size="sm" />
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
+                    const ok = await confirm({ title: `Xoá “${w.word}” khỏi sổ tay?`, description: "Bạn có thể lưu lại từ này khi gặp nó trong video hoặc lúc nói chuyện với Miu.", confirmLabel: "Xoá", tone: "danger" });
+                    if (!ok) return;
                     setWords((all) => all.filter((x) => x.id !== w.id));
                     startTransition(() => void removeFromNotebook(w.id));
                   }}
