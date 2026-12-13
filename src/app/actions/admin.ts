@@ -442,3 +442,150 @@ export async function aiGenerateLesson(input: { topic: string; level: string }) 
     return ai(() => generateLesson(p.topic, p.level));
   });
 }
+
+/* ───────────────────────── Content packs ───────────────────────── */
+
+const PackWord = z.object({
+  word: z.string().trim().min(1).max(80),
+  phonetic: z.string().max(80).optional(),
+  part_of_speech: z.string().max(30).optional(),
+  meaning_vi: z.string().trim().min(1).max(200),
+  example_en: z.string().max(300).optional(),
+  example_vi: z.string().max(300).optional(),
+  image_url: z.string().max(500).optional(),
+});
+const Pack = z.object({
+  decks: z
+    .array(
+      z.object({
+        slug: z.string().regex(/^[a-z0-9-]{2,60}$/),
+        title: z.string().min(1).max(80),
+        topic: z.string().min(1).max(40),
+        level: Level,
+        emoji: z.string().max(16).optional(),
+        description: z.string().max(300).optional(),
+        position: z.number().int().min(0).max(9999).default(0),
+        words: z.array(PackWord).max(300),
+      }),
+    )
+    .max(200)
+    .default([]),
+  lessons: z
+    .array(
+      z.object({
+        slug: z.string().regex(/^[a-z0-9-]{2,80}$/),
+        title: z.string().min(1).max(120),
+        topic: z.string().min(1).max(40),
+        level: Level,
+        summary: z.string().max(300).optional(),
+        body: z.string().max(20_000),
+        position: z.number().int().min(0).max(9999).default(0),
+      }),
+    )
+    .max(200)
+    .default([]),
+  stories: z
+    .array(
+      z.object({
+        slug: z.string().regex(/^[a-z0-9-]{2,60}$/),
+        title: z.string().min(1).max(120),
+        category: z.string().max(40).default("Đời sống"),
+        level: Level,
+        cover_emoji: z.string().max(16).optional(),
+        description: z.string().max(300).optional(),
+        lines: z.array(z.object({ speaker: z.string().max(30).default(""), en: z.string().min(1).max(400), vi: z.string().max(400).default("") })).min(2).max(200),
+      }),
+    )
+    .max(200)
+    .default([]),
+  scenarios: z.array(ScenarioInput.omit({ originalId: true, is_public: true })).max(100).default([]),
+});
+
+/**
+ * Imports a content pack (decks, lessons, dialogues, scenarios) exported as JSON.
+ * Items whose slug or id already exists are skipped, so a pack can be re-imported safely.
+ */
+export async function importContentPack(raw: unknown, publish: boolean) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const parsed = Pack.safeParse(raw);
+    if (!parsed.success) throw new Error(`File không đúng định dạng gói nội dung: ${parsed.error.issues[0]?.path.join(".")} ${parsed.error.issues[0]?.message}`);
+    const pack = parsed.data;
+    const added = { decks: 0, words: 0, lessons: 0, stories: 0, scenarios: 0, skipped: 0 };
+
+    const [{ data: d }, { data: l }, { data: v }, { data: s }] = await Promise.all([
+      supabase.from("decks").select("slug"),
+      supabase.from("lessons").select("slug"),
+      supabase.from("videos").select("slug"),
+      supabase.from("scenarios").select("id"),
+    ]);
+    const has = {
+      decks: new Set((d ?? []).map((x) => x.slug)),
+      lessons: new Set((l ?? []).map((x) => x.slug)),
+      videos: new Set((v ?? []).map((x) => x.slug)),
+      scenarios: new Set((s ?? []).map((x) => x.id)),
+    };
+
+    for (const deck of pack.decks) {
+      if (has.decks.has(deck.slug)) {
+        added.skipped++;
+        continue;
+      }
+      const { words, ...meta } = deck;
+      const { data: row, error } = await supabase
+        .from("decks")
+        .insert({ ...meta, emoji: meta.emoji || "📚", description: meta.description || null, is_public: publish, created_by: null })
+        .select("id")
+        .single();
+      if (error) throw error;
+      if (words.length) {
+        const { error: we } = await supabase.from("vocabularies").insert(words.map((w, position) => ({ ...w, deck_id: row.id, position })));
+        if (we) throw we;
+      }
+      added.decks++;
+      added.words += words.length;
+    }
+
+    const newLessons = pack.lessons.filter((x) => !has.lessons.has(x.slug));
+    if (newLessons.length) {
+      const { error } = await supabase.from("lessons").insert(newLessons.map((x) => ({ ...x, summary: x.summary || null, is_public: publish })));
+      if (error) throw error;
+    }
+    added.lessons = newLessons.length;
+
+    const newStories = pack.stories.filter((x) => !has.videos.has(x.slug));
+    if (newStories.length) {
+      const { error } = await supabase.from("videos").insert(
+        newStories.map(({ lines, ...x }) => ({
+          ...x,
+          description: x.description || null,
+          cover_emoji: x.cover_emoji || "💬",
+          source: "story" as const,
+          is_public: publish,
+          created_by: null,
+          subtitles: lines.map((ln, i) => ({ start: i, end: i + 1, en: ln.en, vi: ln.vi, ...(ln.speaker ? { speaker: ln.speaker } : {}) })),
+        })),
+      );
+      if (error) throw error;
+    }
+    added.stories = newStories.length;
+
+    const newScenarios = pack.scenarios.filter((x) => !has.scenarios.has(x.id));
+    if (newScenarios.length) {
+      const { error } = await supabase.from("scenarios").insert(newScenarios.map((x) => ({ ...x, is_public: publish })));
+      if (error) throw error;
+    }
+    added.scenarios = newScenarios.length;
+    added.skipped += pack.lessons.length - newLessons.length + pack.stories.length - newStories.length + pack.scenarios.length - newScenarios.length;
+
+    await audit(
+      supabase,
+      "import",
+      "content_pack",
+      null,
+      `${added.decks} bộ từ (${added.words} từ), ${added.lessons} bài giảng, ${added.stories} hội thoại, ${added.scenarios} tình huống; bỏ qua ${added.skipped} mục đã có`,
+    );
+    refresh("/admin/decks", "/admin/lessons", "/admin/videos", "/admin/scenarios", "/learn", "/watch", "/speak");
+    return added;
+  });
+}

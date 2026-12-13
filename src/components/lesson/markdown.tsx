@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Renders the small Markdown subset lessons use: ## / ### headings, - bullets, 1. steps,
- * > tips, | tables |, **bold**, *italic* and `code`. Builds React elements only, never raw HTML.
+ * > tips, | tables |, **bold**, *italic*, ~~wrong~~ and `code`. Builds React elements only, never raw HTML.
  */
 type Block =
   | { t: "h2" | "h3" | "p" | "tip"; text: string }
@@ -63,11 +63,17 @@ export function parseBlocks(src: string): Block[] {
 }
 
 function Inline({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|~~[^~]+~~|\*[^*\s][^*]*\*|`[^`]+`)/g);
   return (
     <>
       {parts.map((p, i) => {
         if (/^\*\*[^*]+\*\*$/.test(p)) return <strong key={i} className="font-extrabold text-ink">{p.slice(2, -2)}</strong>;
+        if (/^~~[^~]+~~$/.test(p))
+          return (
+            <s key={i} className="text-[#e5484d] decoration-2" aria-label={`sai: ${p.slice(2, -2)}`}>
+              {p.slice(2, -2)}
+            </s>
+          );
         if (/^\*[^*]+\*$/.test(p)) return <em key={i}>{p.slice(1, -1)}</em>;
         if (/^`[^`]+`$/.test(p)) return <code key={i} className="rounded-md bg-pink-faint px-1.5 py-0.5 text-[0.92em] font-bold text-pink dark:bg-white/10">{p.slice(1, -1)}</code>;
         return <Fragment key={i}>{p}</Fragment>;

@@ -1,0 +1,2795 @@
+{
+ "decks": [
+  {
+   "slug": "family",
+   "title": "Gia đình",
+   "topic": "Đời sống",
+   "level": "Beginner",
+   "emoji": "👨‍👩‍👧",
+   "description": "Gọi tên các thành viên và mối quan hệ trong gia đình.",
+   "position": 10,
+   "words": [
+    {
+     "word": "parents",
+     "phonetic": "/ˈpeə.rənts/",
+     "part_of_speech": "noun",
+     "meaning_vi": "bố mẹ",
+     "example_en": "My parents live in Da Nang.",
+     "example_vi": "Bố mẹ tôi sống ở Đà Nẵng."
+    },
+    {
+     "word": "sibling",
+     "phonetic": "/ˈsɪb.lɪŋ/",
+     "part_of_speech": "noun",
+     "meaning_vi": "anh chị em ruột",
+     "example_en": "Do you have any siblings?",
+     "example_vi": "Bạn có anh chị em ruột không?"
+    },
+    {
+     "word": "grandmother",
+     "phonetic": "/ˈɡræn.mʌð.ər/",
+     "part_of_speech": "noun",
+     "meaning_vi": "bà",
+     "example_en": "My grandmother makes the best soup.",
+     "example_vi": "Bà tôi nấu canh ngon nhất."
+    },
+    {
+     "word": "cousin",
+     "phonetic": "/ˈkʌz.ən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "anh chị em họ",
+     "example_en": "My cousin is visiting this weekend.",
+     "example_vi": "Em họ tôi sẽ đến chơi cuối tuần này."
+    },
+    {
+     "word": "aunt",
+     "phonetic": "/ɑːnt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "cô, dì, bác gái",
+     "example_en": "My aunt is a nurse.",
+     "example_vi": "Dì tôi là y tá."
+    },
+    {
+     "word": "uncle",
+     "phonetic": "/ˈʌŋ.kəl/",
+     "part_of_speech": "noun",
+     "meaning_vi": "chú, cậu, bác trai",
+     "example_en": "My uncle has a small farm.",
+     "example_vi": "Chú tôi có một trang trại nhỏ."
+    },
+    {
+     "word": "husband",
+     "phonetic": "/ˈhʌz.bənd/",
+     "part_of_speech": "noun",
+     "meaning_vi": "chồng",
+     "example_en": "Her husband is a chef.",
+     "example_vi": "Chồng cô ấy là đầu bếp."
+    },
+    {
+     "word": "wife",
+     "phonetic": "/waɪf/",
+     "part_of_speech": "noun",
+     "meaning_vi": "vợ",
+     "example_en": "He met his wife at university.",
+     "example_vi": "Anh ấy gặp vợ ở trường đại học."
+    },
+    {
+     "word": "twins",
+     "phonetic": "/twɪnz/",
+     "part_of_speech": "noun",
+     "meaning_vi": "cặp song sinh",
+     "example_en": "The twins look exactly the same.",
+     "example_vi": "Cặp song sinh trông giống hệt nhau."
+    },
+    {
+     "word": "only child",
+     "phonetic": "/ˌəʊn.li ˈtʃaɪld/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "con một",
+     "example_en": "I'm an only child.",
+     "example_vi": "Tôi là con một."
+    },
+    {
+     "word": "relative",
+     "phonetic": "/ˈrel.ə.tɪv/",
+     "part_of_speech": "noun",
+     "meaning_vi": "họ hàng",
+     "example_en": "We visit our relatives during Tet.",
+     "example_vi": "Chúng tôi đi thăm họ hàng dịp Tết."
+    },
+    {
+     "word": "raise",
+     "phonetic": "/reɪz/",
+     "part_of_speech": "verb",
+     "meaning_vi": "nuôi nấng",
+     "example_en": "She raised three children alone.",
+     "example_vi": "Bà ấy một mình nuôi ba đứa con."
+    },
+    {
+     "word": "look after",
+     "phonetic": "/lʊk ˈɑːf.tər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "chăm sóc",
+     "example_en": "I look after my little brother after school.",
+     "example_vi": "Tôi trông em trai sau giờ học."
+    },
+    {
+     "word": "get along with",
+     "phonetic": "/ɡet əˈlɒŋ wɪð/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "hòa thuận với",
+     "example_en": "I get along with my sister.",
+     "example_vi": "Tôi hòa thuận với chị gái."
+    },
+    {
+     "word": "take after",
+     "phonetic": "/teɪk ˈɑːf.tər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "giống (người lớn trong nhà)",
+     "example_en": "She takes after her father.",
+     "example_vi": "Cô ấy giống bố."
+    }
+   ]
+  },
+  {
+   "slug": "home",
+   "title": "Nhà cửa",
+   "topic": "Đời sống",
+   "level": "Beginner",
+   "emoji": "🏠",
+   "description": "Phòng, đồ đạc và việc nhà hằng ngày.",
+   "position": 11,
+   "words": [
+    {
+     "word": "living room",
+     "phonetic": "/ˈlɪv.ɪŋ ˌruːm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "phòng khách",
+     "example_en": "We watch TV in the living room.",
+     "example_vi": "Chúng tôi xem TV ở phòng khách."
+    },
+    {
+     "word": "kitchen",
+     "phonetic": "/ˈkɪtʃ.ən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "nhà bếp",
+     "example_en": "Mom is cooking in the kitchen.",
+     "example_vi": "Mẹ đang nấu ăn trong bếp."
+    },
+    {
+     "word": "bedroom",
+     "phonetic": "/ˈbed.ruːm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "phòng ngủ",
+     "example_en": "My bedroom is small but cozy.",
+     "example_vi": "Phòng ngủ của tôi nhỏ nhưng ấm cúng."
+    },
+    {
+     "word": "bathroom",
+     "phonetic": "/ˈbɑːθ.ruːm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "phòng tắm",
+     "example_en": "The bathroom is next to the kitchen.",
+     "example_vi": "Phòng tắm ở cạnh nhà bếp."
+    },
+    {
+     "word": "sofa",
+     "phonetic": "/ˈsəʊ.fə/",
+     "part_of_speech": "noun",
+     "meaning_vi": "ghế sofa",
+     "example_en": "The cat is sleeping on the sofa.",
+     "example_vi": "Con mèo đang ngủ trên ghế sofa."
+    },
+    {
+     "word": "fridge",
+     "phonetic": "/frɪdʒ/",
+     "part_of_speech": "noun",
+     "meaning_vi": "tủ lạnh",
+     "example_en": "Put the milk in the fridge.",
+     "example_vi": "Cho sữa vào tủ lạnh đi."
+    },
+    {
+     "word": "shelf",
+     "phonetic": "/ʃelf/",
+     "part_of_speech": "noun",
+     "meaning_vi": "kệ, giá",
+     "example_en": "The books are on the top shelf.",
+     "example_vi": "Sách ở trên kệ cao nhất."
+    },
+    {
+     "word": "drawer",
+     "phonetic": "/drɔːr/",
+     "part_of_speech": "noun",
+     "meaning_vi": "ngăn kéo",
+     "example_en": "The keys are in the drawer.",
+     "example_vi": "Chìa khóa ở trong ngăn kéo."
+    },
+    {
+     "word": "balcony",
+     "phonetic": "/ˈbæl.kə.ni/",
+     "part_of_speech": "noun",
+     "meaning_vi": "ban công",
+     "example_en": "We grow flowers on the balcony.",
+     "example_vi": "Chúng tôi trồng hoa ngoài ban công."
+    },
+    {
+     "word": "rent",
+     "phonetic": "/rent/",
+     "part_of_speech": "noun",
+     "meaning_vi": "tiền thuê nhà",
+     "example_en": "The rent is due on Friday.",
+     "example_vi": "Thứ Sáu là hạn trả tiền thuê nhà."
+    },
+    {
+     "word": "neighbor",
+     "phonetic": "/ˈneɪ.bər/",
+     "part_of_speech": "noun",
+     "meaning_vi": "hàng xóm",
+     "example_en": "Our neighbor has a friendly dog.",
+     "example_vi": "Hàng xóm nhà tôi có con chó rất thân thiện."
+    },
+    {
+     "word": "do the laundry",
+     "phonetic": "/duː ðə ˈlɔːn.dri/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "giặt đồ",
+     "example_en": "I do the laundry on Sundays.",
+     "example_vi": "Tôi giặt đồ vào Chủ nhật."
+    },
+    {
+     "word": "do the dishes",
+     "phonetic": "/duː ðə ˈdɪʃ.ɪz/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "rửa bát",
+     "example_en": "It's your turn to do the dishes.",
+     "example_vi": "Đến lượt bạn rửa bát đấy."
+    },
+    {
+     "word": "tidy up",
+     "phonetic": "/ˈtaɪ.di ʌp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "dọn dẹp",
+     "example_en": "Please tidy up your room.",
+     "example_vi": "Con dọn phòng đi nhé."
+    },
+    {
+     "word": "move in",
+     "phonetic": "/muːv ɪn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "dọn đến ở",
+     "example_en": "We moved in last month.",
+     "example_vi": "Chúng tôi dọn đến ở từ tháng trước."
+    }
+   ]
+  },
+  {
+   "slug": "daily-routine",
+   "title": "Thói quen hằng ngày",
+   "topic": "Đời sống",
+   "level": "Beginner",
+   "emoji": "⏰",
+   "description": "Kể về một ngày của bạn từ sáng đến tối.",
+   "position": 12,
+   "words": [
+    {
+     "word": "wake up",
+     "phonetic": "/weɪk ʌp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "thức dậy",
+     "example_en": "I wake up at six every day.",
+     "example_vi": "Tôi thức dậy lúc sáu giờ mỗi ngày."
+    },
+    {
+     "word": "get up",
+     "phonetic": "/ɡet ʌp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "rời giường",
+     "example_en": "I wake up early but get up late.",
+     "example_vi": "Tôi tỉnh sớm nhưng dậy muộn."
+    },
+    {
+     "word": "brush my teeth",
+     "phonetic": "/brʌʃ maɪ tiːθ/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đánh răng",
+     "example_en": "I brush my teeth twice a day.",
+     "example_vi": "Tôi đánh răng hai lần mỗi ngày."
+    },
+    {
+     "word": "have breakfast",
+     "phonetic": "/hæv ˈbrek.fəst/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "ăn sáng",
+     "example_en": "We have breakfast together.",
+     "example_vi": "Chúng tôi ăn sáng cùng nhau."
+    },
+    {
+     "word": "commute",
+     "phonetic": "/kəˈmjuːt/",
+     "part_of_speech": "verb",
+     "meaning_vi": "đi lại (đi làm, đi học)",
+     "example_en": "I commute to work by bus.",
+     "example_vi": "Tôi đi làm bằng xe buýt."
+    },
+    {
+     "word": "on time",
+     "phonetic": "/ɒn taɪm/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đúng giờ",
+     "example_en": "The train arrived on time.",
+     "example_vi": "Tàu đến đúng giờ."
+    },
+    {
+     "word": "take a nap",
+     "phonetic": "/teɪk ə næp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "ngủ trưa, chợp mắt",
+     "example_en": "I take a nap after lunch.",
+     "example_vi": "Tôi chợp mắt sau bữa trưa."
+    },
+    {
+     "word": "work out",
+     "phonetic": "/wɜːk aʊt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "tập thể dục",
+     "example_en": "She works out three times a week.",
+     "example_vi": "Cô ấy tập thể dục ba lần một tuần."
+    },
+    {
+     "word": "go to bed",
+     "phonetic": "/ɡəʊ tə bed/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đi ngủ",
+     "example_en": "I usually go to bed at eleven.",
+     "example_vi": "Tôi thường đi ngủ lúc mười một giờ."
+    },
+    {
+     "word": "usually",
+     "phonetic": "/ˈjuː.ʒu.ə.li/",
+     "part_of_speech": "adverb",
+     "meaning_vi": "thường thường",
+     "example_en": "I usually walk to school.",
+     "example_vi": "Tôi thường đi bộ đến trường."
+    },
+    {
+     "word": "sometimes",
+     "phonetic": "/ˈsʌm.taɪmz/",
+     "part_of_speech": "adverb",
+     "meaning_vi": "thỉnh thoảng",
+     "example_en": "Sometimes I cook dinner.",
+     "example_vi": "Thỉnh thoảng tôi nấu bữa tối."
+    },
+    {
+     "word": "rarely",
+     "phonetic": "/ˈreə.li/",
+     "part_of_speech": "adverb",
+     "meaning_vi": "hiếm khi",
+     "example_en": "I rarely drink coffee at night.",
+     "example_vi": "Tôi hiếm khi uống cà phê buổi tối."
+    },
+    {
+     "word": "busy",
+     "phonetic": "/ˈbɪz.i/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "bận rộn",
+     "example_en": "Mondays are always busy.",
+     "example_vi": "Thứ Hai lúc nào cũng bận."
+    },
+    {
+     "word": "free time",
+     "phonetic": "/ˌfriː ˈtaɪm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "thời gian rảnh",
+     "example_en": "What do you do in your free time?",
+     "example_vi": "Lúc rảnh bạn làm gì?"
+    },
+    {
+     "word": "schedule",
+     "phonetic": "/ˈʃedʒ.uːl/",
+     "part_of_speech": "noun",
+     "meaning_vi": "lịch trình",
+     "example_en": "My schedule is full this week.",
+     "example_vi": "Lịch của tôi tuần này kín rồi."
+    }
+   ]
+  },
+  {
+   "slug": "shopping-clothes",
+   "title": "Mua sắm & Quần áo",
+   "topic": "Đời sống",
+   "level": "Beginner",
+   "emoji": "🛍️",
+   "description": "Hỏi giá, chọn cỡ, thử đồ và trả hàng.",
+   "position": 13,
+   "words": [
+    {
+     "word": "price",
+     "phonetic": "/praɪs/",
+     "part_of_speech": "noun",
+     "meaning_vi": "giá",
+     "example_en": "What's the price of this bag?",
+     "example_vi": "Cái túi này giá bao nhiêu?"
+    },
+    {
+     "word": "discount",
+     "phonetic": "/ˈdɪs.kaʊnt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "giảm giá",
+     "example_en": "Is there a discount for students?",
+     "example_vi": "Có giảm giá cho sinh viên không?"
+    },
+    {
+     "word": "on sale",
+     "phonetic": "/ɒn seɪl/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đang giảm giá",
+     "example_en": "These shoes are on sale.",
+     "example_vi": "Đôi giày này đang giảm giá."
+    },
+    {
+     "word": "size",
+     "phonetic": "/saɪz/",
+     "part_of_speech": "noun",
+     "meaning_vi": "cỡ, kích cỡ",
+     "example_en": "Do you have this in a smaller size?",
+     "example_vi": "Cái này có cỡ nhỏ hơn không?"
+    },
+    {
+     "word": "try on",
+     "phonetic": "/traɪ ɒn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "mặc thử",
+     "example_en": "Can I try on this jacket?",
+     "example_vi": "Tôi mặc thử áo khoác này được không?"
+    },
+    {
+     "word": "fitting room",
+     "phonetic": "/ˈfɪt.ɪŋ ˌruːm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "phòng thử đồ",
+     "example_en": "The fitting room is over there.",
+     "example_vi": "Phòng thử đồ ở đằng kia."
+    },
+    {
+     "word": "fit",
+     "phonetic": "/fɪt/",
+     "part_of_speech": "verb",
+     "meaning_vi": "vừa (kích cỡ)",
+     "example_en": "These jeans don't fit me.",
+     "example_vi": "Quần jean này không vừa với tôi."
+    },
+    {
+     "word": "loose",
+     "phonetic": "/luːs/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "rộng, lỏng",
+     "example_en": "The shirt is a bit loose.",
+     "example_vi": "Cái áo hơi rộng."
+    },
+    {
+     "word": "tight",
+     "phonetic": "/taɪt/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "chật",
+     "example_en": "My shoes are too tight.",
+     "example_vi": "Giày tôi chật quá."
+    },
+    {
+     "word": "receipt",
+     "phonetic": "/rɪˈsiːt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "hóa đơn",
+     "example_en": "Keep the receipt in case you return it.",
+     "example_vi": "Giữ hóa đơn phòng khi bạn đổi trả."
+    },
+    {
+     "word": "refund",
+     "phonetic": "/ˈriː.fʌnd/",
+     "part_of_speech": "noun",
+     "meaning_vi": "hoàn tiền",
+     "example_en": "I'd like a refund, please.",
+     "example_vi": "Tôi muốn được hoàn tiền."
+    },
+    {
+     "word": "exchange",
+     "phonetic": "/ɪksˈtʃeɪndʒ/",
+     "part_of_speech": "verb",
+     "meaning_vi": "đổi (hàng)",
+     "example_en": "Can I exchange it for a blue one?",
+     "example_vi": "Tôi đổi sang cái màu xanh được không?"
+    },
+    {
+     "word": "cashier",
+     "phonetic": "/kæʃˈɪər/",
+     "part_of_speech": "noun",
+     "meaning_vi": "thu ngân",
+     "example_en": "Please pay at the cashier.",
+     "example_vi": "Vui lòng thanh toán ở quầy thu ngân."
+    },
+    {
+     "word": "afford",
+     "phonetic": "/əˈfɔːd/",
+     "part_of_speech": "verb",
+     "meaning_vi": "đủ tiền mua",
+     "example_en": "I can't afford a new phone.",
+     "example_vi": "Tôi không đủ tiền mua điện thoại mới."
+    },
+    {
+     "word": "bargain",
+     "phonetic": "/ˈbɑː.ɡɪn/",
+     "part_of_speech": "noun",
+     "meaning_vi": "món hời",
+     "example_en": "This coat was a real bargain.",
+     "example_vi": "Cái áo khoác này đúng là món hời."
+    }
+   ]
+  },
+  {
+   "slug": "hotel",
+   "title": "Khách sạn",
+   "topic": "Du lịch",
+   "level": "Beginner",
+   "emoji": "🏨",
+   "description": "Đặt phòng, nhận phòng và yêu cầu dịch vụ.",
+   "position": 14,
+   "words": [
+    {
+     "word": "reservation",
+     "phonetic": "/ˌrez.əˈveɪ.ʃən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "sự đặt chỗ",
+     "example_en": "I have a reservation under Nguyen.",
+     "example_vi": "Tôi đã đặt phòng tên Nguyễn."
+    },
+    {
+     "word": "check in",
+     "phonetic": "/tʃek ɪn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "nhận phòng",
+     "example_en": "What time can we check in?",
+     "example_vi": "Mấy giờ chúng tôi nhận phòng được?"
+    },
+    {
+     "word": "check out",
+     "phonetic": "/tʃek aʊt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "trả phòng",
+     "example_en": "Check out is at noon.",
+     "example_vi": "Giờ trả phòng là mười hai giờ trưa."
+    },
+    {
+     "word": "single room",
+     "phonetic": "/ˌsɪŋ.ɡəl ˈruːm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "phòng đơn",
+     "example_en": "I'd like a single room for two nights.",
+     "example_vi": "Tôi muốn một phòng đơn trong hai đêm."
+    },
+    {
+     "word": "double room",
+     "phonetic": "/ˌdʌb.əl ˈruːm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "phòng đôi",
+     "example_en": "Is the double room available?",
+     "example_vi": "Phòng đôi còn trống không?"
+    },
+    {
+     "word": "receptionist",
+     "phonetic": "/rɪˈsep.ʃən.ɪst/",
+     "part_of_speech": "noun",
+     "meaning_vi": "lễ tân",
+     "example_en": "The receptionist gave us a map.",
+     "example_vi": "Lễ tân đưa chúng tôi một tấm bản đồ."
+    },
+    {
+     "word": "key card",
+     "phonetic": "/ˈkiː ˌkɑːd/",
+     "part_of_speech": "noun",
+     "meaning_vi": "thẻ phòng",
+     "example_en": "My key card doesn't work.",
+     "example_vi": "Thẻ phòng của tôi không dùng được."
+    },
+    {
+     "word": "luggage",
+     "phonetic": "/ˈlʌɡ.ɪdʒ/",
+     "part_of_speech": "noun",
+     "meaning_vi": "hành lý",
+     "example_en": "Can you keep our luggage until six?",
+     "example_vi": "Giữ hành lý giúp chúng tôi đến sáu giờ được không?"
+    },
+    {
+     "word": "breakfast included",
+     "phonetic": "/ˈbrek.fəst ɪnˈkluː.dɪd/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "bao gồm bữa sáng",
+     "example_en": "Is breakfast included?",
+     "example_vi": "Có bao gồm bữa sáng không?"
+    },
+    {
+     "word": "room service",
+     "phonetic": "/ˈruːm ˌsɜː.vɪs/",
+     "part_of_speech": "noun",
+     "meaning_vi": "phục vụ tại phòng",
+     "example_en": "We ordered room service last night.",
+     "example_vi": "Tối qua chúng tôi gọi phục vụ tại phòng."
+    },
+    {
+     "word": "towel",
+     "phonetic": "/ˈtaʊ.əl/",
+     "part_of_speech": "noun",
+     "meaning_vi": "khăn tắm",
+     "example_en": "Could we have two more towels?",
+     "example_vi": "Cho chúng tôi thêm hai cái khăn được không?"
+    },
+    {
+     "word": "wake-up call",
+     "phonetic": "/ˈweɪk.ʌp ˌkɔːl/",
+     "part_of_speech": "noun",
+     "meaning_vi": "cuộc gọi báo thức",
+     "example_en": "Can I get a wake-up call at 6 a.m.?",
+     "example_vi": "Gọi báo thức cho tôi lúc 6 giờ sáng được không?"
+    },
+    {
+     "word": "available",
+     "phonetic": "/əˈveɪ.lə.bəl/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "còn trống, có sẵn",
+     "example_en": "Are there any rooms available?",
+     "example_vi": "Còn phòng trống nào không?"
+    },
+    {
+     "word": "deposit",
+     "phonetic": "/dɪˈpɒz.ɪt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "tiền đặt cọc",
+     "example_en": "We need a small deposit.",
+     "example_vi": "Chúng tôi cần một khoản cọc nhỏ."
+    },
+    {
+     "word": "complaint",
+     "phonetic": "/kəmˈpleɪnt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "lời phàn nàn",
+     "example_en": "I'd like to make a complaint about the noise.",
+     "example_vi": "Tôi muốn phàn nàn về tiếng ồn."
+    }
+   ]
+  },
+  {
+   "slug": "directions-transport",
+   "title": "Hỏi đường & Đi lại",
+   "topic": "Du lịch",
+   "level": "Beginner",
+   "emoji": "🧭",
+   "description": "Hỏi đường, đọc chỉ dẫn và dùng phương tiện công cộng.",
+   "position": 15,
+   "words": [
+    {
+     "word": "turn left",
+     "phonetic": "/tɜːn left/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "rẽ trái",
+     "example_en": "Turn left at the traffic lights.",
+     "example_vi": "Rẽ trái ở chỗ đèn giao thông."
+    },
+    {
+     "word": "go straight",
+     "phonetic": "/ɡəʊ streɪt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đi thẳng",
+     "example_en": "Go straight for two blocks.",
+     "example_vi": "Đi thẳng qua hai dãy nhà."
+    },
+    {
+     "word": "corner",
+     "phonetic": "/ˈkɔː.nər/",
+     "part_of_speech": "noun",
+     "meaning_vi": "góc đường",
+     "example_en": "The bank is on the corner.",
+     "example_vi": "Ngân hàng ở góc đường."
+    },
+    {
+     "word": "opposite",
+     "phonetic": "/ˈɒp.ə.zɪt/",
+     "part_of_speech": "preposition",
+     "meaning_vi": "đối diện",
+     "example_en": "The café is opposite the park.",
+     "example_vi": "Quán cà phê ở đối diện công viên."
+    },
+    {
+     "word": "next to",
+     "phonetic": "/ˈnekst tuː/",
+     "part_of_speech": "preposition",
+     "meaning_vi": "bên cạnh",
+     "example_en": "The pharmacy is next to the bakery.",
+     "example_vi": "Hiệu thuốc ở bên cạnh tiệm bánh."
+    },
+    {
+     "word": "crossroads",
+     "phonetic": "/ˈkrɒs.rəʊdz/",
+     "part_of_speech": "noun",
+     "meaning_vi": "ngã tư",
+     "example_en": "Turn right at the crossroads.",
+     "example_vi": "Rẽ phải ở ngã tư."
+    },
+    {
+     "word": "bus stop",
+     "phonetic": "/ˈbʌs ˌstɒp/",
+     "part_of_speech": "noun",
+     "meaning_vi": "trạm xe buýt",
+     "example_en": "Where is the nearest bus stop?",
+     "example_vi": "Trạm xe buýt gần nhất ở đâu?"
+    },
+    {
+     "word": "platform",
+     "phonetic": "/ˈplæt.fɔːm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "sân ga",
+     "example_en": "The train leaves from platform 3.",
+     "example_vi": "Tàu khởi hành từ sân ga số 3."
+    },
+    {
+     "word": "ticket machine",
+     "phonetic": "/ˈtɪk.ɪt məˌʃiːn/",
+     "part_of_speech": "noun",
+     "meaning_vi": "máy bán vé",
+     "example_en": "You can buy a ticket at the machine.",
+     "example_vi": "Bạn có thể mua vé ở máy bán vé."
+    },
+    {
+     "word": "return ticket",
+     "phonetic": "/rɪˈtɜːn ˌtɪk.ɪt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "vé khứ hồi",
+     "example_en": "A return ticket to Hue, please.",
+     "example_vi": "Cho tôi một vé khứ hồi đi Huế."
+    },
+    {
+     "word": "get off",
+     "phonetic": "/ɡet ɒf/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "xuống xe",
+     "example_en": "Get off at the third stop.",
+     "example_vi": "Xuống ở trạm thứ ba nhé."
+    },
+    {
+     "word": "transfer",
+     "phonetic": "/trænsˈfɜːr/",
+     "part_of_speech": "verb",
+     "meaning_vi": "đổi tuyến",
+     "example_en": "You need to transfer at Central Station.",
+     "example_vi": "Bạn cần đổi tuyến ở Ga Trung tâm."
+    },
+    {
+     "word": "traffic jam",
+     "phonetic": "/ˈtræf.ɪk ˌdʒæm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "tắc đường",
+     "example_en": "Sorry, I'm stuck in a traffic jam.",
+     "example_vi": "Xin lỗi, tôi đang bị tắc đường."
+    },
+    {
+     "word": "far",
+     "phonetic": "/fɑːr/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "xa",
+     "example_en": "Is it far from here?",
+     "example_vi": "Chỗ đó có xa đây không?"
+    },
+    {
+     "word": "on foot",
+     "phonetic": "/ɒn fʊt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đi bộ",
+     "example_en": "It's ten minutes on foot.",
+     "example_vi": "Đi bộ mất mười phút."
+    }
+   ]
+  },
+  {
+   "slug": "health-doctor",
+   "title": "Sức khỏe & Đi khám",
+   "topic": "Sức khỏe",
+   "level": "Intermediate",
+   "emoji": "🩺",
+   "description": "Mô tả triệu chứng, hiểu lời dặn của bác sĩ và dược sĩ.",
+   "position": 16,
+   "words": [
+    {
+     "word": "symptom",
+     "phonetic": "/ˈsɪmp.təm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "triệu chứng",
+     "example_en": "What are your symptoms?",
+     "example_vi": "Bạn có những triệu chứng gì?"
+    },
+    {
+     "word": "headache",
+     "phonetic": "/ˈhed.eɪk/",
+     "part_of_speech": "noun",
+     "meaning_vi": "đau đầu",
+     "example_en": "I've had a headache since yesterday.",
+     "example_vi": "Tôi bị đau đầu từ hôm qua."
+    },
+    {
+     "word": "sore throat",
+     "phonetic": "/ˌsɔː ˈθrəʊt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "đau họng",
+     "example_en": "Warm water helps a sore throat.",
+     "example_vi": "Nước ấm giúp đỡ đau họng."
+    },
+    {
+     "word": "fever",
+     "phonetic": "/ˈfiː.vər/",
+     "part_of_speech": "noun",
+     "meaning_vi": "sốt",
+     "example_en": "She has a high fever.",
+     "example_vi": "Cô ấy sốt cao."
+    },
+    {
+     "word": "cough",
+     "phonetic": "/kɒf/",
+     "part_of_speech": "noun",
+     "meaning_vi": "ho",
+     "example_en": "This cough keeps me awake at night.",
+     "example_vi": "Cơn ho này làm tôi thức cả đêm."
+    },
+    {
+     "word": "dizzy",
+     "phonetic": "/ˈdɪz.i/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "chóng mặt",
+     "example_en": "I feel dizzy when I stand up.",
+     "example_vi": "Tôi thấy chóng mặt khi đứng dậy."
+    },
+    {
+     "word": "allergic",
+     "phonetic": "/əˈlɜː.dʒɪk/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "bị dị ứng",
+     "example_en": "I'm allergic to seafood.",
+     "example_vi": "Tôi bị dị ứng hải sản."
+    },
+    {
+     "word": "prescription",
+     "phonetic": "/prɪˈskrɪp.ʃən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "đơn thuốc",
+     "example_en": "You need a prescription for this medicine.",
+     "example_vi": "Thuốc này cần có đơn của bác sĩ."
+    },
+    {
+     "word": "pharmacy",
+     "phonetic": "/ˈfɑː.mə.si/",
+     "part_of_speech": "noun",
+     "meaning_vi": "hiệu thuốc",
+     "example_en": "Is there a pharmacy near here?",
+     "example_vi": "Gần đây có hiệu thuốc không?"
+    },
+    {
+     "word": "dose",
+     "phonetic": "/dəʊs/",
+     "part_of_speech": "noun",
+     "meaning_vi": "liều lượng",
+     "example_en": "Take one dose after each meal.",
+     "example_vi": "Uống một liều sau mỗi bữa ăn."
+    },
+    {
+     "word": "side effect",
+     "phonetic": "/ˈsaɪd ɪˌfekt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "tác dụng phụ",
+     "example_en": "This medicine may cause side effects.",
+     "example_vi": "Thuốc này có thể gây tác dụng phụ."
+    },
+    {
+     "word": "appointment",
+     "phonetic": "/əˈpɔɪnt.mənt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "lịch hẹn",
+     "example_en": "I'd like to make an appointment.",
+     "example_vi": "Tôi muốn đặt lịch hẹn."
+    },
+    {
+     "word": "recover",
+     "phonetic": "/rɪˈkʌv.ər/",
+     "part_of_speech": "verb",
+     "meaning_vi": "hồi phục",
+     "example_en": "He recovered quickly after the flu.",
+     "example_vi": "Anh ấy hồi phục nhanh sau cơn cúm."
+    },
+    {
+     "word": "injury",
+     "phonetic": "/ˈɪn.dʒər.i/",
+     "part_of_speech": "noun",
+     "meaning_vi": "chấn thương",
+     "example_en": "It's only a minor injury.",
+     "example_vi": "Chỉ là chấn thương nhẹ thôi."
+    },
+    {
+     "word": "get some rest",
+     "phonetic": "/ɡet sʌm rest/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "nghỉ ngơi",
+     "example_en": "Drink water and get some rest.",
+     "example_vi": "Uống nước và nghỉ ngơi đi."
+    }
+   ]
+  },
+  {
+   "slug": "meetings-email",
+   "title": "Họp & Email công việc",
+   "topic": "Công việc",
+   "level": "Intermediate",
+   "emoji": "📧",
+   "description": "Cụm từ chuẩn để viết email và điều hành cuộc họp.",
+   "position": 17,
+   "words": [
+    {
+     "word": "agenda",
+     "phonetic": "/əˈdʒen.də/",
+     "part_of_speech": "noun",
+     "meaning_vi": "chương trình họp",
+     "example_en": "Let's look at the agenda first.",
+     "example_vi": "Hãy xem chương trình họp trước."
+    },
+    {
+     "word": "deadline",
+     "phonetic": "/ˈded.laɪn/",
+     "part_of_speech": "noun",
+     "meaning_vi": "hạn chót",
+     "example_en": "The deadline is next Friday.",
+     "example_vi": "Hạn chót là thứ Sáu tuần sau."
+    },
+    {
+     "word": "follow up",
+     "phonetic": "/ˌfɒl.əʊ ˈʌp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "theo dõi tiếp, hỏi lại",
+     "example_en": "I'll follow up with the client tomorrow.",
+     "example_vi": "Mai tôi sẽ liên hệ lại khách hàng."
+    },
+    {
+     "word": "attach",
+     "phonetic": "/əˈtætʃ/",
+     "part_of_speech": "verb",
+     "meaning_vi": "đính kèm",
+     "example_en": "Please find the report attached.",
+     "example_vi": "Báo cáo được đính kèm bên dưới."
+    },
+    {
+     "word": "reschedule",
+     "phonetic": "/ˌriːˈʃedʒ.uːl/",
+     "part_of_speech": "verb",
+     "meaning_vi": "dời lịch",
+     "example_en": "Can we reschedule the meeting to Monday?",
+     "example_vi": "Chúng ta dời cuộc họp sang thứ Hai được không?"
+    },
+    {
+     "word": "update",
+     "phonetic": "/ʌpˈdeɪt/",
+     "part_of_speech": "verb",
+     "meaning_vi": "cập nhật",
+     "example_en": "Could you update me on the project?",
+     "example_vi": "Bạn cập nhật tình hình dự án cho tôi nhé?"
+    },
+    {
+     "word": "as soon as possible",
+     "phonetic": "/æz suːn æz ˈpɒs.ə.bəl/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "càng sớm càng tốt",
+     "example_en": "Please reply as soon as possible.",
+     "example_vi": "Vui lòng trả lời càng sớm càng tốt."
+    },
+    {
+     "word": "in charge of",
+     "phonetic": "/ɪn tʃɑːdʒ əv/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "phụ trách",
+     "example_en": "Lan is in charge of marketing.",
+     "example_vi": "Lan phụ trách mảng marketing."
+    },
+    {
+     "word": "brainstorm",
+     "phonetic": "/ˈbreɪn.stɔːm/",
+     "part_of_speech": "verb",
+     "meaning_vi": "động não, góp ý tưởng",
+     "example_en": "Let's brainstorm some names.",
+     "example_vi": "Cùng nghĩ vài cái tên nào."
+    },
+    {
+     "word": "minutes",
+     "phonetic": "/ˈmɪn.ɪts/",
+     "part_of_speech": "noun",
+     "meaning_vi": "biên bản họp",
+     "example_en": "Who is taking the minutes?",
+     "example_vi": "Ai ghi biên bản cuộc họp?"
+    },
+    {
+     "word": "on the same page",
+     "phonetic": "/ɒn ðə seɪm peɪdʒ/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "hiểu ý nhau, thống nhất",
+     "example_en": "Let's make sure we're on the same page.",
+     "example_vi": "Hãy chắc chắn là chúng ta thống nhất với nhau."
+    },
+    {
+     "word": "feedback",
+     "phonetic": "/ˈfiːd.bæk/",
+     "part_of_speech": "noun",
+     "meaning_vi": "phản hồi, góp ý",
+     "example_en": "Thanks for your feedback.",
+     "example_vi": "Cảm ơn góp ý của bạn."
+    },
+    {
+     "word": "confirm",
+     "phonetic": "/kənˈfɜːm/",
+     "part_of_speech": "verb",
+     "meaning_vi": "xác nhận",
+     "example_en": "Could you confirm the time?",
+     "example_vi": "Bạn xác nhận lại giờ giúp tôi nhé?"
+    },
+    {
+     "word": "postpone",
+     "phonetic": "/pəʊstˈpəʊn/",
+     "part_of_speech": "verb",
+     "meaning_vi": "hoãn lại",
+     "example_en": "The launch was postponed.",
+     "example_vi": "Buổi ra mắt đã bị hoãn."
+    },
+    {
+     "word": "Best regards",
+     "phonetic": "/best rɪˈɡɑːdz/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Trân trọng (cuối email)",
+     "example_en": "Best regards, Minh",
+     "example_vi": "Trân trọng, Minh"
+    }
+   ]
+  },
+  {
+   "slug": "job-interview",
+   "title": "Phỏng vấn xin việc",
+   "topic": "Công việc",
+   "level": "Intermediate",
+   "emoji": "💼",
+   "description": "Từ khóa để giới thiệu bản thân, kinh nghiệm và điểm mạnh.",
+   "position": 18,
+   "words": [
+    {
+     "word": "resume",
+     "phonetic": "/ˈrez.juː.meɪ/",
+     "part_of_speech": "noun",
+     "meaning_vi": "sơ yếu lý lịch (CV)",
+     "example_en": "I've sent my resume by email.",
+     "example_vi": "Tôi đã gửi CV qua email."
+    },
+    {
+     "word": "experience",
+     "phonetic": "/ɪkˈspɪə.ri.əns/",
+     "part_of_speech": "noun",
+     "meaning_vi": "kinh nghiệm",
+     "example_en": "I have two years of experience in sales.",
+     "example_vi": "Tôi có hai năm kinh nghiệm bán hàng."
+    },
+    {
+     "word": "strength",
+     "phonetic": "/streŋθ/",
+     "part_of_speech": "noun",
+     "meaning_vi": "điểm mạnh",
+     "example_en": "My biggest strength is teamwork.",
+     "example_vi": "Điểm mạnh nhất của tôi là làm việc nhóm."
+    },
+    {
+     "word": "weakness",
+     "phonetic": "/ˈwiːk.nəs/",
+     "part_of_speech": "noun",
+     "meaning_vi": "điểm yếu",
+     "example_en": "One weakness is that I'm too detail-oriented.",
+     "example_vi": "Một điểm yếu là tôi quá chú ý tiểu tiết."
+    },
+    {
+     "word": "skill",
+     "phonetic": "/skɪl/",
+     "part_of_speech": "noun",
+     "meaning_vi": "kỹ năng",
+     "example_en": "Communication is an important skill.",
+     "example_vi": "Giao tiếp là một kỹ năng quan trọng."
+    },
+    {
+     "word": "responsible for",
+     "phonetic": "/rɪˈspɒn.sə.bəl fɔːr/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "chịu trách nhiệm về",
+     "example_en": "I was responsible for social media.",
+     "example_vi": "Tôi chịu trách nhiệm mảng mạng xã hội."
+    },
+    {
+     "word": "achievement",
+     "phonetic": "/əˈtʃiːv.mənt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "thành tích",
+     "example_en": "My main achievement was doubling sales.",
+     "example_vi": "Thành tích chính của tôi là tăng gấp đôi doanh số."
+    },
+    {
+     "word": "salary",
+     "phonetic": "/ˈsæl.ər.i/",
+     "part_of_speech": "noun",
+     "meaning_vi": "lương",
+     "example_en": "What is the salary range?",
+     "example_vi": "Mức lương khoảng bao nhiêu?"
+    },
+    {
+     "word": "candidate",
+     "phonetic": "/ˈkæn.dɪ.dət/",
+     "part_of_speech": "noun",
+     "meaning_vi": "ứng viên",
+     "example_en": "We are looking for a strong candidate.",
+     "example_vi": "Chúng tôi đang tìm một ứng viên giỏi."
+    },
+    {
+     "word": "position",
+     "phonetic": "/pəˈzɪʃ.ən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "vị trí công việc",
+     "example_en": "I'm applying for the designer position.",
+     "example_vi": "Tôi ứng tuyển vị trí thiết kế."
+    },
+    {
+     "word": "apply for",
+     "phonetic": "/əˈplaɪ fɔːr/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "nộp đơn, ứng tuyển",
+     "example_en": "She applied for three jobs this week.",
+     "example_vi": "Tuần này cô ấy ứng tuyển ba công việc."
+    },
+    {
+     "word": "hire",
+     "phonetic": "/haɪər/",
+     "part_of_speech": "verb",
+     "meaning_vi": "tuyển dụng, thuê",
+     "example_en": "The company plans to hire ten people.",
+     "example_vi": "Công ty định tuyển mười người."
+    },
+    {
+     "word": "career goal",
+     "phonetic": "/kəˈrɪər ˌɡəʊl/",
+     "part_of_speech": "noun",
+     "meaning_vi": "mục tiêu nghề nghiệp",
+     "example_en": "My career goal is to lead a team.",
+     "example_vi": "Mục tiêu nghề nghiệp của tôi là dẫn dắt một nhóm."
+    },
+    {
+     "word": "work under pressure",
+     "phonetic": "/wɜːk ˈʌn.dər ˈpreʃ.ər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "làm việc dưới áp lực",
+     "example_en": "I can work under pressure.",
+     "example_vi": "Tôi có thể làm việc dưới áp lực."
+    },
+    {
+     "word": "reliable",
+     "phonetic": "/rɪˈlaɪ.ə.bəl/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "đáng tin cậy",
+     "example_en": "My manager says I'm very reliable.",
+     "example_vi": "Quản lý nói tôi rất đáng tin cậy."
+    }
+   ]
+  },
+  {
+   "slug": "school-study",
+   "title": "Trường học & Học tập",
+   "topic": "Học thuật",
+   "level": "Beginner",
+   "emoji": "🎒",
+   "description": "Từ vựng về lớp học, bài tập và thi cử.",
+   "position": 19,
+   "words": [
+    {
+     "word": "subject",
+     "phonetic": "/ˈsʌb.dʒɪkt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "môn học",
+     "example_en": "What's your favorite subject?",
+     "example_vi": "Môn học yêu thích của bạn là gì?"
+    },
+    {
+     "word": "homework",
+     "phonetic": "/ˈhəʊm.wɜːk/",
+     "part_of_speech": "noun",
+     "meaning_vi": "bài tập về nhà",
+     "example_en": "I finished my homework early.",
+     "example_vi": "Tôi làm xong bài tập về nhà sớm."
+    },
+    {
+     "word": "exam",
+     "phonetic": "/ɪɡˈzæm/",
+     "part_of_speech": "noun",
+     "meaning_vi": "kỳ thi",
+     "example_en": "We have an exam next week.",
+     "example_vi": "Tuần sau chúng tôi có kỳ thi."
+    },
+    {
+     "word": "pass",
+     "phonetic": "/pɑːs/",
+     "part_of_speech": "verb",
+     "meaning_vi": "thi đỗ",
+     "example_en": "I hope I pass the test.",
+     "example_vi": "Mong là tôi thi đỗ."
+    },
+    {
+     "word": "fail",
+     "phonetic": "/feɪl/",
+     "part_of_speech": "verb",
+     "meaning_vi": "thi trượt",
+     "example_en": "Don't worry if you fail once.",
+     "example_vi": "Đừng lo nếu bạn trượt một lần."
+    },
+    {
+     "word": "grade",
+     "phonetic": "/ɡreɪd/",
+     "part_of_speech": "noun",
+     "meaning_vi": "điểm số",
+     "example_en": "She got a good grade in math.",
+     "example_vi": "Cô ấy được điểm toán cao."
+    },
+    {
+     "word": "revise",
+     "phonetic": "/rɪˈvaɪz/",
+     "part_of_speech": "verb",
+     "meaning_vi": "ôn bài",
+     "example_en": "I need to revise for the exam.",
+     "example_vi": "Tôi cần ôn thi."
+    },
+    {
+     "word": "take notes",
+     "phonetic": "/teɪk nəʊts/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "ghi chép",
+     "example_en": "Take notes during the lecture.",
+     "example_vi": "Ghi chép trong lúc nghe giảng nhé."
+    },
+    {
+     "word": "lecture",
+     "phonetic": "/ˈlek.tʃər/",
+     "part_of_speech": "noun",
+     "meaning_vi": "bài giảng",
+     "example_en": "The lecture starts at nine.",
+     "example_vi": "Buổi giảng bắt đầu lúc chín giờ."
+    },
+    {
+     "word": "classmate",
+     "phonetic": "/ˈklɑːs.meɪt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "bạn cùng lớp",
+     "example_en": "My classmate helped me with English.",
+     "example_vi": "Bạn cùng lớp giúp tôi học tiếng Anh."
+    },
+    {
+     "word": "scholarship",
+     "phonetic": "/ˈskɒl.ə.ʃɪp/",
+     "part_of_speech": "noun",
+     "meaning_vi": "học bổng",
+     "example_en": "He won a scholarship to study abroad.",
+     "example_vi": "Anh ấy giành học bổng du học."
+    },
+    {
+     "word": "assignment",
+     "phonetic": "/əˈsaɪn.mənt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "bài tập lớn",
+     "example_en": "The assignment is due on Monday.",
+     "example_vi": "Bài tập lớn nộp vào thứ Hai."
+    },
+    {
+     "word": "hand in",
+     "phonetic": "/hænd ɪn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "nộp (bài)",
+     "example_en": "Please hand in your essays.",
+     "example_vi": "Các em nộp bài luận nhé."
+    },
+    {
+     "word": "memorize",
+     "phonetic": "/ˈmem.ə.raɪz/",
+     "part_of_speech": "verb",
+     "meaning_vi": "học thuộc",
+     "example_en": "It's hard to memorize so many words.",
+     "example_vi": "Học thuộc nhiều từ thế khó lắm."
+    },
+    {
+     "word": "improve",
+     "phonetic": "/ɪmˈpruːv/",
+     "part_of_speech": "verb",
+     "meaning_vi": "cải thiện",
+     "example_en": "Reading every day improves your English.",
+     "example_vi": "Đọc mỗi ngày giúp cải thiện tiếng Anh."
+    }
+   ]
+  },
+  {
+   "slug": "academic-verbs",
+   "title": "Động từ học thuật (IELTS)",
+   "topic": "Học thuật",
+   "level": "Advanced",
+   "emoji": "🎓",
+   "description": "Động từ giúp bài viết và bài nói học thuật trang trọng hơn.",
+   "position": 20,
+   "words": [
+    {
+     "word": "analyze",
+     "phonetic": "/ˈæn.əl.aɪz/",
+     "part_of_speech": "verb",
+     "meaning_vi": "phân tích",
+     "example_en": "The study analyzes data from ten countries.",
+     "example_vi": "Nghiên cứu phân tích dữ liệu từ mười quốc gia."
+    },
+    {
+     "word": "assess",
+     "phonetic": "/əˈses/",
+     "part_of_speech": "verb",
+     "meaning_vi": "đánh giá",
+     "example_en": "It is difficult to assess the long-term effects.",
+     "example_vi": "Khó đánh giá được tác động lâu dài."
+    },
+    {
+     "word": "indicate",
+     "phonetic": "/ˈɪn.dɪ.keɪt/",
+     "part_of_speech": "verb",
+     "meaning_vi": "cho thấy",
+     "example_en": "The figures indicate a steady rise.",
+     "example_vi": "Số liệu cho thấy mức tăng đều."
+    },
+    {
+     "word": "contribute to",
+     "phonetic": "/kənˈtrɪb.juːt tuː/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "góp phần vào",
+     "example_en": "Pollution contributes to climate change.",
+     "example_vi": "Ô nhiễm góp phần gây biến đổi khí hậu."
+    },
+    {
+     "word": "enhance",
+     "phonetic": "/ɪnˈhɑːns/",
+     "part_of_speech": "verb",
+     "meaning_vi": "nâng cao",
+     "example_en": "Technology can enhance learning.",
+     "example_vi": "Công nghệ có thể nâng cao việc học."
+    },
+    {
+     "word": "emphasize",
+     "phonetic": "/ˈem.fə.saɪz/",
+     "part_of_speech": "verb",
+     "meaning_vi": "nhấn mạnh",
+     "example_en": "The report emphasizes the need for change.",
+     "example_vi": "Báo cáo nhấn mạnh nhu cầu thay đổi."
+    },
+    {
+     "word": "undermine",
+     "phonetic": "/ˌʌn.dəˈmaɪn/",
+     "part_of_speech": "verb",
+     "meaning_vi": "làm suy yếu",
+     "example_en": "Fake news undermines public trust.",
+     "example_vi": "Tin giả làm suy yếu lòng tin của công chúng."
+    },
+    {
+     "word": "allocate",
+     "phonetic": "/ˈæl.ə.keɪt/",
+     "part_of_speech": "verb",
+     "meaning_vi": "phân bổ",
+     "example_en": "More money should be allocated to schools.",
+     "example_vi": "Nên phân bổ thêm tiền cho trường học."
+    },
+    {
+     "word": "tackle",
+     "phonetic": "/ˈtæk.əl/",
+     "part_of_speech": "verb",
+     "meaning_vi": "giải quyết (vấn đề khó)",
+     "example_en": "Governments must tackle unemployment.",
+     "example_vi": "Chính phủ phải giải quyết nạn thất nghiệp."
+    },
+    {
+     "word": "outweigh",
+     "phonetic": "/ˌaʊtˈweɪ/",
+     "part_of_speech": "verb",
+     "meaning_vi": "lớn hơn, vượt trội hơn",
+     "example_en": "The benefits outweigh the drawbacks.",
+     "example_vi": "Lợi ích lớn hơn bất lợi."
+    },
+    {
+     "word": "diminish",
+     "phonetic": "/dɪˈmɪn.ɪʃ/",
+     "part_of_speech": "verb",
+     "meaning_vi": "giảm bớt",
+     "example_en": "His influence has diminished over time.",
+     "example_vi": "Ảnh hưởng của ông ấy giảm dần theo thời gian."
+    },
+    {
+     "word": "acknowledge",
+     "phonetic": "/əkˈnɒl.ɪdʒ/",
+     "part_of_speech": "verb",
+     "meaning_vi": "thừa nhận",
+     "example_en": "We must acknowledge the risks.",
+     "example_vi": "Chúng ta phải thừa nhận những rủi ro."
+    },
+    {
+     "word": "justify",
+     "phonetic": "/ˈdʒʌs.tɪ.faɪ/",
+     "part_of_speech": "verb",
+     "meaning_vi": "biện minh, chứng minh là đúng",
+     "example_en": "Can high prices be justified?",
+     "example_vi": "Giá cao có thể được biện minh không?"
+    },
+    {
+     "word": "foster",
+     "phonetic": "/ˈfɒs.tər/",
+     "part_of_speech": "verb",
+     "meaning_vi": "thúc đẩy, nuôi dưỡng",
+     "example_en": "Group work fosters cooperation.",
+     "example_vi": "Làm việc nhóm thúc đẩy sự hợp tác."
+    },
+    {
+     "word": "mitigate",
+     "phonetic": "/ˈmɪt.ɪ.ɡeɪt/",
+     "part_of_speech": "verb",
+     "meaning_vi": "giảm nhẹ",
+     "example_en": "Trees help mitigate urban heat.",
+     "example_vi": "Cây xanh giúp giảm nhiệt đô thị."
+    }
+   ]
+  },
+  {
+   "slug": "environment",
+   "title": "Môi trường",
+   "topic": "Học thuật",
+   "level": "Intermediate",
+   "emoji": "🌱",
+   "description": "Chủ đề hay gặp trong IELTS và báo chí.",
+   "position": 21,
+   "words": [
+    {
+     "word": "pollution",
+     "phonetic": "/pəˈluː.ʃən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "ô nhiễm",
+     "example_en": "Air pollution is a big problem in cities.",
+     "example_vi": "Ô nhiễm không khí là vấn đề lớn ở thành phố."
+    },
+    {
+     "word": "climate change",
+     "phonetic": "/ˈklaɪ.mət ˌtʃeɪndʒ/",
+     "part_of_speech": "noun",
+     "meaning_vi": "biến đổi khí hậu",
+     "example_en": "Climate change affects everyone.",
+     "example_vi": "Biến đổi khí hậu ảnh hưởng đến mọi người."
+    },
+    {
+     "word": "recycle",
+     "phonetic": "/ˌriːˈsaɪ.kəl/",
+     "part_of_speech": "verb",
+     "meaning_vi": "tái chế",
+     "example_en": "We recycle paper and plastic.",
+     "example_vi": "Chúng tôi tái chế giấy và nhựa."
+    },
+    {
+     "word": "renewable energy",
+     "phonetic": "/rɪˌnjuː.ə.bəl ˈen.ə.dʒi/",
+     "part_of_speech": "noun",
+     "meaning_vi": "năng lượng tái tạo",
+     "example_en": "Solar power is a renewable energy.",
+     "example_vi": "Điện mặt trời là năng lượng tái tạo."
+    },
+    {
+     "word": "carbon footprint",
+     "phonetic": "/ˌkɑː.bən ˈfʊt.prɪnt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "lượng khí thải carbon cá nhân",
+     "example_en": "Cycling reduces your carbon footprint.",
+     "example_vi": "Đạp xe giúp giảm lượng khí thải của bạn."
+    },
+    {
+     "word": "deforestation",
+     "phonetic": "/diːˌfɒr.ɪˈsteɪ.ʃən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "nạn phá rừng",
+     "example_en": "Deforestation destroys animal habitats.",
+     "example_vi": "Nạn phá rừng phá hủy môi trường sống của động vật."
+    },
+    {
+     "word": "endangered",
+     "phonetic": "/ɪnˈdeɪn.dʒəd/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "có nguy cơ tuyệt chủng",
+     "example_en": "Tigers are an endangered species.",
+     "example_vi": "Hổ là loài có nguy cơ tuyệt chủng."
+    },
+    {
+     "word": "waste",
+     "phonetic": "/weɪst/",
+     "part_of_speech": "noun",
+     "meaning_vi": "rác thải",
+     "example_en": "We produce too much plastic waste.",
+     "example_vi": "Chúng ta thải ra quá nhiều rác nhựa."
+    },
+    {
+     "word": "sustainable",
+     "phonetic": "/səˈsteɪ.nə.bəl/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "bền vững",
+     "example_en": "We need more sustainable cities.",
+     "example_vi": "Chúng ta cần những thành phố bền vững hơn."
+    },
+    {
+     "word": "flood",
+     "phonetic": "/flʌd/",
+     "part_of_speech": "noun",
+     "meaning_vi": "lũ lụt",
+     "example_en": "The flood damaged many houses.",
+     "example_vi": "Trận lũ làm hư hại nhiều ngôi nhà."
+    },
+    {
+     "word": "drought",
+     "phonetic": "/draʊt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "hạn hán",
+     "example_en": "The drought lasted for months.",
+     "example_vi": "Đợt hạn hán kéo dài nhiều tháng."
+    },
+    {
+     "word": "emission",
+     "phonetic": "/iˈmɪʃ.ən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "khí thải",
+     "example_en": "Cars are a major source of emissions.",
+     "example_vi": "Ô tô là nguồn khí thải lớn."
+    },
+    {
+     "word": "conserve",
+     "phonetic": "/kənˈsɜːv/",
+     "part_of_speech": "verb",
+     "meaning_vi": "bảo tồn, tiết kiệm",
+     "example_en": "Turn off lights to conserve energy.",
+     "example_vi": "Tắt đèn để tiết kiệm năng lượng."
+    },
+    {
+     "word": "single-use",
+     "phonetic": "/ˌsɪŋ.ɡəl ˈjuːs/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "dùng một lần",
+     "example_en": "Avoid single-use plastic bags.",
+     "example_vi": "Tránh dùng túi nhựa một lần."
+    },
+    {
+     "word": "global warming",
+     "phonetic": "/ˌɡləʊ.bəl ˈwɔː.mɪŋ/",
+     "part_of_speech": "noun",
+     "meaning_vi": "nóng lên toàn cầu",
+     "example_en": "Global warming is melting the ice.",
+     "example_vi": "Nóng lên toàn cầu đang làm băng tan."
+    }
+   ]
+  },
+  {
+   "slug": "phrasal-verbs",
+   "title": "Cụm động từ thông dụng",
+   "topic": "Giao tiếp",
+   "level": "Intermediate",
+   "emoji": "🔗",
+   "description": "Phrasal verb người bản xứ dùng mỗi ngày.",
+   "position": 22,
+   "words": [
+    {
+     "word": "give up",
+     "phonetic": "/ɡɪv ʌp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "bỏ cuộc, từ bỏ",
+     "example_en": "Don't give up, you're almost there.",
+     "example_vi": "Đừng bỏ cuộc, sắp tới đích rồi."
+    },
+    {
+     "word": "find out",
+     "phonetic": "/faɪnd aʊt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "tìm ra, phát hiện",
+     "example_en": "I found out the truth yesterday.",
+     "example_vi": "Hôm qua tôi mới biết sự thật."
+    },
+    {
+     "word": "figure out",
+     "phonetic": "/ˈfɪɡ.ər aʊt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "hiểu ra, nghĩ ra",
+     "example_en": "I can't figure out this problem.",
+     "example_vi": "Tôi không nghĩ ra cách giải bài này."
+    },
+    {
+     "word": "put off",
+     "phonetic": "/pʊt ɒf/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "trì hoãn",
+     "example_en": "Stop putting off your homework.",
+     "example_vi": "Đừng trì hoãn bài tập nữa."
+    },
+    {
+     "word": "run out of",
+     "phonetic": "/rʌn aʊt əv/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "hết (cái gì)",
+     "example_en": "We've run out of milk.",
+     "example_vi": "Nhà mình hết sữa rồi."
+    },
+    {
+     "word": "come up with",
+     "phonetic": "/kʌm ʌp wɪð/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "nghĩ ra (ý tưởng)",
+     "example_en": "She came up with a great idea.",
+     "example_vi": "Cô ấy nghĩ ra một ý tưởng tuyệt vời."
+    },
+    {
+     "word": "turn down",
+     "phonetic": "/tɜːn daʊn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "từ chối; vặn nhỏ",
+     "example_en": "He turned down the job offer.",
+     "example_vi": "Anh ấy từ chối lời mời làm việc."
+    },
+    {
+     "word": "pick up",
+     "phonetic": "/pɪk ʌp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đón; nhặt; học lỏm",
+     "example_en": "I'll pick you up at seven.",
+     "example_vi": "Bảy giờ mình qua đón bạn."
+    },
+    {
+     "word": "set up",
+     "phonetic": "/set ʌp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "thiết lập, dựng lên",
+     "example_en": "They set up a small business.",
+     "example_vi": "Họ mở một doanh nghiệp nhỏ."
+    },
+    {
+     "word": "catch up",
+     "phonetic": "/kætʃ ʌp/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "bắt kịp; hàn huyên",
+     "example_en": "Let's catch up over coffee.",
+     "example_vi": "Đi cà phê tám chuyện nhé."
+    },
+    {
+     "word": "check in on",
+     "phonetic": "/tʃek ɪn ɒn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "hỏi thăm",
+     "example_en": "I'm just checking in on you.",
+     "example_vi": "Mình chỉ hỏi thăm bạn thôi."
+    },
+    {
+     "word": "look forward to",
+     "phonetic": "/lʊk ˈfɔː.wəd tuː/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "mong chờ",
+     "example_en": "I look forward to hearing from you.",
+     "example_vi": "Tôi mong nhận được phản hồi của bạn."
+    },
+    {
+     "word": "break down",
+     "phonetic": "/breɪk daʊn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "hỏng (máy móc)",
+     "example_en": "Our car broke down on the highway.",
+     "example_vi": "Xe chúng tôi hỏng trên cao tốc."
+    },
+    {
+     "word": "call off",
+     "phonetic": "/kɔːl ɒf/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "hủy bỏ",
+     "example_en": "The match was called off because of rain.",
+     "example_vi": "Trận đấu bị hủy vì mưa."
+    },
+    {
+     "word": "hang out",
+     "phonetic": "/hæŋ aʊt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đi chơi",
+     "example_en": "We hang out every Saturday.",
+     "example_vi": "Chúng tôi đi chơi mỗi thứ Bảy."
+    }
+   ]
+  },
+  {
+   "slug": "small-talk",
+   "title": "Câu giao tiếp & Làm quen",
+   "topic": "Giao tiếp",
+   "level": "Beginner",
+   "emoji": "👋",
+   "description": "Mẫu câu mở đầu, giữ cuộc trò chuyện và tạm biệt tự nhiên.",
+   "position": 23,
+   "words": [
+    {
+     "word": "How's it going?",
+     "phonetic": "/haʊz ɪt ˈɡəʊ.ɪŋ/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Dạo này thế nào?",
+     "example_en": "Hey Tom, how's it going?",
+     "example_vi": "Chào Tom, dạo này thế nào?"
+    },
+    {
+     "word": "Nice to meet you",
+     "phonetic": "/naɪs tə miːt juː/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Rất vui được gặp bạn",
+     "example_en": "Hi, I'm Linh. Nice to meet you.",
+     "example_vi": "Chào, mình là Linh. Rất vui được gặp bạn."
+    },
+    {
+     "word": "What do you do?",
+     "phonetic": "/wɒt də juː duː/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Bạn làm nghề gì?",
+     "example_en": "So, what do you do?",
+     "example_vi": "Vậy bạn làm nghề gì?"
+    },
+    {
+     "word": "Where are you from?",
+     "phonetic": "/weər ɑː juː frɒm/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Bạn đến từ đâu?",
+     "example_en": "Where are you from originally?",
+     "example_vi": "Quê gốc bạn ở đâu?"
+    },
+    {
+     "word": "That sounds great",
+     "phonetic": "/ðæt saʊndz ɡreɪt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Nghe hay quá",
+     "example_en": "A trip to Da Lat? That sounds great!",
+     "example_vi": "Đi Đà Lạt à? Nghe hay quá!"
+    },
+    {
+     "word": "By the way",
+     "phonetic": "/baɪ ðə weɪ/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Nhân tiện",
+     "example_en": "By the way, did you finish the report?",
+     "example_vi": "Nhân tiện, bạn xong báo cáo chưa?"
+    },
+    {
+     "word": "No worries",
+     "phonetic": "/nəʊ ˈwʌr.iz/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Không sao đâu",
+     "example_en": "Sorry I'm late! - No worries.",
+     "example_vi": "Xin lỗi mình đến muộn! - Không sao đâu."
+    },
+    {
+     "word": "I see",
+     "phonetic": "/aɪ siː/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Mình hiểu rồi",
+     "example_en": "Oh, I see. That makes sense.",
+     "example_vi": "À, mình hiểu rồi. Hợp lý đấy."
+    },
+    {
+     "word": "Same here",
+     "phonetic": "/seɪm hɪər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Mình cũng vậy",
+     "example_en": "I'm so tired. - Same here.",
+     "example_vi": "Mệt quá. - Mình cũng vậy."
+    },
+    {
+     "word": "Fair enough",
+     "phonetic": "/feər ɪˈnʌf/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Cũng có lý",
+     "example_en": "You need more time? Fair enough.",
+     "example_vi": "Bạn cần thêm thời gian à? Cũng có lý."
+    },
+    {
+     "word": "Catch you later",
+     "phonetic": "/kætʃ juː ˈleɪ.tər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Gặp lại sau nhé",
+     "example_en": "I have to go. Catch you later!",
+     "example_vi": "Mình phải đi đây. Gặp lại sau nhé!"
+    },
+    {
+     "word": "Take care",
+     "phonetic": "/teɪk keər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Bảo trọng",
+     "example_en": "Bye! Take care.",
+     "example_vi": "Tạm biệt! Bảo trọng nhé."
+    },
+    {
+     "word": "Could you say that again?",
+     "phonetic": "/kʊd juː seɪ ðæt əˈɡen/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Bạn nói lại được không?",
+     "example_en": "Sorry, could you say that again?",
+     "example_vi": "Xin lỗi, bạn nói lại được không?"
+    },
+    {
+     "word": "What do you mean?",
+     "phonetic": "/wɒt də juː miːn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Ý bạn là sao?",
+     "example_en": "What do you mean by that?",
+     "example_vi": "Ý bạn là sao vậy?"
+    },
+    {
+     "word": "I'm into...",
+     "phonetic": "/aɪm ˈɪn.tuː/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "Mình mê/thích...",
+     "example_en": "I'm really into K-pop.",
+     "example_vi": "Mình rất mê K-pop."
+    }
+   ]
+  },
+  {
+   "slug": "idioms",
+   "title": "Thành ngữ thông dụng",
+   "topic": "Giao tiếp",
+   "level": "Advanced",
+   "emoji": "💡",
+   "description": "Thành ngữ hay gặp trong phim, podcast và nói chuyện.",
+   "position": 24,
+   "words": [
+    {
+     "word": "a piece of cake",
+     "phonetic": "/ə piːs əv keɪk/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "dễ như ăn bánh",
+     "example_en": "The test was a piece of cake.",
+     "example_vi": "Bài kiểm tra dễ như ăn bánh."
+    },
+    {
+     "word": "break the ice",
+     "phonetic": "/breɪk ði aɪs/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "phá vỡ sự ngại ngùng",
+     "example_en": "He told a joke to break the ice.",
+     "example_vi": "Anh ấy kể chuyện cười để phá vỡ sự ngại ngùng."
+    },
+    {
+     "word": "hit the books",
+     "phonetic": "/hɪt ðə bʊks/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "học hành chăm chỉ",
+     "example_en": "I have to hit the books tonight.",
+     "example_vi": "Tối nay tôi phải học bài."
+    },
+    {
+     "word": "under the weather",
+     "phonetic": "/ˈʌn.dər ðə ˈweð.ər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "thấy không khỏe",
+     "example_en": "I'm feeling a bit under the weather.",
+     "example_vi": "Tôi thấy hơi mệt trong người."
+    },
+    {
+     "word": "cost an arm and a leg",
+     "phonetic": "/kɒst ən ɑːm ənd ə leɡ/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đắt cắt cổ",
+     "example_en": "That phone costs an arm and a leg.",
+     "example_vi": "Cái điện thoại đó đắt cắt cổ."
+    },
+    {
+     "word": "once in a blue moon",
+     "phonetic": "/wʌns ɪn ə bluː muːn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "năm thì mười họa",
+     "example_en": "We eat out once in a blue moon.",
+     "example_vi": "Năm thì mười họa chúng tôi mới ăn ngoài."
+    },
+    {
+     "word": "on the fence",
+     "phonetic": "/ɒn ðə fens/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "còn phân vân",
+     "example_en": "I'm still on the fence about it.",
+     "example_vi": "Tôi vẫn còn phân vân chuyện đó."
+    },
+    {
+     "word": "get cold feet",
+     "phonetic": "/ɡet kəʊld fiːt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "chùn bước vào phút chót",
+     "example_en": "He got cold feet before the speech.",
+     "example_vi": "Anh ấy chùn bước trước bài phát biểu."
+    },
+    {
+     "word": "the ball is in your court",
+     "phonetic": "/ðə bɔːl ɪz ɪn jɔː kɔːt/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "quyền quyết định thuộc về bạn",
+     "example_en": "I've made my offer. The ball is in your court.",
+     "example_vi": "Tôi đã đưa ra đề nghị. Giờ bạn quyết định."
+    },
+    {
+     "word": "call it a day",
+     "phonetic": "/kɔːl ɪt ə deɪ/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "nghỉ tay, dừng làm",
+     "example_en": "It's late. Let's call it a day.",
+     "example_vi": "Muộn rồi. Nghỉ thôi."
+    },
+    {
+     "word": "spill the beans",
+     "phonetic": "/spɪl ðə biːnz/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "lỡ tiết lộ bí mật",
+     "example_en": "Who spilled the beans about the party?",
+     "example_vi": "Ai đã lộ chuyện bữa tiệc vậy?"
+    },
+    {
+     "word": "go the extra mile",
+     "phonetic": "/ɡəʊ ði ˈek.strə maɪl/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "cố gắng hơn mong đợi",
+     "example_en": "She always goes the extra mile for customers.",
+     "example_vi": "Cô ấy luôn tận tâm hơn mong đợi với khách."
+    },
+    {
+     "word": "in hot water",
+     "phonetic": "/ɪn hɒt ˈwɔː.tər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "gặp rắc rối",
+     "example_en": "He's in hot water with his boss.",
+     "example_vi": "Anh ấy đang gặp rắc rối với sếp."
+    },
+    {
+     "word": "see eye to eye",
+     "phonetic": "/siː aɪ tə aɪ/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đồng quan điểm",
+     "example_en": "We don't always see eye to eye.",
+     "example_vi": "Chúng tôi không phải lúc nào cũng đồng quan điểm."
+    },
+    {
+     "word": "better late than never",
+     "phonetic": "/ˈbet.ər leɪt ðən ˈnev.ər/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "muộn còn hơn không",
+     "example_en": "You finally called! Better late than never.",
+     "example_vi": "Cuối cùng bạn cũng gọi! Muộn còn hơn không."
+    }
+   ]
+  },
+  {
+   "slug": "internet-social",
+   "title": "Internet & Mạng xã hội",
+   "topic": "Công nghệ",
+   "level": "Beginner",
+   "emoji": "📱",
+   "description": "Từ vựng khi dùng điện thoại, app và mạng xã hội.",
+   "position": 25,
+   "words": [
+    {
+     "word": "download",
+     "phonetic": "/ˌdaʊnˈləʊd/",
+     "part_of_speech": "verb",
+     "meaning_vi": "tải xuống",
+     "example_en": "Download the app for free.",
+     "example_vi": "Tải ứng dụng miễn phí."
+    },
+    {
+     "word": "upload",
+     "phonetic": "/ʌpˈləʊd/",
+     "part_of_speech": "verb",
+     "meaning_vi": "tải lên",
+     "example_en": "She uploaded a new video.",
+     "example_vi": "Cô ấy vừa đăng video mới."
+    },
+    {
+     "word": "password",
+     "phonetic": "/ˈpɑːs.wɜːd/",
+     "part_of_speech": "noun",
+     "meaning_vi": "mật khẩu",
+     "example_en": "Never share your password.",
+     "example_vi": "Đừng bao giờ chia sẻ mật khẩu."
+    },
+    {
+     "word": "log in",
+     "phonetic": "/lɒɡ ɪn/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "đăng nhập",
+     "example_en": "I can't log in to my account.",
+     "example_vi": "Tôi không đăng nhập được tài khoản."
+    },
+    {
+     "word": "follower",
+     "phonetic": "/ˈfɒl.əʊ.ər/",
+     "part_of_speech": "noun",
+     "meaning_vi": "người theo dõi",
+     "example_en": "He has ten thousand followers.",
+     "example_vi": "Anh ấy có mười nghìn người theo dõi."
+    },
+    {
+     "word": "post",
+     "phonetic": "/pəʊst/",
+     "part_of_speech": "noun",
+     "meaning_vi": "bài đăng",
+     "example_en": "Your post got a lot of likes.",
+     "example_vi": "Bài đăng của bạn được nhiều lượt thích."
+    },
+    {
+     "word": "share",
+     "phonetic": "/ʃeər/",
+     "part_of_speech": "verb",
+     "meaning_vi": "chia sẻ",
+     "example_en": "Please share this with your friends.",
+     "example_vi": "Hãy chia sẻ với bạn bè nhé."
+    },
+    {
+     "word": "comment",
+     "phonetic": "/ˈkɒm.ent/",
+     "part_of_speech": "noun",
+     "meaning_vi": "bình luận",
+     "example_en": "Leave a comment below.",
+     "example_vi": "Để lại bình luận bên dưới nhé."
+    },
+    {
+     "word": "notification",
+     "phonetic": "/ˌnəʊ.tɪ.fɪˈkeɪ.ʃən/",
+     "part_of_speech": "noun",
+     "meaning_vi": "thông báo",
+     "example_en": "Turn off notifications at night.",
+     "example_vi": "Tắt thông báo vào ban đêm."
+    },
+    {
+     "word": "battery",
+     "phonetic": "/ˈbæt.ər.i/",
+     "part_of_speech": "noun",
+     "meaning_vi": "pin",
+     "example_en": "My battery is almost dead.",
+     "example_vi": "Điện thoại tôi sắp hết pin."
+    },
+    {
+     "word": "charger",
+     "phonetic": "/ˈtʃɑː.dʒər/",
+     "part_of_speech": "noun",
+     "meaning_vi": "sạc",
+     "example_en": "Can I borrow your charger?",
+     "example_vi": "Cho tôi mượn sạc được không?"
+    },
+    {
+     "word": "screenshot",
+     "phonetic": "/ˈskriːn.ʃɒt/",
+     "part_of_speech": "noun",
+     "meaning_vi": "ảnh chụp màn hình",
+     "example_en": "Send me a screenshot of the error.",
+     "example_vi": "Gửi tôi ảnh chụp màn hình lỗi."
+    },
+    {
+     "word": "go viral",
+     "phonetic": "/ɡəʊ ˈvaɪə.rəl/",
+     "part_of_speech": "phrase",
+     "meaning_vi": "lan truyền chóng mặt",
+     "example_en": "The clip went viral overnight.",
+     "example_vi": "Đoạn clip lan truyền chỉ sau một đêm."
+    },
+    {
+     "word": "scroll",
+     "phonetic": "/skrəʊl/",
+     "part_of_speech": "verb",
+     "meaning_vi": "lướt (màn hình)",
+     "example_en": "I scroll through TikTok before bed.",
+     "example_vi": "Tôi lướt TikTok trước khi ngủ."
+    },
+    {
+     "word": "offline",
+     "phonetic": "/ˌɒfˈlaɪn/",
+     "part_of_speech": "adjective",
+     "meaning_vi": "ngoại tuyến",
+     "example_en": "You can use the app offline.",
+     "example_vi": "Bạn có thể dùng app khi không có mạng."
+    }
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "slug": "present-simple",
+   "title": "Thì hiện tại đơn",
+   "topic": "Ngữ pháp",
+   "level": "Beginner",
+   "summary": "Nói về thói quen, sự thật và lịch trình cố định.",
+   "body": "## Khi nào dùng\n- Thói quen, việc lặp lại: **I drink** coffee every morning.\n- Sự thật, điều luôn đúng: Water **boils** at 100°C.\n- Lịch trình cố định: The train **leaves** at 7 p.m.\n\n## Công thức\n| Loại câu | Chủ ngữ I/you/we/they | Chủ ngữ he/she/it |\n|---|---|---|\n| Khẳng định | I **work** | She **works** |\n| Phủ định | I **don't work** | She **doesn't work** |\n| Câu hỏi | **Do** you **work**? | **Does** she **work**? |\n\n> Với he/she/it, chỉ thêm -s ở động từ chính trong câu khẳng định. Khi đã có **does/doesn't** thì động từ quay về nguyên mẫu: She doesn't **work** (không viết works).\n\n## Cách thêm -s/-es\n- Thường thêm **-s**: play → plays, read → reads\n- Tận cùng -s, -sh, -ch, -x, -o thêm **-es**: watch → watches, go → goes\n- Phụ âm + y đổi thành **-ies**: study → studies (nhưng play → plays)\n- Bất quy tắc: have → **has**\n\n## Trạng từ tần suất\nalways > usually > often > sometimes > rarely > never. Đặt **trước động từ thường**, **sau to be**: I **often** walk to school. / She **is always** late.\n\n## Ví dụ\n- My brother plays football on Sundays. — Em trai tôi chơi bóng vào Chủ nhật.\n- She doesn't eat meat. — Cô ấy không ăn thịt.\n- Does your father work in a bank? — Bố bạn làm ở ngân hàng à?\n- The shop opens at 8 a.m. — Cửa hàng mở cửa lúc 8 giờ sáng.\n\n## Lỗi thường gặp\n- ~~He go to school~~ → He **goes** to school.\n- ~~Does she likes it?~~ → Does she **like** it?\n- ~~I am usually get up early~~ → I usually **get** up early.\n\n## Luyện tập\n1. My mom (cook) ___ dinner every day.\n2. They (not / live) ___ in Hanoi.\n3. ___ he (speak) ___ English?\n4. Tom (watch) ___ TV after school.\n5. I (never / drink) ___ soda.\n\n> Đáp án: 1. cooks 2. don't live 3. Does … speak 4. watches 5. never drink",
+   "position": 0
+  },
+  {
+   "slug": "present-continuous",
+   "title": "Thì hiện tại tiếp diễn",
+   "topic": "Ngữ pháp",
+   "level": "Beginner",
+   "summary": "Việc đang xảy ra lúc nói, xu hướng tạm thời và kế hoạch đã sắp xếp.",
+   "body": "## Khi nào dùng\n- Việc đang diễn ra ngay lúc nói: I'm **studying** now.\n- Việc tạm thời trong giai đoạn này: She's **staying** with her aunt this month.\n- Kế hoạch đã sắp xếp trong tương lai gần: We're **meeting** Lan tomorrow.\n\n## Công thức\n| Loại câu | Cấu trúc | Ví dụ |\n|---|---|---|\n| Khẳng định | S + am/is/are + V-ing | He **is reading**. |\n| Phủ định | S + am/is/are + not + V-ing | They **aren't playing**. |\n| Câu hỏi | Am/Is/Are + S + V-ing? | **Are** you **listening**? |\n\n## Cách thêm -ing\n- Thường: read → reading\n- Bỏ -e câm: make → making, write → writing\n- Một nguyên âm + một phụ âm cuối (âm tiết nhấn) thì gấp đôi phụ âm: run → running, sit → sitting\n- -ie đổi thành -y: lie → lying\n\n## Động từ không dùng tiếp diễn\nCác động từ chỉ trạng thái thường không chia -ing: **know, like, love, want, need, believe, understand, own**.\n> Nói I **know** the answer, không nói ~~I am knowing~~.\n\n## So sánh nhanh với hiện tại đơn\n- I **work** in a bank. (công việc lâu dài) — I**'m working** from home this week. (tạm thời)\n\n## Ví dụ\n- Look! It's raining. — Nhìn kìa! Trời đang mưa.\n- What are you doing? — Bạn đang làm gì vậy?\n- I'm not watching TV, you can turn it off. — Mình không xem TV đâu, tắt đi cũng được.\n\n## Luyện tập\n1. Listen! The baby (cry) ___.\n2. We (have) ___ a party on Saturday.\n3. She (not / work) ___ today.\n4. I (want) ___ a glass of water.\n5. Why ___ you (laugh) ___?\n\n> Đáp án: 1. is crying 2. are having 3. isn't working 4. want 5. are … laughing",
+   "position": 1
+  },
+  {
+   "slug": "past-simple",
+   "title": "Thì quá khứ đơn",
+   "topic": "Ngữ pháp",
+   "level": "Beginner",
+   "summary": "Kể lại việc đã xong trong quá khứ, có mốc thời gian rõ ràng.",
+   "body": "## Khi nào dùng\nHành động đã xảy ra và kết thúc trong quá khứ, thường đi với **yesterday, last week, in 2020, ago**.\n- I **visited** Hue last summer.\n\n## Công thức\n| Loại câu | Cấu trúc | Ví dụ |\n|---|---|---|\n| Khẳng định | S + V2/V-ed | She **watched** a movie. |\n| Phủ định | S + didn't + V | She **didn't watch** it. |\n| Câu hỏi | Did + S + V? | **Did** she **watch** it? |\n| Với to be | was / were | I **was** tired. They **were** late. |\n\n> Sau **did/didn't**, động từ luôn ở nguyên mẫu: Did you **go**? (không viết went)\n\n## Động từ có quy tắc: thêm -ed\n- work → worked, play → played\n- Tận cùng -e: live → lived\n- Phụ âm + y: study → studied\n- Gấp đôi phụ âm: stop → stopped\n\n## Một số động từ bất quy tắc hay gặp\n| Nguyên mẫu | Quá khứ | Nghĩa |\n|---|---|---|\n| go | went | đi |\n| have | had | có |\n| see | saw | thấy |\n| buy | bought | mua |\n| eat | ate | ăn |\n| take | took | lấy, mang |\n| make | made | làm |\n| get | got | nhận được |\n\n## Ví dụ\n- We went to the beach two days ago. — Hai hôm trước chúng tôi đi biển.\n- I didn't sleep well last night. — Tối qua tôi ngủ không ngon.\n- Where did you buy that hat? — Bạn mua cái mũ đó ở đâu?\n\n## Luyện tập\n1. Yesterday I (go) ___ to the market.\n2. She (not / call) ___ me last night.\n3. ___ you (see) ___ the news?\n4. They (be) ___ at home on Sunday.\n5. He (study) ___ for three hours.\n\n> Đáp án: 1. went 2. didn't call 3. Did … see 4. were 5. studied",
+   "position": 2
+  },
+  {
+   "slug": "present-perfect",
+   "title": "Hiện tại hoàn thành và Quá khứ đơn",
+   "topic": "Ngữ pháp",
+   "level": "Intermediate",
+   "summary": "Phân biệt hai thì người Việt hay nhầm nhất.",
+   "body": "## Hiện tại hoàn thành dùng khi\n- Trải nghiệm, không nói rõ khi nào: I**'ve been** to Japan.\n- Việc bắt đầu trong quá khứ và còn kéo dài: She**'s lived** here **for** five years / **since** 2020.\n- Việc vừa xảy ra, còn ảnh hưởng tới hiện tại: I**'ve lost** my keys (giờ vẫn chưa tìm thấy).\n\n## Công thức\nS + have/has + V3 (past participle)\n- I **have finished**. / He **hasn't eaten** yet. / **Have** you ever **tried** durian?\n\n## So sánh\n| Hiện tại hoàn thành | Quá khứ đơn |\n|---|---|\n| Không có mốc thời gian, hoặc khoảng thời gian chưa kết thúc | Có mốc thời gian đã kết thúc |\n| I've seen that film. | I saw that film **last week**. |\n| She's worked here **since** May. | She worked there **in** 2019. |\n| Have you eaten **today**? | Did you eat **yesterday**? |\n\n> Mẹo: thấy **yesterday, last…, ago, in + năm** thì gần như chắc chắn dùng quá khứ đơn.\n\n## Từ đi kèm hiện tại hoàn thành\n**already, yet, just, ever, never, for, since, so far, recently**\n- I've **just** arrived. — Tôi vừa mới đến.\n- Have you finished **yet**? — Bạn xong chưa?\n\n## Ví dụ\n- I've known her for ten years. — Tôi quen cô ấy đã mười năm.\n- We moved here in 2018. — Chúng tôi chuyển đến đây năm 2018.\n- He has never flown before. — Anh ấy chưa từng đi máy bay.\n\n## Lỗi thường gặp\n- ~~I have seen him yesterday~~ → I **saw** him yesterday.\n- ~~I live here since 2020~~ → I**'ve lived** here since 2020.\n\n## Luyện tập\n1. I (never / be) ___ to London.\n2. She (buy) ___ a car last month.\n3. We (know) ___ each other since high school.\n4. ___ you (finish) ___ your homework yet?\n5. They (arrive) ___ two hours ago.\n\n> Đáp án: 1. have never been 2. bought 3. have known 4. Have … finished 5. arrived",
+   "position": 3
+  },
+  {
+   "slug": "future-will-going-to",
+   "title": "Tương lai: will và be going to",
+   "topic": "Ngữ pháp",
+   "level": "Intermediate",
+   "summary": "Quyết định tức thời, dự định có sẵn và dự đoán.",
+   "body": "## will\n- Quyết định ngay lúc nói: It's cold. I**'ll close** the window.\n- Lời hứa, đề nghị: I**'ll help** you.\n- Dự đoán dựa trên ý kiến: I think it **will rain** tomorrow.\n\n## be going to\n- Dự định đã có từ trước: I**'m going to study** abroad next year.\n- Dự đoán có bằng chứng ngay trước mắt: Look at those clouds! It**'s going to rain**.\n\n## So sánh\n| Tình huống | Câu đúng |\n|---|---|\n| Điện thoại reo, bạn quyết định nghe | I**'ll get** it! |\n| Bạn đã mua vé từ tuần trước | I**'m going to see** a concert tonight. |\n| Đoán theo cảm nghĩ | She **will** probably **love** the gift. |\n| Thấy cốc sắp đổ | That glass **is going to fall**! |\n\n> Lịch hẹn cụ thể đã sắp xếp (có người, có giờ) dùng hiện tại tiếp diễn sẽ tự nhiên nhất: I**'m meeting** the doctor at 3.\n\n## Phủ định và câu hỏi\n- I **won't** be late. / **Will** you come?\n- She**'s not going to** quit. / **Are** you **going to** call him?\n\n## Luyện tập\n1. \"We have no milk.\" \"OK, I ___ buy some.\"\n2. I ___ visit my grandparents this weekend. I've already told them.\n3. Watch out! You ___ fall!\n4. I promise I ___ tell anyone.\n5. In 2050, people ___ probably live on Mars.\n\n> Đáp án: 1. 'll 2. 'm going to 3. 're going to 4. won't 5. will",
+   "position": 4
+  },
+  {
+   "slug": "articles",
+   "title": "Mạo từ a, an, the",
+   "topic": "Ngữ pháp",
+   "level": "Beginner",
+   "summary": "Khi nào dùng a/an, khi nào dùng the, khi nào không cần mạo từ.",
+   "body": "## a / an: một cái bất kỳ, nhắc lần đầu\n- Dùng với danh từ đếm được số ít: **a** book, **an** apple.\n- **an** đứng trước **âm** nguyên âm (không phải chữ cái): **an** hour, **an** umbrella, nhưng **a** university, **a** European.\n\n## the: cái cụ thể, cả hai người đều biết\n- Nhắc lại lần hai: I saw **a** dog. **The** dog was huge.\n- Duy nhất: **the** sun, **the** moon, **the** internet.\n- So sánh nhất, số thứ tự: **the** best, **the** first.\n- Nhạc cụ, đại dương, sông, dãy núi: play **the** guitar, **the** Pacific, **the** Mekong.\n\n## Không dùng mạo từ\n- Danh từ số nhiều hoặc không đếm được nói chung: **Dogs** are loyal. I love **music**.\n- Bữa ăn, môn học, ngôn ngữ, môn thể thao: have **lunch**, study **math**, speak **English**, play **football**.\n- Hầu hết tên quốc gia, thành phố: **Vietnam**, **Hanoi** (nhưng **the** USA, **the** UK).\n\n## Ví dụ\n- She is an engineer. — Cô ấy là kỹ sư.\n- Can you open the door, please? — Bạn mở giúp cửa được không?\n- I usually have breakfast at 7. — Tôi thường ăn sáng lúc 7 giờ.\n\n> Nghề nghiệp luôn cần a/an: He is **a** doctor (không nói ~~He is doctor~~).\n\n## Luyện tập\n1. I bought ___ umbrella yesterday.\n2. ___ moon looks beautiful tonight.\n3. My sister plays ___ piano.\n4. He wants to be ___ pilot.\n5. I don't like ___ coffee.\n\n> Đáp án: 1. an 2. The 3. the 4. a 5. (không dùng)",
+   "position": 5
+  },
+  {
+   "slug": "comparatives",
+   "title": "So sánh hơn và so sánh nhất",
+   "topic": "Ngữ pháp",
+   "level": "Beginner",
+   "summary": "Cách so sánh người, vật với tính từ ngắn và dài.",
+   "body": "## Tính từ ngắn (1 âm tiết, hoặc 2 âm tiết tận cùng -y)\n| Gốc | So sánh hơn | So sánh nhất |\n|---|---|---|\n| tall | taller than | the tallest |\n| big | bigger than | the biggest |\n| happy | happier than | the happiest |\n\n## Tính từ dài (từ 2 âm tiết trở lên)\n| Gốc | So sánh hơn | So sánh nhất |\n|---|---|---|\n| expensive | more expensive than | the most expensive |\n| interesting | more interesting than | the most interesting |\n\n## Bất quy tắc\n- good → **better** → **the best**\n- bad → **worse** → **the worst**\n- far → **farther/further** → **the farthest/furthest**\n\n## So sánh bằng\n**as + tính từ + as**: She is **as tall as** her mother. / It's **not as cheap as** I thought.\n\n## Ví dụ\n- Hanoi is colder than Ho Chi Minh City in winter. — Mùa đông Hà Nội lạnh hơn TP.HCM.\n- This is the most delicious pho I've ever had. — Đây là bát phở ngon nhất tôi từng ăn.\n- My English is getting better and better. — Tiếng Anh của tôi ngày càng tốt hơn.\n\n## Lỗi thường gặp\n- ~~more cheaper~~ → **cheaper**\n- ~~the most good~~ → **the best**\n\n## Luyện tập\n1. A plane is (fast) ___ a train.\n2. This is (bad) ___ movie of the year.\n3. Math is (difficult) ___ English for me.\n4. Mount Everest is (high) ___ mountain in the world.\n5. My room is not as (big) ___ yours.\n\n> Đáp án: 1. faster than 2. the worst 3. more difficult than 4. the highest 5. big as",
+   "position": 6
+  },
+  {
+   "slug": "modal-verbs",
+   "title": "Động từ khuyết thiếu: can, must, should",
+   "topic": "Ngữ pháp",
+   "level": "Intermediate",
+   "summary": "Diễn đạt khả năng, sự bắt buộc và lời khuyên.",
+   "body": "## Quy tắc chung\nSau modal verb là **động từ nguyên mẫu không to**, và modal không thêm -s: She **can swim** (không viết ~~cans~~ hay ~~can to swim~~).\n\n## Bảng nghĩa\n| Modal | Nghĩa | Ví dụ |\n|---|---|---|\n| can | có thể, biết làm; xin phép | I **can** speak French. **Can** I sit here? |\n| could | có thể (lịch sự hơn); đã có thể | **Could** you help me? |\n| must | phải (do người nói thấy cần) | I **must** call my mom. |\n| have to | phải (do quy định bên ngoài) | We **have to** wear uniforms. |\n| mustn't | cấm, không được | You **mustn't** smoke here. |\n| don't have to | không cần, không bắt buộc | You **don't have to** come. |\n| should | nên | You **should** sleep more. |\n| might/may | có lẽ | It **might** rain later. |\n\n> Hay nhầm nhất: **mustn't** = cấm, còn **don't have to** = không bắt buộc, làm cũng được.\n\n## Ví dụ\n- You should drink more water. — Bạn nên uống nhiều nước hơn.\n- Students must not use phones during the exam. — Học sinh không được dùng điện thoại trong giờ thi.\n- Could you speak more slowly, please? — Bạn nói chậm hơn được không?\n\n## Luyện tập\n1. You look tired. You ___ go to bed early.\n2. It's free. You ___ pay.\n3. You ___ park here. It's a fire exit.\n4. ___ I borrow your pen?\n5. I'm not sure, but she ___ be at home.\n\n> Đáp án: 1. should 2. don't have to 3. mustn't 4. Can/Could 5. might",
+   "position": 7
+  },
+  {
+   "slug": "conditionals",
+   "title": "Câu điều kiện loại 0, 1, 2",
+   "topic": "Ngữ pháp",
+   "level": "Intermediate",
+   "summary": "Nói về sự thật, khả năng có thật và tình huống giả định.",
+   "body": "## Loại 0: sự thật, quy luật\n**If + hiện tại đơn, hiện tại đơn**\n- If you heat ice, it melts. — Nếu làm nóng đá, nó tan.\n\n## Loại 1: có thể xảy ra ở tương lai\n**If + hiện tại đơn, will + V**\n- If it rains, we**'ll stay** home. — Nếu trời mưa, chúng ta sẽ ở nhà.\n\n## Loại 2: giả định, không có thật ở hiện tại\n**If + quá khứ đơn, would + V**\n- If I **had** more time, I **would learn** Japanese. — Nếu có thêm thời gian, tôi sẽ học tiếng Nhật.\n- If I **were** you, I**'d take** the job. — Nếu tôi là bạn, tôi sẽ nhận việc đó.\n\n> Trong loại 2, dùng **were** cho mọi chủ ngữ là chuẩn nhất: If she **were** here…\n\n## So sánh nhanh\n| Loại | Mệnh đề If | Mệnh đề chính | Khả năng |\n|---|---|---|---|\n| 0 | present | present | luôn đúng |\n| 1 | present | will + V | có thật, dễ xảy ra |\n| 2 | past | would + V | giả định, khó/không xảy ra |\n\n## Lỗi thường gặp\n- ~~If it will rain~~ → If it **rains** (không dùng will sau if ở loại 1).\n\n## Luyện tập\n1. If you (mix) ___ red and blue, you get purple.\n2. If she (study) ___ hard, she will pass.\n3. If I (be) ___ rich, I would travel the world.\n4. We (miss) ___ the bus if we don't hurry.\n5. What would you do if you (win) ___ the lottery?\n\n> Đáp án: 1. mix 2. studies 3. were 4. will miss 5. won",
+   "position": 8
+  },
+  {
+   "slug": "prepositions-time",
+   "title": "Giới từ chỉ thời gian: in, on, at",
+   "topic": "Ngữ pháp",
+   "level": "Beginner",
+   "summary": "Quy tắc nhỏ dần: in cho khoảng lớn, on cho ngày, at cho giờ.",
+   "body": "## Quy tắc tam giác\n| Giới từ | Dùng với | Ví dụ |\n|---|---|---|\n| in | tháng, năm, mùa, thế kỷ, buổi trong ngày | in May, in 2025, in summer, in the morning |\n| on | ngày, thứ, ngày cụ thể | on Monday, on 2 September, on my birthday |\n| at | giờ, thời điểm | at 7 o'clock, at noon, at night, at the weekend (Anh-Anh) |\n\n> Ngoại lệ dễ nhầm: **in** the morning nhưng **at** night; **on** Monday morning (có thứ thì dùng on).\n\n## Không dùng giới từ trước\n**this, next, last, every, tomorrow, yesterday**: I'll see you **next week** (không nói ~~in next week~~).\n\n## Ví dụ\n- The class starts at 8:30. — Lớp bắt đầu lúc 8 giờ 30.\n- I was born in 2005. — Tôi sinh năm 2005.\n- We have a party on Friday night. — Tối thứ Sáu chúng tôi có tiệc.\n\n## Luyện tập\n1. I usually go jogging ___ the evening.\n2. The meeting is ___ Tuesday.\n3. The shop closes ___ 10 p.m.\n4. Tet is usually ___ January or February.\n5. See you ___ next Monday.\n\n> Đáp án: 1. in 2. on 3. at 4. in 5. (không dùng)",
+   "position": 9
+  },
+  {
+   "slug": "ed-pronunciation",
+   "title": "Phát âm đuôi -ed",
+   "topic": "Phát âm",
+   "level": "Beginner",
+   "summary": "Ba cách đọc /t/, /d/, /ɪd/ và mẹo nhớ nhanh.",
+   "body": "## Ba cách đọc\n| Âm cuối của động từ | Đọc -ed là | Ví dụ |\n|---|---|---|\n| /t/ hoặc /d/ | **/ɪd/** (thêm một âm tiết) | wanted, needed, decided |\n| âm vô thanh: /p/, /k/, /f/, /s/, /ʃ/, /tʃ/, /θ/ | **/t/** | stopped, looked, laughed, washed, watched |\n| các âm còn lại (hữu thanh, nguyên âm) | **/d/** | played, called, lived, opened |\n\n> Mẹo nhớ âm vô thanh: đặt tay lên cổ họng. Đọc /p/, /k/, /s/ cổ không rung thì -ed đọc /t/.\n\n## Lỗi người Việt hay mắc\n- Đọc mọi đuôi -ed thành /ed/: ~~look-ed~~ → **lookt** /lʊkt/.\n- Bỏ hẳn âm cuối: played phải có /d/ nhẹ ở cuối: /pleɪd/.\n\n## Luyện đọc\n- I **watched** /wɒtʃt/ a movie and **laughed** /lɑːft/ a lot.\n- She **visited** /ˈvɪz.ɪ.tɪd/ her friend and **played** /pleɪd/ games.\n- We **needed** /ˈniː.dɪd/ help, so we **called** /kɔːld/ the teacher.\n\n## Luyện tập: đọc -ed là /t/, /d/ hay /ɪd/?\n1. cooked\n2. waited\n3. cleaned\n4. kissed\n5. ended\n\n> Đáp án: 1. /t/ 2. /ɪd/ 3. /d/ 4. /t/ 5. /ɪd/",
+   "position": 10
+  },
+  {
+   "slug": "polite-requests",
+   "title": "Nhờ vả và đề nghị lịch sự",
+   "topic": "Giao tiếp",
+   "level": "Beginner",
+   "summary": "Mẫu câu lịch sự từ thân mật đến trang trọng.",
+   "body": "## Thang lịch sự\n| Mức độ | Mẫu câu |\n|---|---|\n| Thân mật | **Can you** pass me the salt? |\n| Lịch sự | **Could you** send me the file? |\n| Rất lịch sự | **Would you mind** closing the window? |\n| Trang trọng | **I was wondering if** you could help me. |\n\n> Sau **Would you mind** dùng **V-ing**, và trả lời đồng ý là **No, not at all** (nghĩa là \"không phiền đâu\").\n\n## Xin phép\n- **Can I** use your phone? (thân mật)\n- **May I** come in? (lịch sự)\n- **Do you mind if I** open the window?\n\n## Đề nghị giúp đỡ\n- **Shall I** carry that for you?\n- **Would you like** some help?\n- **Let me** get that for you.\n\n## Trả lời\n- Đồng ý: Sure. / Of course. / No problem.\n- Từ chối nhẹ nhàng: **I'm afraid** I can't right now. / **Sorry**, I'm a bit busy at the moment.\n\n## Ví dụ hội thoại\n- Could you tell me where the station is? — Bạn chỉ giúp tôi ga tàu ở đâu được không?\n- Would you mind waiting a few minutes? — Bạn có phiền đợi vài phút không?\n- I'm afraid I can't make it tomorrow. — Tôi e là mai tôi không đến được.\n\n## Luyện tập: viết lại cho lịch sự hơn\n1. Give me the menu.\n2. Open the door.\n3. Help me with this.\n\n> Gợi ý: 1. Could I have the menu, please? 2. Would you mind opening the door? 3. I was wondering if you could help me with this.",
+   "position": 11
+  }
+ ],
+ "stories": [
+  {
+   "slug": "phone-shop",
+   "title": "Mua điện thoại mới",
+   "category": "Mua sắm",
+   "level": "Beginner",
+   "cover_emoji": "📱",
+   "description": "Hỏi giá, so sánh và chọn màu điện thoại.",
+   "lines": [
+    {
+     "speaker": "Staff",
+     "en": "Hi! Are you looking for anything special today?",
+     "vi": "Chào bạn! Hôm nay bạn tìm gì đặc biệt không?"
+    },
+    {
+     "speaker": "Linh",
+     "en": "Yes, I need a new phone. My old one is very slow.",
+     "vi": "Vâng, tôi cần điện thoại mới. Cái cũ chậm quá."
+    },
+    {
+     "speaker": "Staff",
+     "en": "What's your budget?",
+     "vi": "Ngân sách của bạn khoảng bao nhiêu?"
+    },
+    {
+     "speaker": "Linh",
+     "en": "Around five hundred dollars.",
+     "vi": "Khoảng năm trăm đô."
+    },
+    {
+     "speaker": "Staff",
+     "en": "This model is popular. It has a great camera and a big battery.",
+     "vi": "Mẫu này đang được ưa chuộng. Camera rất tốt và pin lớn."
+    },
+    {
+     "speaker": "Linh",
+     "en": "How much is it?",
+     "vi": "Nó giá bao nhiêu?"
+    },
+    {
+     "speaker": "Staff",
+     "en": "It's four hundred and eighty dollars, and it comes with a free case.",
+     "vi": "Bốn trăm tám mươi đô, kèm ốp lưng miễn phí."
+    },
+    {
+     "speaker": "Linh",
+     "en": "Nice. Does it come in pink?",
+     "vi": "Hay đấy. Có màu hồng không?"
+    },
+    {
+     "speaker": "Staff",
+     "en": "Yes, we have pink, black and blue.",
+     "vi": "Có ạ, chúng tôi có hồng, đen và xanh."
+    },
+    {
+     "speaker": "Linh",
+     "en": "I'll take the pink one, please.",
+     "vi": "Cho tôi lấy cái màu hồng nhé."
+    }
+   ]
+  },
+  {
+   "slug": "first-day-work",
+   "title": "Ngày đầu đi làm",
+   "category": "Công việc",
+   "level": "Beginner",
+   "cover_emoji": "🏢",
+   "description": "Làm quen đồng nghiệp và hỏi về công việc.",
+   "lines": [
+    {
+     "speaker": "Mark",
+     "en": "Good morning! You must be Huy, our new designer.",
+     "vi": "Chào buổi sáng! Chắc bạn là Huy, nhà thiết kế mới của chúng ta."
+    },
+    {
+     "speaker": "Huy",
+     "en": "Yes, that's me. Nice to meet you.",
+     "vi": "Vâng, là tôi. Rất vui được gặp anh."
+    },
+    {
+     "speaker": "Mark",
+     "en": "I'm Mark. I'll show you around the office.",
+     "vi": "Tôi là Mark. Tôi sẽ dẫn bạn đi xem văn phòng."
+    },
+    {
+     "speaker": "Huy",
+     "en": "Thank you. Where is my desk?",
+     "vi": "Cảm ơn anh. Bàn làm việc của tôi ở đâu?"
+    },
+    {
+     "speaker": "Mark",
+     "en": "It's next to the window, near the design team.",
+     "vi": "Ở cạnh cửa sổ, gần nhóm thiết kế."
+    },
+    {
+     "speaker": "Huy",
+     "en": "Great. What time do we usually have lunch?",
+     "vi": "Tuyệt. Mọi người thường ăn trưa lúc mấy giờ?"
+    },
+    {
+     "speaker": "Mark",
+     "en": "Around twelve. There's a nice noodle place downstairs.",
+     "vi": "Khoảng mười hai giờ. Dưới nhà có quán mì ngon lắm."
+    },
+    {
+     "speaker": "Huy",
+     "en": "Sounds good. Is there a meeting today?",
+     "vi": "Nghe được đấy. Hôm nay có họp không anh?"
+    },
+    {
+     "speaker": "Mark",
+     "en": "Yes, at two. Don't worry, it's just to say hello to everyone.",
+     "vi": "Có, lúc hai giờ. Đừng lo, chỉ là để chào mọi người thôi."
+    },
+    {
+     "speaker": "Huy",
+     "en": "Perfect. I'm excited to start.",
+     "vi": "Tuyệt quá. Tôi rất háo hức bắt đầu."
+    }
+   ]
+  },
+  {
+   "slug": "restaurant-order",
+   "title": "Gọi món ở nhà hàng",
+   "category": "Ẩm thực",
+   "level": "Beginner",
+   "cover_emoji": "🍝",
+   "description": "Đặt bàn, gọi món và xin hóa đơn.",
+   "lines": [
+    {
+     "speaker": "Waiter",
+     "en": "Good evening. Table for two?",
+     "vi": "Chào buổi tối. Bàn cho hai người phải không ạ?"
+    },
+    {
+     "speaker": "Anna",
+     "en": "Yes, please. Could we sit by the window?",
+     "vi": "Vâng. Cho chúng tôi ngồi cạnh cửa sổ được không?"
+    },
+    {
+     "speaker": "Waiter",
+     "en": "Of course. Here are your menus.",
+     "vi": "Dĩ nhiên rồi. Thực đơn đây ạ."
+    },
+    {
+     "speaker": "Anna",
+     "en": "What do you recommend?",
+     "vi": "Anh gợi ý món gì?"
+    },
+    {
+     "speaker": "Waiter",
+     "en": "The grilled salmon is very popular tonight.",
+     "vi": "Món cá hồi nướng tối nay được gọi nhiều lắm."
+    },
+    {
+     "speaker": "Anna",
+     "en": "I'll have the salmon, and my friend will have the pasta.",
+     "vi": "Tôi lấy cá hồi, còn bạn tôi lấy mì Ý."
+    },
+    {
+     "speaker": "Waiter",
+     "en": "Anything to drink?",
+     "vi": "Quý khách uống gì không ạ?"
+    },
+    {
+     "speaker": "Anna",
+     "en": "Two glasses of orange juice, please.",
+     "vi": "Cho hai ly nước cam."
+    },
+    {
+     "speaker": "Waiter",
+     "en": "Is everything okay with your meal?",
+     "vi": "Món ăn có vừa ý không ạ?"
+    },
+    {
+     "speaker": "Anna",
+     "en": "It's delicious, thank you. Could we have the bill, please?",
+     "vi": "Ngon lắm, cảm ơn. Cho chúng tôi xin hóa đơn nhé."
+    },
+    {
+     "speaker": "Waiter",
+     "en": "Sure. Would you like to pay by card or cash?",
+     "vi": "Vâng. Quý khách trả thẻ hay tiền mặt ạ?"
+    },
+    {
+     "speaker": "Anna",
+     "en": "By card, please.",
+     "vi": "Trả thẻ nhé."
+    }
+   ]
+  },
+  {
+   "slug": "taxi-ride",
+   "title": "Đi taxi ra sân bay",
+   "category": "Du lịch",
+   "level": "Beginner",
+   "cover_emoji": "🚕",
+   "description": "Nói điểm đến, hỏi thời gian và trả tiền.",
+   "lines": [
+    {
+     "speaker": "Driver",
+     "en": "Hello! Where to?",
+     "vi": "Chào! Đi đâu ạ?"
+    },
+    {
+     "speaker": "Nam",
+     "en": "To the airport, please. Terminal two.",
+     "vi": "Ra sân bay, nhà ga số hai."
+    },
+    {
+     "speaker": "Driver",
+     "en": "Sure. Can I put your bag in the trunk?",
+     "vi": "Được. Tôi để túi của anh vào cốp nhé?"
+    },
+    {
+     "speaker": "Nam",
+     "en": "Yes, thanks. How long will it take?",
+     "vi": "Vâng, cảm ơn. Mất bao lâu vậy?"
+    },
+    {
+     "speaker": "Driver",
+     "en": "About forty minutes if the traffic is okay.",
+     "vi": "Khoảng bốn mươi phút nếu đường không tắc."
+    },
+    {
+     "speaker": "Nam",
+     "en": "My flight is at ten, so I think we're fine.",
+     "vi": "Chuyến bay của tôi lúc mười giờ, chắc là kịp."
+    },
+    {
+     "speaker": "Driver",
+     "en": "Are you traveling for work or for fun?",
+     "vi": "Anh đi công tác hay đi chơi?"
+    },
+    {
+     "speaker": "Nam",
+     "en": "For fun. I'm going to visit my sister in Singapore.",
+     "vi": "Đi chơi. Tôi sang Singapore thăm chị gái."
+    },
+    {
+     "speaker": "Driver",
+     "en": "Here we are. That's twenty-five dollars.",
+     "vi": "Đến nơi rồi. Hết hai mươi lăm đô."
+    },
+    {
+     "speaker": "Nam",
+     "en": "Here's thirty. Keep the change.",
+     "vi": "Đây là ba mươi. Anh giữ tiền thừa nhé."
+    }
+   ]
+  },
+  {
+   "slug": "study-group",
+   "title": "Rủ nhau học nhóm",
+   "category": "Học đường",
+   "level": "Intermediate",
+   "cover_emoji": "📚",
+   "description": "Lên kế hoạch ôn thi cùng bạn.",
+   "lines": [
+    {
+     "speaker": "Mai",
+     "en": "Hey, are you ready for the history exam next week?",
+     "vi": "Này, cậu chuẩn bị thi sử tuần sau chưa?"
+    },
+    {
+     "speaker": "Ben",
+     "en": "Not really. There's so much to memorize.",
+     "vi": "Chưa hẳn. Nhiều thứ phải học thuộc quá."
+    },
+    {
+     "speaker": "Mai",
+     "en": "Do you want to study together? It might be easier.",
+     "vi": "Học chung không? Có khi dễ hơn đấy."
+    },
+    {
+     "speaker": "Ben",
+     "en": "Good idea. When are you free?",
+     "vi": "Ý hay đấy. Khi nào cậu rảnh?"
+    },
+    {
+     "speaker": "Mai",
+     "en": "How about Thursday afternoon at the library?",
+     "vi": "Chiều thứ Năm ở thư viện thì sao?"
+    },
+    {
+     "speaker": "Ben",
+     "en": "Thursday works for me. Should we invite Kevin too?",
+     "vi": "Thứ Năm được. Có nên rủ Kevin không?"
+    },
+    {
+     "speaker": "Mai",
+     "en": "Sure, he takes really good notes.",
+     "vi": "Có chứ, cậu ấy ghi chép kỹ lắm."
+    },
+    {
+     "speaker": "Ben",
+     "en": "Let's each prepare one chapter and explain it to the others.",
+     "vi": "Mỗi người chuẩn bị một chương rồi giảng cho cả nhóm nhé."
+    },
+    {
+     "speaker": "Mai",
+     "en": "Perfect. I'll take chapter three.",
+     "vi": "Tuyệt. Tớ nhận chương ba."
+    },
+    {
+     "speaker": "Ben",
+     "en": "Then I'll do chapter four. See you Thursday!",
+     "vi": "Vậy tớ làm chương bốn. Hẹn thứ Năm nhé!"
+    }
+   ]
+  },
+  {
+   "slug": "pharmacy",
+   "title": "Mua thuốc ở hiệu thuốc",
+   "category": "Sức khỏe",
+   "level": "Intermediate",
+   "cover_emoji": "💊",
+   "description": "Mô tả triệu chứng và hỏi cách dùng thuốc.",
+   "lines": [
+    {
+     "speaker": "Pharmacist",
+     "en": "Hello, how can I help you?",
+     "vi": "Xin chào, tôi giúp gì được cho bạn?"
+    },
+    {
+     "speaker": "Lan",
+     "en": "I have a sore throat and a slight fever.",
+     "vi": "Tôi bị đau họng và hơi sốt."
+    },
+    {
+     "speaker": "Pharmacist",
+     "en": "How long have you had these symptoms?",
+     "vi": "Bạn bị như vậy bao lâu rồi?"
+    },
+    {
+     "speaker": "Lan",
+     "en": "Since yesterday morning.",
+     "vi": "Từ sáng hôm qua."
+    },
+    {
+     "speaker": "Pharmacist",
+     "en": "Are you allergic to any medicine?",
+     "vi": "Bạn có dị ứng thuốc nào không?"
+    },
+    {
+     "speaker": "Lan",
+     "en": "Not that I know of.",
+     "vi": "Theo tôi biết thì không."
+    },
+    {
+     "speaker": "Pharmacist",
+     "en": "These tablets should help. Take one every six hours after eating.",
+     "vi": "Thuốc này sẽ đỡ. Uống một viên mỗi sáu tiếng, sau khi ăn."
+    },
+    {
+     "speaker": "Lan",
+     "en": "Can I take them on an empty stomach?",
+     "vi": "Tôi uống lúc đói được không?"
+    },
+    {
+     "speaker": "Pharmacist",
+     "en": "It's better not to. And drink plenty of warm water.",
+     "vi": "Tốt nhất là không. Và uống nhiều nước ấm nhé."
+    },
+    {
+     "speaker": "Lan",
+     "en": "Thank you. Should I see a doctor?",
+     "vi": "Cảm ơn. Tôi có nên đi khám không?"
+    },
+    {
+     "speaker": "Pharmacist",
+     "en": "If the fever lasts more than three days, yes, please see a doctor.",
+     "vi": "Nếu sốt quá ba ngày thì nên đi khám bác sĩ."
+    }
+   ]
+  },
+  {
+   "slug": "project-deadline",
+   "title": "Dự án sắp trễ hạn",
+   "category": "Công việc",
+   "level": "Advanced",
+   "cover_emoji": "⏳",
+   "description": "Báo cáo vấn đề với quản lý và đề xuất giải pháp.",
+   "lines": [
+    {
+     "speaker": "Manager",
+     "en": "Thanks for coming. I heard the app launch might be delayed.",
+     "vi": "Cảm ơn em đã đến. Anh nghe nói ngày ra mắt app có thể bị lùi."
+    },
+    {
+     "speaker": "Trang",
+     "en": "Unfortunately, yes. We found a serious bug in the payment system.",
+     "vi": "Không may là vậy. Bọn em phát hiện lỗi nghiêm trọng ở hệ thống thanh toán."
+    },
+    {
+     "speaker": "Manager",
+     "en": "How much time do you need to fix it?",
+     "vi": "Em cần bao lâu để sửa?"
+    },
+    {
+     "speaker": "Trang",
+     "en": "We estimate about a week, including testing.",
+     "vi": "Bọn em ước tính khoảng một tuần, tính cả kiểm thử."
+    },
+    {
+     "speaker": "Manager",
+     "en": "That's a problem. The marketing campaign starts on Monday.",
+     "vi": "Thế thì khó đấy. Chiến dịch marketing bắt đầu từ thứ Hai."
+    },
+    {
+     "speaker": "Trang",
+     "en": "I've thought about that. We could launch without payments first.",
+     "vi": "Em đã tính rồi. Mình có thể ra mắt trước mà chưa có thanh toán."
+    },
+    {
+     "speaker": "Manager",
+     "en": "So users could still sign up and try the free features?",
+     "vi": "Tức là người dùng vẫn đăng ký và dùng thử tính năng miễn phí được?"
+    },
+    {
+     "speaker": "Trang",
+     "en": "Exactly. Then we turn on payments once the fix is ready.",
+     "vi": "Đúng vậy. Sửa xong thì mình bật thanh toán lên."
+    },
+    {
+     "speaker": "Manager",
+     "en": "I like that. Can you put it in writing for the team today?",
+     "vi": "Anh thấy được đấy. Hôm nay em viết lại gửi cả nhóm nhé?"
+    },
+    {
+     "speaker": "Trang",
+     "en": "Sure. I'll send a short plan by five o'clock.",
+     "vi": "Vâng. Em sẽ gửi kế hoạch ngắn trước năm giờ."
+    }
+   ]
+  },
+  {
+   "slug": "climate-discussion",
+   "title": "Tranh luận về biến đổi khí hậu",
+   "category": "Tin tức",
+   "level": "Advanced",
+   "cover_emoji": "🌍",
+   "description": "Đưa ý kiến, phản biện lịch sự về một vấn đề xã hội.",
+   "lines": [
+    {
+     "speaker": "Sam",
+     "en": "Did you read that article about banning plastic bags?",
+     "vi": "Cậu đọc bài báo về cấm túi ni lông chưa?"
+    },
+    {
+     "speaker": "Vy",
+     "en": "I did. Honestly, I think it's a step in the right direction.",
+     "vi": "Đọc rồi. Thật lòng mình nghĩ đó là bước đi đúng."
+    },
+    {
+     "speaker": "Sam",
+     "en": "Maybe, but isn't it a bit symbolic? Plastic bags are a tiny part of the problem.",
+     "vi": "Có thể, nhưng không phải hơi mang tính hình thức sao? Túi ni lông chỉ là phần nhỏ của vấn đề."
+    },
+    {
+     "speaker": "Vy",
+     "en": "That's true, but small changes shape people's habits.",
+     "vi": "Đúng, nhưng thay đổi nhỏ sẽ định hình thói quen của mọi người."
+    },
+    {
+     "speaker": "Sam",
+     "en": "I see your point. Still, I'd rather see big companies cut their emissions.",
+     "vi": "Mình hiểu ý cậu. Nhưng mình muốn thấy các công ty lớn giảm khí thải hơn."
+    },
+    {
+     "speaker": "Vy",
+     "en": "I agree that companies matter more. Why not do both, though?",
+     "vi": "Mình đồng ý là công ty quan trọng hơn. Nhưng sao không làm cả hai?"
+    },
+    {
+     "speaker": "Sam",
+     "en": "Fair enough. As long as it doesn't distract from the bigger issues.",
+     "vi": "Cũng có lý. Miễn là nó không làm người ta quên vấn đề lớn hơn."
+    },
+    {
+     "speaker": "Vy",
+     "en": "Exactly. Public pressure on both sides is what really works.",
+     "vi": "Chính xác. Áp lực từ công chúng lên cả hai phía mới thực sự hiệu quả."
+    }
+   ]
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "shopping-return",
+   "title": "Đổi trả hàng ở cửa hàng",
+   "emoji": "🛍️",
+   "level": "Beginner",
+   "role": "a patient shop assistant at a clothing store",
+   "setting": "The learner bought a shirt yesterday that is the wrong size and wants to exchange it or get a refund. They have the receipt.",
+   "mission": [
+    "Giải thích vấn đề về cỡ áo",
+    "Hỏi đổi cỡ khác",
+    "Hỏi về việc hoàn tiền nếu hết hàng"
+   ],
+   "opening_en": "Hi there! How can I help you today?",
+   "opening_vi": "Chào bạn! Hôm nay tôi giúp gì được cho bạn?",
+   "position": 6
+  },
+  {
+   "id": "directions",
+   "title": "Hỏi đường ở thành phố lạ",
+   "emoji": "🧭",
+   "level": "Beginner",
+   "role": "a friendly local in Sydney who knows the city well",
+   "setting": "The learner is a tourist looking for the train station and a good place to eat nearby.",
+   "mission": [
+    "Hỏi đường tới ga tàu",
+    "Hỏi mất bao lâu đi bộ",
+    "Xin gợi ý một quán ăn gần đó"
+   ],
+   "opening_en": "You look a little lost. Can I help you find something?",
+   "opening_vi": "Trông bạn có vẻ lạc đường. Tôi giúp bạn tìm chỗ nào được không?",
+   "position": 7
+  },
+  {
+   "id": "airport-checkin",
+   "title": "Làm thủ tục sân bay",
+   "emoji": "✈️",
+   "level": "Intermediate",
+   "role": "an airline check-in agent at Tan Son Nhat airport",
+   "setting": "The learner is checking in for an international flight. Their bag is two kilos overweight.",
+   "mission": [
+    "Đưa hộ chiếu và nói điểm đến",
+    "Xử lý hành lý quá cân",
+    "Chọn ghế cạnh cửa sổ"
+   ],
+   "opening_en": "Good morning. May I see your passport and booking, please?",
+   "opening_vi": "Chào buổi sáng. Cho tôi xem hộ chiếu và mã đặt chỗ được không?",
+   "position": 8
+  },
+  {
+   "id": "roommate",
+   "title": "Thương lượng với bạn cùng phòng",
+   "emoji": "🏠",
+   "level": "Intermediate",
+   "role": "Jake, a relaxed roommate who often forgets chores",
+   "setting": "The learner shares an apartment with Jake and wants to agree on a fair cleaning schedule without starting a fight.",
+   "mission": [
+    "Nêu vấn đề một cách lịch sự",
+    "Đề xuất lịch dọn dẹp",
+    "Đi đến thỏa thuận cả hai cùng đồng ý"
+   ],
+   "opening_en": "Hey! You wanted to talk about something?",
+   "opening_vi": "Ê! Cậu muốn nói chuyện gì à?",
+   "position": 9
+  },
+  {
+   "id": "ielts-part2",
+   "title": "Luyện nói IELTS Part 2-3",
+   "emoji": "🎓",
+   "level": "Advanced",
+   "role": "a professional IELTS speaking examiner, calm and neutral",
+   "setting": "An IELTS speaking test. Give a Part 2 cue card about 'a skill you learned recently', let the learner speak, then ask two or three Part 3 follow-up questions about learning and technology.",
+   "mission": [
+    "Nói liền mạch 1-2 phút theo cue card",
+    "Dùng ví dụ cụ thể",
+    "Trả lời câu hỏi mở rộng có lập luận"
+   ],
+   "opening_en": "Good afternoon. In this part, I'd like you to describe a skill you learned recently. You have one minute to prepare. Tell me when you're ready.",
+   "opening_vi": "Chào bạn. Ở phần này, hãy mô tả một kỹ năng bạn học được gần đây. Bạn có một phút chuẩn bị. Sẵn sàng thì báo tôi nhé.",
+   "position": 10
+  },
+  {
+   "id": "salary-negotiation",
+   "title": "Thương lượng lương",
+   "emoji": "💰",
+   "level": "Advanced",
+   "role": "Ms. Chen, an HR manager who wants to hire the learner but has a limited budget",
+   "setting": "The learner has received a job offer and wants a higher salary or better benefits, while staying polite and professional.",
+   "mission": [
+    "Cảm ơn và thể hiện sự hào hứng",
+    "Đưa ra mức lương mong muốn kèm lý do",
+    "Thương lượng phúc lợi thay thế nếu lương không tăng được"
+   ],
+   "opening_en": "Thank you for coming in. We're very happy to offer you the position. Do you have any questions about the offer?",
+   "opening_vi": "Cảm ơn bạn đã đến. Chúng tôi rất vui được mời bạn vào vị trí này. Bạn có câu hỏi gì về đề nghị không?",
+   "position": 11
+  }
+ ]
+}
