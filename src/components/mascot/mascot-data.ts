@@ -1,6 +1,19 @@
 export type MascotMood = "idle" | "wave" | "happy" | "sad" | "listening" | "thinking" | "talking";
 
-export type MascotConfig = { skin: string; accessory: string };
+/** Miu wears one fur and up to one accessory in each slot, so pieces combine into an outfit. */
+export const ACCESSORY_SLOTS = ["head", "face", "neck"] as const;
+export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number];
+export type MascotConfig = { skin: string } & Record<AccessorySlot, string>;
+
+export const NO_OUTFIT: MascotConfig = { skin: "default", head: "none", face: "none", neck: "none" };
+
+/** Which slot each accessory is worn in (shop items and the seasonal ones). */
+export const ACCESSORY_SLOT: Record<string, AccessorySlot> = {
+  bow: "head", flower: "head", cap: "head", headphones: "head", crown: "head", beret: "head", party: "head", halo: "head", starclip: "head",
+  santa: "head", witch: "head", mai: "head", wreath: "head", hearts: "head",
+  glasses: "face", sunglasses: "face", starshades: "face", monocle: "face", cheekhearts: "face",
+  scarf: "neck", bowtie: "neck", pearls: "neck", lei: "neck",
+};
 
 export type Skin = {
   /** Fur base, its lit top and its shaded edge (for the glossy gradient). */
@@ -87,9 +100,17 @@ export const SKINS: Record<string, Skin> = {
 };
 
 export function parseMascotConfig(value: unknown): MascotConfig {
-  const v = (value ?? {}) as Partial<MascotConfig>;
-  return {
+  const v = (value ?? {}) as Partial<Record<string, unknown>>;
+  const str = (x: unknown, slot: AccessorySlot) => (typeof x === "string" && (x === "none" || ACCESSORY_SLOT[x] === slot) ? x : "none");
+  const config: MascotConfig = {
     skin: typeof v.skin === "string" ? v.skin : "default",
-    accessory: typeof v.accessory === "string" ? v.accessory : "none",
+    head: str(v.head, "head"),
+    face: str(v.face, "face"),
+    neck: str(v.neck, "neck"),
   };
+  // Older saves kept a single `accessory`: move it into its slot.
+  if (typeof v.accessory === "string" && ACCESSORY_SLOT[v.accessory] && config[ACCESSORY_SLOT[v.accessory]] === "none") {
+    config[ACCESSORY_SLOT[v.accessory]] = v.accessory;
+  }
+  return config;
 }

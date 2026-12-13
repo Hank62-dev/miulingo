@@ -125,6 +125,156 @@ export function Accessory({ id, line }: { id: string; line: string }) {
           <path d="M-24 6 L-26 -8" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
         </g>
       );
+    // ---- Head ----
+    case "beret":
+      return (
+        <g transform="translate(98 56) rotate(-10) scale(0.8)">
+          <path d="M-58 8 C -62 -14, -22 -32, 14 -30 C 50 -28, 68 -10, 60 6 C 40 16, -36 18, -58 8 Z" fill="#e64980" {...s} />
+          <path d="M-40 -8 C -28 -20, -10 -24, 8 -25" stroke="#fff" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.45" />
+          <path d="M-56 8 C -32 18, 38 16, 60 6 L 58 15 C 36 25, -30 27, -55 17 Z" fill="#a61e57" {...s} />
+          <path d="M14 -30 L 16 -40" stroke={line} strokeWidth="5" strokeLinecap="round" />
+        </g>
+      );
+    case "party": {
+      // A striped cone: each stripe is the slice of the cone between two heights.
+      const H = 60, B = 22;
+      const at = (y: number) => B * (1 - y / H);
+      const band = (y1: number, y2: number) => `M${-at(y1)} ${-y1} L${at(y1)} ${-y1} L${at(y2)} ${-y2} L${-at(y2)} ${-y2} Z`;
+      return (
+        <g transform="translate(116 50) rotate(14)">
+          <path d={`M${-B} 0 L0 ${-H} L${B} 0 Z`} fill="#ff8fbf" {...s} />
+          {[
+            [8, 18],
+            [28, 38],
+            [46, 54],
+          ].map(([a, b]) => (
+            <path key={a} d={band(a, b)} fill={GOLD} />
+          ))}
+          <path d={`M${-B} 0 L0 ${-H} L${B} 0 Z`} fill="none" {...s} />
+          <path d={`M${-B - 4} 2 Q 0 10 ${B + 4} 2 Q 0 -4 ${-B - 4} 2 Z`} fill="#fff" {...s} strokeWidth={2.5} />
+          <circle cx="0" cy={-H - 4} r="7" fill="#7cc8ff" {...s} strokeWidth={2.5} />
+          <circle cx="-2" cy={-H - 6} r="2" fill="#fff" />
+        </g>
+      );
+    }
+    case "halo":
+      return (
+        <g>
+          <ellipse cx="100" cy="22" rx="38" ry="8.5" fill="none" stroke={line} strokeWidth="10" />
+          <ellipse cx="100" cy="22" rx="38" ry="8.5" fill="none" stroke={GOLD} strokeWidth="6" />
+          <path d="M72 17 Q 86 13 98 13" stroke="#fff6c8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <path d={starPath(148, 10, 7)} fill="#fff6c8" stroke={line} strokeWidth="1.8" />
+          <path d={starPath(54, 32, 5)} fill="#fff6c8" stroke={line} strokeWidth="1.6" />
+        </g>
+      );
+    case "starclip":
+      return (
+        <g transform="translate(60 54) rotate(-16)">
+          <path d={starPath(0, 0, 15, 5, 0.48)} fill={GOLD} {...s} strokeWidth={2.6} />
+          <path d="M-4 -5 L -1 -9" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
+          <path d={starPath(20, -12, 8, 5, 0.48)} fill="#ff8fbf" {...s} strokeWidth={2.2} />
+        </g>
+      );
+    // ---- Face ----
+    case "starshades":
+      return (
+        <g>
+          {[EYE_L, EYE_R].map((e) => (
+            <g key={e.x}>
+              <path d={starPath(e.x, e.y + 1, 25, 5, 0.55)} fill="#8f3fae" fillOpacity="0.72" {...s} strokeWidth={3.2} />
+              <path d={`M${e.x - 9} ${e.y - 7} L ${e.x - 3} ${e.y - 12}`} stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.85" />
+            </g>
+          ))}
+          <path d={`M${EYE_L.x + 16} ${EYE_L.y - 4} Q100 ${EYE_L.y - 11} ${EYE_R.x - 16} ${EYE_R.y - 4}`} fill="none" stroke={line} strokeWidth="4" strokeLinecap="round" />
+        </g>
+      );
+    case "monocle":
+      return (
+        <g>
+          <path d={`M${EYE_R.x + 14} ${EYE_R.y + 16} C ${EYE_R.x + 26} ${EYE_R.y + 40}, ${EYE_R.x + 10} ${EYE_R.y + 52}, ${EYE_R.x + 22} ${EYE_R.y + 70}`} fill="none" stroke={GOLD_DARK} strokeWidth="2.5" strokeDasharray="1 5" strokeLinecap="round" />
+          <circle cx={EYE_R.x} cy={EYE_R.y} r="21" fill="#ffffff" fillOpacity="0.2" stroke={line} strokeWidth="9" />
+          <circle cx={EYE_R.x} cy={EYE_R.y} r="21" fill="none" stroke={GOLD} strokeWidth="5" />
+          <path d={`M${EYE_R.x - 12} ${EYE_R.y - 10} Q${EYE_R.x - 6} ${EYE_R.y - 16} ${EYE_R.x + 2} ${EYE_R.y - 16}`} stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.85" />
+        </g>
+      );
+    case "cheekhearts":
+      return (
+        <g>
+          {[
+            [52, 118, -16],
+            [150, 118, 16],
+          ].map(([x, y, r]) => (
+            <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}>
+              <path d={heartPath(0, 0, 1.25)} fill="#ff4d6d" {...s} strokeWidth={2.2} />
+              <circle cx="-4" cy="3" r="1.8" fill="#fff" opacity="0.85" />
+            </g>
+          ))}
+          <path d={starPath(38, 104, 4)} fill="#fff6c8" stroke={line} strokeWidth="1.4" />
+          <path d={starPath(164, 104, 4)} fill="#fff6c8" stroke={line} strokeWidth="1.4" />
+        </g>
+      );
+    // ---- Neck ----
+    case "scarf":
+      return (
+        <g transform="translate(0 9)">
+          <path d="M120 160 C 122 176, 120 190, 124 204 L 142 198 C 138 184, 140 170, 138 156 Z" fill="#ff6f9f" {...s} />
+          {[126, 132, 138].map((x) => (
+            <path key={x} d={`M${x} ${202 - (x - 126) * 0.35} l 1 7`} stroke={line} strokeWidth="2.5" strokeLinecap="round" />
+          ))}
+          <path d="M46 138 C 70 160, 130 162, 156 138 L 160 156 C 132 182, 68 180, 42 156 Z" fill="#ff8fbf" {...s} />
+          {[60, 80, 100, 120, 140].map((x) => (
+            <path key={x} d={`M${x} ${150 + (x === 60 || x === 140 ? 0 : 5)} q 3 6 0 12`} stroke="#ff5c9a" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          ))}
+          <path d="M60 146 C 74 154, 90 157, 104 157" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.5" />
+        </g>
+      );
+    case "bowtie":
+      return (
+        <g transform="translate(97 164) rotate(4) scale(1.15)">
+          <path d="M-4 -3 C -14 -16, -30 -14, -30 0 C -30 14, -14 16, -4 3 Z" fill="#2b1d33" {...s} />
+          <path d="M4 -3 C 14 -16, 30 -14, 30 0 C 30 14, 14 16, 4 3 Z" fill="#2b1d33" {...s} />
+          <path d="M-24 -6 C -20 -9, -14 -9, -10 -6" stroke="#ff8fbf" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <path d="M24 -6 C 20 -9, 14 -9, 10 -6" stroke="#ff8fbf" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <rect x="-7" y="-8" width="14" height="16" rx="5" fill="#45304f" {...s} />
+        </g>
+      );
+    case "pearls": {
+      // Pearls hung along a curve under the collar, with a heart pendant.
+      const pts = Array.from({ length: 13 }, (_, i) => {
+        const t = i / 12;
+        return [(1 - t) ** 2 * 52 + 2 * (1 - t) * t * 98 + t * t * 150, (1 - t) ** 2 * 146 + 2 * (1 - t) * t * 196 + t * t * 146];
+      });
+      return (
+        <g>
+          {pts.map(([x, y], i) => (
+            <g key={i}>
+              <circle cx={x} cy={y} r="5" fill="#fffaf2" stroke={line} strokeWidth="1.8" />
+              <circle cx={x - 1.5} cy={y - 1.5} r="1.6" fill="#fff" />
+            </g>
+          ))}
+          <path d={heartPath(100, 178, 1.3)} fill="#ff4d8d" {...s} strokeWidth={2.2} />
+        </g>
+      );
+    }
+    case "lei": {
+      const pts = Array.from({ length: 9 }, (_, i) => {
+        const t = i / 8;
+        return [(1 - t) ** 2 * 50 + 2 * (1 - t) * t * 98 + t * t * 152, (1 - t) ** 2 * 140 + 2 * (1 - t) * t * 180 + t * t * 140];
+      });
+      const colors = ["#ff8fbf", "#ffd23f", "#ffffff"];
+      return (
+        <g transform="translate(0 9)">
+          {pts.map(([x, y], i) => (
+            <g key={i} transform={`translate(${x} ${y}) rotate(${i * 23})`}>
+              {[0, 72, 144, 216, 288].map((a) => (
+                <ellipse key={a} cx="0" cy="-6.5" rx="5.5" ry="7" transform={`rotate(${a})`} fill={colors[i % 3]} stroke={line} strokeWidth="2" />
+              ))}
+              <circle r="3.2" fill={i % 3 === 1 ? "#ff8a00" : GOLD} stroke={line} strokeWidth="1.5" />
+            </g>
+          ))}
+        </g>
+      );
+    }
     // ---- Seasonal accessories (worn automatically during holidays) ----
     case "santa":
       return (
@@ -191,6 +341,21 @@ export function Accessory({ id, line }: { id: string; line: string }) {
   }
 }
 
+/** A star with `n` points around (x, y); `inner` is the inner radius as a share of `r`. */
+function starPath(x: number, y: number, r: number, n = 4, inner = 0.38) {
+  const pts = Array.from({ length: n * 2 }, (_, i) => {
+    const a = (Math.PI * i) / n - Math.PI / 2;
+    const rr = i % 2 ? r * inner : r;
+    return `${(x + rr * Math.cos(a)).toFixed(1)} ${(y + rr * Math.sin(a)).toFixed(1)}`;
+  });
+  return `M${pts.join(" L")} Z`;
+}
+
+/** A heart whose notch is at (x, y). */
+function heartPath(x: number, y: number, k = 1) {
+  return `M${x} ${y} c ${-1.5 * k} ${-5 * k} ${-9 * k} ${-5 * k} ${-9 * k} ${k} c 0 ${4 * k} ${6 * k} ${7 * k} ${9 * k} ${10 * k} c ${3 * k} ${-3 * k} ${9 * k} ${-6 * k} ${9 * k} ${-10 * k} c 0 ${-6 * k} ${-7.5 * k} ${-6 * k} ${-9 * k} ${-1 * k} z`;
+}
+
 /** Where each accessory sits in the mascot's coordinate space — used to frame it as a shop icon. */
 const ICON_BOX: Record<string, string> = {
   bow: "104 8 72 72",
@@ -200,6 +365,22 @@ const ICON_BOX: Record<string, string> = {
   cap: "38 10 152 60",
   headphones: "6 20 188 112",
   crown: "60 -6 80 64",
+  beret: "44 20 110 56",
+  party: "84 -26 68 84",
+  halo: "52 2 100 34",
+  starclip: "36 26 56 48",
+  starshades: "40 68 120 64",
+  monocle: "96 70 64 106",
+  cheekhearts: "32 96 136 40",
+  scarf: "36 136 130 88",
+  bowtie: "58 140 78 50",
+  pearls: "40 134 122 64",
+  lei: "36 132 130 72",
+  santa: "36 -10 140 84",
+  witch: "24 -32 152 74",
+  mai: "100 10 74 58",
+  wreath: "34 14 132 52",
+  hearts: "38 6 124 58",
 };
 
 /** A shop icon: the accessory itself, or the cat's face in that fur colour. */

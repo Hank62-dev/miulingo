@@ -6,6 +6,6 @@ export const metadata: Metadata = { title: "Cửa hàng" };
 
 export default async function ShopPage() {
   const supabase = await createClient();
-  const { data } = await supabase.from("shop_items").select("id, name, description, category, price, emoji").order("sort_order");
+  const { data } = await supabase.from("shop_items").select("id, name, description, category, slot, price, emoji").order("sort_order");
   return <ShopView items={(data ?? []) as ShopItem[]} />;
 }

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { AnimatePresence, motion, type Transition } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { DEFAULT_ART, SKINS, type MascotArt, type MascotConfig, type MascotMood } from "./mascot-data";
+import { ACCESSORY_SLOT, DEFAULT_ART, NO_OUTFIT, SKINS, type MascotArt, type MascotConfig, type MascotMood } from "./mascot-data";
 import { Accessory, EYE_L, EYE_R } from "./accessories";
 import { useSeason } from "@/components/season/season";
 
@@ -16,6 +16,8 @@ type Props = {
   message?: string | null;
   bubbleSide?: "left" | "right" | "top";
   className?: string;
+  /** Draw the soft shadow under the feet (off where the scene lights the floor itself). */
+  groundShadow?: boolean;
   /** Wear the holiday accessory when nothing is equipped (default true). */
   seasonal?: boolean;
 };
@@ -32,8 +34,11 @@ const MOOD_LABEL: Record<MascotMood, string> = {
 
 // Accessories are drawn in the old 200×220 head space; map them onto the illustration's eyes.
 function accessoryTransform(art: MascotArt) {
-  const k = (art.eyeR.x - art.eyeL.x) / (EYE_R.x - EYE_L.x);
-  return `translate(${art.eyeL.x - EYE_L.x * k} ${art.eyeL.y - EYE_L.y * k}) scale(${k})`;
+  // Follow the eyes, including the tilt of the head, so hats and glasses sit straight on it.
+  const dx = art.eyeR.x - art.eyeL.x, dy = art.eyeR.y - art.eyeL.y;
+  const k = Math.hypot(dx, dy) / (EYE_R.x - EYE_L.x);
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+  return `translate(${art.eyeL.x} ${art.eyeL.y}) rotate(${deg.toFixed(2)}) scale(${k.toFixed(4)}) translate(${-EYE_L.x} ${-EYE_L.y})`;
 }
 const LINE = "#4a2340";
 
@@ -58,14 +63,16 @@ function transitionFor(mood: MascotMood): Transition {
  * Framer Motion: squash-and-stretch per mood, little effects, accessories
  * layered on top and fur colours applied as filters.
  */
-export function Mascot({ mood = "idle", config = { skin: "default", accessory: "none" }, size = 160, message, bubbleSide = "top", className, seasonal = true }: Props) {
+export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message, bubbleSide = "top", className, seasonal = true, groundShadow = true }: Props) {
   const skin = SKINS[config.skin] ?? SKINS.default;
   const art = skin.art ?? DEFAULT_ART;
   // Fur with its own illustration needs no recolouring filter.
   const furFilter = skin.art ? undefined : skin.filter;
   const season = useSeason();
-  const accessory =
-    config.accessory !== "none" ? config.accessory : mood === "listening" ? "headphones" : seasonal && season ? season.accessory : "none";
+  const worn = { head: config.head, face: config.face, neck: config.neck };
+  // Nothing on? Put on the holiday piece; headphones go on while Miu listens.
+  if (worn.head === "none" && worn.face === "none" && worn.neck === "none" && seasonal && season) worn[ACCESSORY_SLOT[season.accessory] ?? "head"] = season.accessory;
+  if (mood === "listening" && worn.head === "none") worn.head = "headphones";
   const height = size * 1.1;
 
   return (
@@ -93,12 +100,12 @@ export function Mascot({ mood = "idle", config = { skin: "default", accessory: "
       </AnimatePresence>
 
       {/* soft ground shadow */}
-      <motion.span
+      {groundShadow && <motion.span
         aria-hidden
         className="absolute bottom-0 left-1/2 h-[6%] w-[55%] -translate-x-1/2 rounded-[50%] bg-black/15 blur-[2px]"
         animate={mood === "happy" ? { scaleX: [1, 0.7, 1, 0.85, 1], opacity: [1, 0.5, 1, 0.7, 1] } : { scaleX: 1, opacity: 1 }}
         transition={transitionFor(mood)}
-      />
+      />}
 
       <motion.div
         className="relative h-full"
@@ -121,7 +128,10 @@ export function Mascot({ mood = "idle", config = { skin: "default", accessory: "
         />
         <svg viewBox={`0 0 ${art.w} ${art.h}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
           <g transform={accessoryTransform(art)}>
-            <Accessory id={accessory} line={LINE} />
+            {/* neck under head pieces, glasses on top */}
+            <Accessory id={worn.neck} line={LINE} />
+            <Accessory id={worn.head} line={LINE} />
+            <Accessory id={worn.face} line={LINE} />
           </g>
           <MoodEffects mood={mood} art={art} />
         </svg>

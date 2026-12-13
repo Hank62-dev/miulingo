@@ -230,6 +230,7 @@ export type Database = {
           id: string;
           name: string;
           price: number;
+          slot: string | null;
           sort_order: number;
         },
         {
@@ -239,6 +240,7 @@ export type Database = {
           id: string;
           name: string;
           price: number;
+          slot?: string | null;
           sort_order?: number;
         }
       >;
@@ -353,9 +355,9 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
-      buy_item: { Args: { p_item_id: string }; Returns: Json };
+      buy_items: { Args: { p_item_ids: string[] }; Returns: Json };
       consume_ai_quota: { Args: { p_daily_limit?: number }; Returns: number };
-      equip_item: { Args: { p_item_id: string; p_slot: string }; Returns: Json };
+      save_outfit: { Args: { p_skin: string; p_head: string; p_face: string; p_neck: string }; Returns: Json };
       home_summary: { Args: never; Returns: Json };
       admin_lock: { Args: never; Returns: undefined };
       admin_unlock: { Args: { passcode: string }; Returns: string | null };

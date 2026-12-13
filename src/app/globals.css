@@ -527,3 +527,52 @@ html[data-skin="glass"] .card-flat {
   --skin-bg: radial-gradient(circle at 100% 0%, #4a1f22 0, transparent 40%), radial-gradient(circle at 0% 100%, #3d1430 0, transparent 40%);
   color-scheme: dark;
 }
+
+/* ---- Shop runway: a night stage lit by spotlights from above ---- */
+.stage {
+  background:
+    radial-gradient(90% 60% at 50% 0%, #5a1a4c 0%, transparent 70%),
+    linear-gradient(to bottom, #2b0c28 0%, #1d0819 62%, #12050f 100%);
+}
+.stage-beam {
+  position: absolute;
+  top: -6%;
+  left: 50%;
+  height: 100%;
+  width: var(--w, 46%);
+  transform-origin: 50% 0;
+  transform: translateX(-50%) rotate(var(--from, 0deg));
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+  background: linear-gradient(to bottom, var(--c, rgba(255, 240, 248, 0.6)), transparent 92%);
+  filter: blur(5px);
+  mix-blend-mode: screen;
+  animation: stage-sway var(--t, 8s) ease-in-out infinite alternate;
+}
+@keyframes stage-sway {
+  to {
+    transform: translateX(-50%) rotate(var(--to, 0deg));
+  }
+}
+.stage-dust {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, rgba(255, 230, 245, 0.8), transparent),
+    radial-gradient(1px 1px at 70% 60%, rgba(255, 230, 245, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 45% 80%, rgba(255, 210, 235, 0.6), transparent),
+    radial-gradient(1px 1px at 85% 20%, rgba(255, 255, 255, 0.7), transparent);
+  background-size: 140px 160px;
+  animation: stage-dust 18s linear infinite;
+}
+@keyframes stage-dust {
+  to {
+    background-position: 0 -320px;
+  }
+}
+.stage-reflect {
+  -webkit-box-reflect: below -2px linear-gradient(transparent 72%, rgba(255, 255, 255, 0.22));
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-beam,
+  .stage-dust {
+    animation: none;
+  }
+}
