@@ -97,7 +97,10 @@ function ConfirmDialog({ pending, onClose }: { pending: Pending | null; onClose:
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          onPointerDown={(e) => e.target === e.currentTarget && onClose(false)}
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget) onClose(false);
+          }}
         >
           <motion.div
             role="alertdialog"

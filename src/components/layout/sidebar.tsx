@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useState } from "react";
 import { BookOpen, Clapperboard, Home, LayoutGrid, LogOut, MessageCircleHeart, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
@@ -191,6 +191,7 @@ export function MobileNav() {
   const confirmSignOut = useConfirmSignOut();
   const isAdmin = useUser()?.isAdmin ?? false;
   const [open, setOpen] = useState(false);
+  const sheetDrag = useDragControls();
   const muted = useUserStore((s) => s.muted);
   const toggleMuted = useUserStore((s) => s.toggleMuted);
   const moreActive = MORE_ITEMS.some((m) => pathname === m.href || pathname.startsWith(m.href + "/"));
@@ -244,11 +245,20 @@ export function MobileNav() {
               exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 420, damping: 38 }}
               drag="y"
+              // Only the grab handle drags the sheet, so swipes inside it (and in dialogs opened from it) scroll normally.
+              dragListener={false}
+              dragControls={sheetDrag}
               dragConstraints={{ top: 0, bottom: 0 }}
               dragElastic={{ top: 0, bottom: 0.6 }}
               onDragEnd={(_, info) => info.offset.y > 80 && setOpen(false)}
             >
-              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line/20" />
+              <div
+                className="-mx-4 -mt-3 mb-1 flex cursor-grab touch-none justify-center pb-2 pt-3 active:cursor-grabbing"
+                onPointerDown={(e) => sheetDrag.start(e)}
+                aria-hidden
+              >
+                <span className="h-1.5 w-12 rounded-full bg-muted/40" />
+              </div>
               <div className="flex items-center justify-between">
                 <p className="font-display text-lg font-extrabold">Thêm</p>
                 <button

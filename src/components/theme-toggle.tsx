@@ -108,7 +108,12 @@ function ThemeGallery({ open, onClose }: { open: boolean; onClose: () => void })
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onPointerDown={(e) => e.target === e.currentTarget && onClose()}
+          // React events bubble through portals: stop them here so a parent (the "Thêm" sheet,
+          // which drags to close) never steals the swipe meant to scroll this gallery.
+          onPointerDown={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget) onClose();
+          }}
         >
           <motion.div
             ref={panel}
@@ -119,7 +124,7 @@ function ThemeGallery({ open, onClose }: { open: boolean; onClose: () => void })
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 36 }}
-            className="max-h-[88dvh] w-full overflow-y-auto rounded-t-[1.75rem] border-2 border-b-0 border-line bg-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-3xl sm:rounded-[1.75rem] sm:border-b-2 sm:p-6"
+            className="max-h-[88dvh] w-full touch-pan-y overflow-y-auto overscroll-contain rounded-t-[1.75rem] border-2 border-b-0 border-line bg-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-3xl sm:rounded-[1.75rem] sm:border-b-2 sm:p-6"
           >
             <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-muted/40 sm:hidden" aria-hidden />
             <div className="flex items-start justify-between gap-3">
