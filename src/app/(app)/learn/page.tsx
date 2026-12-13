@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CircleCheck, Library, NotebookPen, RotateCcw } from "lucide-react";
+import { ArrowRight, BookOpen, CircleCheck, GraduationCap, Library, NotebookPen, RotateCcw } from "lucide-react";
 import { DeckIcon } from "@/components/ui/icons";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { nowIso } from "@/lib/data";
@@ -16,8 +16,15 @@ const LEVEL_ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 } as Record<stri
 
 export default async function LearnPage() {
   const [user, supabase] = await Promise.all([getUser(), createClient()]);
-  const [{ data: decks }, { data: progress }, { count: savedCount }] = await Promise.all([
-    supabase.from("decks").select("id, slug, title, description, emoji, level, vocabularies(id, image_url)").order("created_at"),
+  const [{ data: decks }, { count: lessonCount }, { data: progress }, { count: savedCount }] = await Promise.all([
+    // Admins can read drafts through RLS; the learner view shows only published decks and the learner's own.
+    supabase
+      .from("decks")
+      .select("id, slug, title, description, emoji, level, topic, position, vocabularies(id, image_url)")
+      .or(`is_public.eq.true,created_by.eq.${user!.id}`)
+      .order("position")
+      .order("created_at"),
+    supabase.from("lessons").select("id", { count: "exact", head: true }).eq("is_public", true),
     supabase.from("user_vocab_progress").select("vocab_id, status, next_review_at").eq("user_id", user!.id),
     supabase.from("notebook_words").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
   ]);
@@ -25,7 +32,9 @@ export default async function LearnPage() {
   const now = nowIso();
   const byVocab = new Map((progress ?? []).map((p) => [p.vocab_id, p]));
   const due = (progress ?? []).filter((p) => p.next_review_at <= now).length;
-  const sorted = [...(decks ?? [])].sort((a, b) => (LEVEL_ORDER[a.level] ?? 9) - (LEVEL_ORDER[b.level] ?? 9));
+  const sorted = [...(decks ?? [])].sort((a, b) => (LEVEL_ORDER[a.level] ?? 9) - (LEVEL_ORDER[b.level] ?? 9) || a.position - b.position);
+  // Libraries ordered by size, so the richest shelves come first.
+  const topics = [...new Set(sorted.map((d) => d.topic))].sort((a, b) => sorted.filter((d) => d.topic === b).length - sorted.filter((d) => d.topic === a).length);
   const wordTotal = sorted.reduce((n, d) => n + (d.vocabularies?.length ?? 0), 0);
   const learnedTotal = sorted.reduce((n, d) => n + (d.vocabularies ?? []).filter((w) => byVocab.has(w.id)).length, 0);
 
@@ -76,57 +85,82 @@ export default async function LearnPage() {
         </Link>
       )}
 
-      <h2 className="font-display text-xl font-extrabold">Các bộ từ</h2>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {sorted.map((deck, i) => {
-          const tint = tintAt(i);
-          const words = deck.vocabularies ?? [];
-          const learned = words.filter((w) => byVocab.has(w.id)).length;
-          const mastered = words.filter((w) => byVocab.get(w.id)?.status === "mastered").length;
-          return (
-            <Link
-              key={deck.id}
-              href={`/learn/${deck.slug}`}
-              className={cn("card group flex flex-col overflow-hidden transition-transform hover:-translate-y-1 hover:shadow-brut-lg", tint.card)}
-            >
-              <div className={cn("bg-dots relative flex h-36 items-center justify-center gap-1 overflow-hidden border-b-2 border-line", tint.art)}>
-                {words.slice(0, 4).map((w, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={w.id}
-                    src={w.image_url ?? ""}
-                    alt=""
-                    className="h-16 w-16 drop-shadow-[2px_3px_0_rgba(0,0,0,0.15)] transition-transform duration-300 group-hover:-translate-y-1"
-                    style={{ rotate: `${(i - 1.5) * 8}deg`, transitionDelay: `${i * 40}ms` }}
-                  />
-                ))}
-                <span className="absolute left-3 top-3 grid h-10 w-10 place-items-center rounded-full border-2 border-line bg-surface text-pink shadow-brut-sm" aria-hidden>
-                  <DeckIcon id={deck.slug} />
-                </span>
-                {words.length > 0 && learned === words.length && (
-                  <span className="chip absolute right-3 top-3 bg-success text-xs text-white">Hoàn thành</span>
-                )}
-              </div>
-              <div className="flex flex-1 flex-col p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-display text-lg font-extrabold leading-tight">{deck.title}</h2>
-                  <LevelBadge level={deck.level} />
-                </div>
-                <p className="mt-1.5 flex-1 text-sm text-ink-soft">{deck.description}</p>
-                <div className="mt-4">
-                  <div className="mb-1.5 flex justify-between text-xs font-bold text-ink-soft">
-                    <span>
-                      {learned}/{words.length} từ đã học
-                    </span>
-                    {mastered > 0 && <span className="text-success">{mastered} thuộc lòng</span>}
-                  </div>
-                  <ProgressBar value={words.length ? learned / words.length : 0} className="h-3" label={`Tiến độ ${deck.title}`} />
-                </div>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
+      <Link href="/learn/lessons" className="group flex items-center gap-4 border-y-2 border-line/10 py-4">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-line bg-[#ece4ff] text-[#7a5cf0] dark:bg-[#2a2440] dark:text-[#b7a3ff]">
+          <GraduationCap className="h-6 w-6" strokeWidth={2.4} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg font-extrabold group-hover:text-pink">Bài giảng</span>
+          <span className="block text-sm font-semibold text-ink-soft">{lessonCount ?? 0} bài ngữ pháp, phát âm và giao tiếp ngắn gọn</span>
+        </span>
+        <ArrowRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1" />
+      </Link>
+
+      {/* One swipeable shelf per library topic */}
+      {topics.map((topic) => {
+        const list = sorted.filter((d) => d.topic === topic);
+        return (
+          <section key={topic}>
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-display text-xl font-extrabold tracking-tight">{topic}</h2>
+              <span className="text-sm font-bold text-muted">{list.length} bộ</span>
+            </div>
+            <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
+              {list.map((deck) => {
+                const tint = tintAt(sorted.indexOf(deck));
+                const words = deck.vocabularies ?? [];
+                const learned = words.filter((w) => byVocab.has(w.id)).length;
+                const pics = words.filter((w) => w.image_url).slice(0, 4);
+                return (
+                  <Link
+                    key={deck.id}
+                    href={`/learn/${deck.slug}`}
+                    className={cn("key-3d group flex w-[72%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.4rem] sm:w-auto", tint.card)}
+                  >
+                    <div className={cn("relative flex h-28 items-center justify-center gap-1 overflow-hidden border-b-2 border-line", tint.art)}>
+                      {pics.length ? (
+                        pics.map((w, i) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            key={w.id}
+                            src={w.image_url ?? ""}
+                            alt=""
+                            className="h-14 w-14 drop-shadow-[2px_3px_0_rgba(0,0,0,0.15)] transition-transform duration-300 group-hover:-translate-y-1"
+                            style={{ rotate: `${(i - 1.5) * 8}deg` }}
+                          />
+                        ))
+                      ) : (
+                        <span className="text-5xl transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6" aria-hidden>
+                          {deck.emoji || "📚"}
+                        </span>
+                      )}
+                      {pics.length > 0 && (
+                        <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full border-2 border-line bg-surface text-pink" aria-hidden>
+                          <DeckIcon id={deck.slug} />
+                        </span>
+                      )}
+                      {words.length > 0 && learned === words.length && <span className="chip absolute right-3 top-3 bg-success text-xs text-white">Xong</span>}
+                    </div>
+                    <div className="flex flex-1 flex-col p-4">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-display text-[17px] font-extrabold leading-tight">{deck.title}</h3>
+                        <LevelBadge level={deck.level} />
+                      </div>
+                      {deck.description && <p className="mt-1 line-clamp-2 flex-1 text-sm text-ink-soft">{deck.description}</p>}
+                      <div className="mt-3">
+                        <div className="mb-1 text-xs font-bold text-ink-soft">
+                          {learned}/{words.length} từ đã học
+                        </div>
+                        <ProgressBar value={words.length ? learned / words.length : 0} className="h-2.5" label={`Tiến độ ${deck.title}`} />
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }

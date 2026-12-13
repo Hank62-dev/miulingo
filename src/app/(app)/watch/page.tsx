@@ -21,6 +21,8 @@ export default async function WatchPage() {
     supabase
       .from("videos")
       .select("id, slug, title, description, level, category, source, youtube_id, thumbnail_url, cover_emoji, subtitles, created_by")
+      // Admin drafts stay out of the learner library.
+      .or(`is_public.eq.true,created_by.eq.${user!.id}`)
       .order("created_at"),
     supabase.from("video_progress").select("video_id, watched_lines, best_dictation, completed_at").eq("user_id", user!.id),
   ]);

@@ -22,6 +22,8 @@ type JsonOpts = {
   contents: Parameters<GoogleGenAI["models"]["generateContent"]>[0]["contents"];
   schema: Record<string, unknown>;
   temperature?: number;
+  /** Per-attempt timeout for long jobs such as analysing an uploaded file. */
+  timeoutMs?: number;
 };
 
 async function callJson<T>(model: string, opts: JsonOpts, timeoutMs: number): Promise<T> {
@@ -47,12 +49,12 @@ async function callJson<T>(model: string, opts: JsonOpts, timeoutMs: number): Pr
  */
 export async function generateJson<T>(opts: JsonOpts): Promise<T> {
   try {
-    return await callJson<T>(GEMINI_MODEL, opts, 20_000);
+    return await callJson<T>(GEMINI_MODEL, opts, opts.timeoutMs ?? 20_000);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (/API key|PERMISSION_DENIED/i.test(msg) || GEMINI_FALLBACK_MODEL === GEMINI_MODEL) throw e;
     console.warn(`[gemini] ${GEMINI_MODEL} failed (${msg.slice(0, 120)}), retrying with ${GEMINI_FALLBACK_MODEL}`);
-    return callJson<T>(GEMINI_FALLBACK_MODEL, opts, 25_000);
+    return callJson<T>(GEMINI_FALLBACK_MODEL, opts, (opts.timeoutMs ?? 20_000) + 5_000);
   }
 }
 

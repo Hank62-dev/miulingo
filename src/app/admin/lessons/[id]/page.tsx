@@ -1,0 +1,19 @@
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { hasGemini } from "@/lib/gemini";
+import { LessonEditor } from "@/components/admin/lesson-editor";
+
+export const metadata = { title: "Sửa bài giảng" };
+
+export default async function AdminLesson({ params }: PageProps<"/admin/lessons/[id]">) {
+  const { id } = await params;
+  const supabase = await createClient();
+  const { data: topicRows } = await supabase.from("lessons").select("topic");
+  const topics = [...new Set((topicRows ?? []).map((t) => t.topic))];
+  if (id === "new")
+    return <LessonEditor aiReady={hasGemini()} topics={topics} initial={{ title: "", slug: "", topic: "Ngữ pháp", level: "Beginner", summary: "", body: "", is_public: false, position: 0 }} />;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const { data } = await supabase.from("lessons").select("*").eq("id", id).maybeSingle();
+  if (!data) notFound();
+  return <LessonEditor aiReady={hasGemini()} topics={topics} initial={{ ...data, summary: data.summary ?? "" }} />;
+}

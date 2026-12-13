@@ -15,6 +15,7 @@ export type UserStats = {
   dailyGoalXp: number;
   mascot: MascotConfig;
   ownedItems: string[];
+  isAdmin: boolean;
 };
 
 export type RewardEvent = {

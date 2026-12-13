@@ -4,7 +4,7 @@ import { ArrowRight, Drama, Mic, Sparkles, Trophy } from "lucide-react";
 import { ScenarioIcon } from "@/components/ui/icons";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { hasGemini } from "@/lib/gemini";
-import { SCENARIOS } from "@/lib/scenarios";
+import { listScenarios } from "@/lib/scenarios-db";
 import { LevelBadge } from "@/components/ui/badge";
 import { HeroPill, PageHero } from "@/components/ui/page-hero";
 import { tintAt } from "@/lib/tints";
@@ -14,12 +14,15 @@ export const metadata: Metadata = { title: "Luyện nói AI" };
 
 export default async function SpeakPage() {
   const [user, supabase] = await Promise.all([getUser(), createClient()]);
-  const { data: sessions } = await supabase
-    .from("ai_sessions")
-    .select("scenario_id, overall_score, created_at")
-    .eq("user_id", user!.id)
-    .order("created_at", { ascending: false })
-    .limit(200);
+  const [{ data: sessions }, SCENARIOS] = await Promise.all([
+    supabase
+      .from("ai_sessions")
+      .select("scenario_id, overall_score, created_at")
+      .eq("user_id", user!.id)
+      .order("created_at", { ascending: false })
+      .limit(200),
+    listScenarios(),
+  ]);
 
   const best = new Map<string, number>();
   for (const s of sessions ?? []) best.set(s.scenario_id, Math.max(best.get(s.scenario_id) ?? 0, s.overall_score ?? 0));

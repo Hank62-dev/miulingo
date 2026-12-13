@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { describeGeminiError, generateJson, hasGemini } from "@/lib/gemini";
-import { getScenario, MAX_TURNS, type Hint, type Scenario, type SpeakReply } from "@/lib/scenarios";
+import { getScenario } from "@/lib/scenarios-db";
+import { MAX_TURNS, type Hint, type Scenario, type SpeakReply } from "@/lib/scenarios";
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 const AUDIO_TYPES = /^audio\/(webm|ogg|mp4|mpeg|wav|x-wav|aac|mp3)/;
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
     history,
     text: form.get("text") || undefined,
   });
-  const scenario = parsed.success ? getScenario(parsed.data.scenarioId) : null;
+  const scenario = parsed.success ? await getScenario(parsed.data.scenarioId) : null;
   if (!parsed.success || !scenario) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
 
   const audio = form.get("audio");

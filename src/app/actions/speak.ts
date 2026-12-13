@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { createClient, getUser } from "@/lib/supabase/server";
-import { getScenario } from "@/lib/scenarios";
+import { getScenario } from "@/lib/scenarios-db";
 
 const Turn = z.object({
   role: z.enum(["ai", "user"]),
@@ -21,7 +21,7 @@ export async function saveAiSession(input: z.input<typeof Session>) {
   const parsed = Session.safeParse(input);
   const user = await getUser();
   if (!parsed.success || !user) return { ok: false as const };
-  const scenario = getScenario(parsed.data.scenarioId);
+  const scenario = await getScenario(parsed.data.scenarioId);
   if (!scenario) return { ok: false as const };
   const supabase = await createClient();
   const { data, error } = await supabase

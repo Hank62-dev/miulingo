@@ -1,0 +1,25 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { isAdmin } from "@/lib/admin";
+import { getUserStats } from "@/lib/data";
+import { StoreHydrator } from "@/components/layout/store-hydrator";
+import { AdminNav } from "@/components/admin/admin-nav";
+import { ToastProvider } from "@/components/admin/ui";
+
+export const metadata: Metadata = { title: { template: "%s · Quản trị MiuLingo", default: "Quản trị" }, robots: { index: false } };
+
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  const [admin, user] = await Promise.all([isAdmin(), getUserStats()]);
+  // Not "forbidden": a learner should not even learn that this area exists.
+  if (!admin || !user) notFound();
+  return (
+    <StoreHydrator user={user}>
+      <ToastProvider>
+        <div className="min-h-dvh lg:flex">
+          <AdminNav />
+          <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-16 pt-5 lg:px-8 lg:pt-8">{children}</main>
+        </div>
+      </ToastProvider>
+    </StoreHydrator>
+  );
+}

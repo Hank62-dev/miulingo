@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { LayoutGrid, LogOut, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X } from "lucide-react";
+import { LayoutGrid, LogOut, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
 import { NAV_ITEMS } from "./nav-items";
 import { Logo } from "./logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useUser } from "@/components/layout/store-hydrator";
 import { signOut } from "@/app/actions/auth";
 import { useUserStore } from "@/store/useUserStore";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ function toggleSidebar() {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const isAdmin = useUser()?.isAdmin ?? false;
   const muted = useUserStore((s) => s.muted);
   const toggleMuted = useUserStore((s) => s.toggleMuted);
 
@@ -47,7 +49,7 @@ export function Sidebar() {
         </button>
       </div>
       <nav className="flex flex-1 flex-col gap-1.5" aria-label="Điều hướng chính">
-        {[...NAV_ITEMS, { href: "/profile", label: "Hồ sơ", icon: User }].map((item) => {
+        {[...NAV_ITEMS, { href: "/profile", label: "Hồ sơ", icon: User }, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck }] : [])].map((item) => {
           const active = pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;
           return (
@@ -147,6 +149,7 @@ const MORE_ITEMS = [
 
 export function MobileNav() {
   const pathname = usePathname();
+  const isAdmin = useUser()?.isAdmin ?? false;
   const [open, setOpen] = useState(false);
   const muted = useUserStore((s) => s.muted);
   const toggleMuted = useUserStore((s) => s.toggleMuted);
@@ -224,7 +227,7 @@ export function MobileNav() {
                 </button>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                {MORE_ITEMS.map((m) => (
+                {[...MORE_ITEMS, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck, tint: "bg-[#fff0d6] dark:bg-[#3a2e16]" }] : [])].map((m) => (
                   <Link
                     key={m.href}
                     href={m.href}

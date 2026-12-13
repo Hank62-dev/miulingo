@@ -28,6 +28,69 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "17.1" };
   public: {
     Tables: {
+      admin_audit: Table<
+        { action: string; actor: string | null; created_at: string; entity: string; entity_id: string | null; id: number; summary: string | null },
+        { action: string; actor?: string | null; entity: string; entity_id?: string | null; summary?: string | null },
+        [FK<"admin_audit_actor_fkey", "actor", "profiles">]
+      >;
+      scenarios: Table<
+        {
+          created_at: string;
+          emoji: string;
+          id: string;
+          is_public: boolean;
+          level: string;
+          mission: string[];
+          opening_en: string;
+          opening_vi: string;
+          position: number;
+          role: string;
+          setting: string;
+          title: string;
+          updated_at: string;
+        },
+        {
+          emoji?: string;
+          id: string;
+          is_public?: boolean;
+          level?: string;
+          mission?: string[];
+          opening_en: string;
+          opening_vi: string;
+          position?: number;
+          role: string;
+          setting: string;
+          title: string;
+          updated_at?: string;
+        }
+      >;
+      lessons: Table<
+        {
+          body: string;
+          created_at: string;
+          id: string;
+          is_public: boolean;
+          level: string;
+          position: number;
+          slug: string;
+          summary: string | null;
+          title: string;
+          topic: string;
+          updated_at: string;
+        },
+        {
+          body?: string;
+          id?: string;
+          is_public?: boolean;
+          level?: string;
+          position?: number;
+          slug: string;
+          summary?: string | null;
+          title: string;
+          topic?: string;
+          updated_at?: string;
+        }
+      >;
       activity_log: Table<
         {
           activity: string;
@@ -90,6 +153,8 @@ export type Database = {
           level: string;
           slug: string | null;
           title: string;
+          topic: string;
+          position: number;
         },
         {
           cover_image?: string | null;
@@ -102,6 +167,8 @@ export type Database = {
           level?: string;
           slug?: string | null;
           title: string;
+          topic?: string;
+          position?: number;
         },
         [FK<"decks_created_by_fkey", "created_by", "profiles">]
       >;
@@ -142,6 +209,7 @@ export type Database = {
           last_study_date: string | null;
           mascot_config: Json;
           owned_items: string[];
+          role: string;
           streak_days: number;
           username: string | null;
           xp: number;
@@ -289,6 +357,7 @@ export type Database = {
       consume_ai_quota: { Args: { p_daily_limit?: number }; Returns: number };
       equip_item: { Args: { p_item_id: string; p_slot: string }; Returns: Json };
       home_summary: { Args: never; Returns: Json };
+      is_admin: { Args: never; Returns: boolean };
       level_for_xp: { Args: { p_xp: number }; Returns: number };
       record_activity: {
         Args: { p_activity: string; p_ref_id?: string; p_score?: number; p_total?: number };

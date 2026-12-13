@@ -46,6 +46,7 @@ export const getUserStats = cache(async (): Promise<UserStats | null> => {
     dailyGoalXp: profile.daily_goal_xp,
     mascot: parseMascotConfig(profile.mascot_config),
     ownedItems: profile.owned_items,
+    isAdmin: profile.role === "admin",
   };
 });
 

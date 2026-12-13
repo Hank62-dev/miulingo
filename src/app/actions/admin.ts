@@ -1,0 +1,444 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { audit, requireAdmin, run, slugify, LEVELS } from "@/lib/admin";
+import { AiGroup, completeWords, generateDeck, generateDialogue, generateLesson } from "@/lib/admin-ai";
+import { hasGemini, describeGeminiError, translateLines } from "@/lib/gemini";
+import { parseTranscript, youtubeIdFromUrl } from "@/lib/subtitles";
+
+const Level = z.enum(LEVELS);
+const opt = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
+
+function refresh(...paths: string[]) {
+  for (const p of ["/admin", ...paths]) revalidatePath(p);
+}
+
+function needGemini() {
+  if (!hasGemini()) throw new Error("Chưa cấu hình GEMINI_API_KEY nên không dùng được AI.");
+}
+
+async function ai<T>(fn: () => Promise<T>) {
+  needGemini();
+  try {
+    return await fn();
+  } catch (e) {
+    throw new Error(describeGeminiError(e));
+  }
+}
+
+/* ───────────────────────── Decks ───────────────────────── */
+
+const DeckInput = z.object({
+  id: z.uuid().optional(),
+  title: z.string().trim().min(2, "Tên bộ từ quá ngắn").max(80),
+  slug: z.string().trim().max(60).optional(),
+  topic: z.string().trim().min(1).max(40),
+  level: Level,
+  emoji: z.string().trim().max(8).optional(),
+  description: opt(300),
+  is_public: z.boolean(),
+  position: z.number().int().min(0).max(9999).default(0),
+});
+
+export async function saveDeck(input: z.input<typeof DeckInput>) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const d = DeckInput.parse(input);
+    const row = {
+      title: d.title,
+      slug: slugify(d.slug || d.title),
+      topic: d.topic,
+      level: d.level,
+      emoji: d.emoji || "📚",
+      description: d.description,
+      is_public: d.is_public,
+      position: d.position,
+    };
+    if (d.id) {
+      const { error } = await supabase.from("decks").update(row).eq("id", d.id);
+      if (error) throw error;
+      await audit(supabase, "update", "deck", d.id, d.title);
+      refresh("/admin/decks", `/admin/decks/${d.id}`, "/learn");
+      return d.id;
+    }
+    const { data, error } = await supabase.from("decks").insert({ ...row, created_by: null }).select("id").single();
+    if (error) throw error;
+    await audit(supabase, "create", "deck", data.id, d.title);
+    refresh("/admin/decks", "/learn");
+    return data.id;
+  });
+}
+
+export async function deleteDeck(id: string) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const { data } = await supabase.from("decks").select("title").eq("id", z.uuid().parse(id)).single();
+    const { error } = await supabase.from("decks").delete().eq("id", id);
+    if (error) throw error;
+    await audit(supabase, "delete", "deck", id, data?.title ?? id);
+    refresh("/admin/decks", "/learn");
+  });
+}
+
+const WordInput = z.object({
+  id: z.uuid().optional(),
+  word: z.string().trim().min(1, "Thiếu từ").max(80),
+  phonetic: opt(80),
+  part_of_speech: opt(30),
+  meaning_vi: z.string().trim().min(1, "Thiếu nghĩa tiếng Việt").max(200),
+  example_en: opt(300),
+  example_vi: opt(300),
+  image_url: opt(500),
+});
+
+/** Saves the whole word table of a deck: updates edited rows, inserts new ones, keeps the order shown. */
+export async function saveWords(deckId: string, words: z.input<typeof WordInput>[]) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    z.uuid().parse(deckId);
+    const rows = z.array(WordInput).max(500).parse(words);
+    const all = rows.map((w, position) => ({ ...w, deck_id: deckId, position }));
+    const existing = all.flatMap(({ id, ...w }) => (id ? [{ ...w, id }] : []));
+    const fresh = all.flatMap(({ id, ...w }) => (id ? [] : [w]));
+    if (existing.length) {
+      const { error } = await supabase.from("vocabularies").upsert(existing);
+      if (error) throw error;
+    }
+    if (fresh.length) {
+      const { error } = await supabase.from("vocabularies").insert(fresh);
+      if (error) throw error;
+    }
+    await audit(supabase, "update", "deck_words", deckId, `${existing.length} sửa, ${fresh.length} thêm`);
+    refresh(`/admin/decks/${deckId}`, "/learn");
+    return { updated: existing.length, added: fresh.length };
+  });
+}
+
+export async function deleteWord(id: string) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const { data, error } = await supabase.from("vocabularies").delete().eq("id", z.uuid().parse(id)).select("word, deck_id").single();
+    if (error) throw error;
+    await audit(supabase, "delete", "word", id, data.word);
+    refresh(`/admin/decks/${data.deck_id}`, "/learn");
+  });
+}
+
+/** AI fills phonetic, part of speech, examples (and meaning if empty) for the given words. */
+export async function aiCompleteWords(words: { word: string; meaning_vi?: string }[]) {
+  return run(async () => {
+    await requireAdmin();
+    const list = z.array(z.object({ word: z.string().trim().min(1).max(80), meaning_vi: z.string().max(200).optional() })).min(1).max(60).parse(words);
+    return ai(() => completeWords(list));
+  });
+}
+
+/** AI writes a new deck about a topic; returned as a preview, nothing is saved yet. */
+export async function aiGenerateDeck(input: { topic: string; level: string; count: number }) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const p = z.object({ topic: z.string().trim().min(2).max(120), level: Level, count: z.number().int().min(5).max(40) }).parse(input);
+    const { data: known } = await supabase.from("vocabularies").select("word").limit(2000);
+    return ai(() => generateDeck(p.topic, p.level, p.count, (known ?? []).map((w) => w.word)));
+  });
+}
+
+const ImportGroup = AiGroup.extend({
+  /** Existing deck to append to, or null to create a new deck. */
+  targetDeckId: z.uuid().nullable(),
+  is_public: z.boolean().default(true),
+});
+
+/** Saves reviewed AI groups: each becomes a new deck or is appended to an existing one, skipping words already there. */
+export async function importGroups(groups: z.input<typeof ImportGroup>[], source: string) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const list = z.array(ImportGroup).min(1).max(30).parse(groups);
+    let decks = 0;
+    let words = 0;
+    let skipped = 0;
+    for (const g of list) {
+      let deckId = g.targetDeckId;
+      let start = 0;
+      let have = new Set<string>();
+      if (deckId) {
+        const { data } = await supabase.from("vocabularies").select("word, position").eq("deck_id", deckId);
+        have = new Set((data ?? []).map((w) => w.word.toLowerCase()));
+        start = Math.max(-1, ...(data ?? []).map((w) => w.position)) + 1;
+      } else {
+        let slug = slugify(g.title) || "bo-tu";
+        const { data: clash } = await supabase.from("decks").select("id").eq("slug", slug).maybeSingle();
+        if (clash) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
+        const { data, error } = await supabase
+          .from("decks")
+          .insert({ title: g.title, slug, topic: g.topic, level: g.level, is_public: g.is_public, emoji: "📚", created_by: null })
+          .select("id")
+          .single();
+        if (error) throw error;
+        deckId = data.id;
+        decks++;
+      }
+      const fresh = g.words.filter((w) => !have.has(w.word.toLowerCase()));
+      skipped += g.words.length - fresh.length;
+      if (fresh.length) {
+        const { error } = await supabase.from("vocabularies").insert(
+          fresh.map((w, i) => ({
+            deck_id: deckId!,
+            word: w.word,
+            phonetic: w.phonetic || null,
+            part_of_speech: w.part_of_speech || null,
+            meaning_vi: w.meaning_vi,
+            example_en: w.example_en || null,
+            example_vi: w.example_vi || null,
+            position: start + i,
+          })),
+        );
+        if (error) throw error;
+        words += fresh.length;
+      }
+    }
+    await audit(supabase, "import", "vocabulary", null, `${source}: ${decks} bộ mới, ${words} từ, bỏ qua ${skipped} từ trùng`);
+    refresh("/admin/decks", "/learn");
+    return { decks, words, skipped };
+  });
+}
+
+/* ───────────────────────── Videos & dialogues ───────────────────────── */
+
+const StoryInput = z.object({
+  id: z.uuid().optional(),
+  title: z.string().trim().min(2).max(120),
+  slug: z.string().trim().max(60).optional(),
+  description: opt(300),
+  level: Level,
+  category: z.string().trim().max(40).default("Đời sống"),
+  cover_emoji: z.string().trim().max(8).optional(),
+  is_public: z.boolean(),
+  lines: z
+    .array(z.object({ speaker: z.string().trim().max(30).default(""), en: z.string().trim().min(1).max(400), vi: z.string().trim().max(400).default("") }))
+    .min(2, "Hội thoại cần ít nhất 2 câu")
+    .max(200),
+});
+
+/** Creates or updates a narrated dialogue (played with the browser's voice). */
+export async function saveStory(input: z.input<typeof StoryInput>) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const d = StoryInput.parse(input);
+    const subtitles = d.lines.map((l, i) => ({ start: i, end: i + 1, en: l.en, vi: l.vi, ...(l.speaker ? { speaker: l.speaker } : {}) }));
+    const row = {
+      title: d.title,
+      slug: slugify(d.slug || d.title),
+      description: d.description,
+      level: d.level,
+      category: d.category,
+      cover_emoji: d.cover_emoji || "💬",
+      is_public: d.is_public,
+      source: "story" as const,
+      subtitles,
+    };
+    if (d.id) {
+      const { data: prev } = await supabase.from("videos").select("source, subtitles").eq("id", d.id).single();
+      if (prev?.source === "youtube") {
+        // A YouTube video keeps its source and timings: only the metadata and translations change.
+        const old = Array.isArray(prev.subtitles) ? (prev.subtitles as Record<string, unknown>[]) : [];
+        const merged = old.map((l, i) => ({ ...l, vi: d.lines[i]?.vi ?? l.vi }));
+        const { error } = await supabase
+          .from("videos")
+          .update({ title: d.title, description: d.description, level: d.level, category: d.category, is_public: d.is_public, subtitles: merged })
+          .eq("id", d.id);
+        if (error) throw error;
+        await audit(supabase, "update", "video", d.id, d.title);
+        refresh("/admin/videos", "/watch");
+        return d.id;
+      }
+      const { error } = await supabase.from("videos").update(row).eq("id", d.id);
+      if (error) throw error;
+      await audit(supabase, "update", "dialogue", d.id, d.title);
+      refresh("/admin/videos", "/watch");
+      return d.id;
+    }
+    const { data, error } = await supabase.from("videos").insert({ ...row, created_by: null }).select("id").single();
+    if (error) throw error;
+    await audit(supabase, "create", "dialogue", data.id, d.title);
+    refresh("/admin/videos", "/watch");
+    return data.id;
+  });
+}
+
+const YoutubeInput = z.object({
+  url: z.string().trim().min(5).max(300),
+  title: opt(120),
+  transcript: z.string().trim().min(10, "Hãy dán phụ đề tiếng Anh").max(200_000),
+  level: Level,
+  category: z.string().trim().max(40).default("Đời sống"),
+  is_public: z.boolean(),
+});
+
+/** Adds a YouTube video to the shared library with its English transcript, translated to Vietnamese by AI. */
+export async function saveYoutube(input: z.input<typeof YoutubeInput>) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const d = YoutubeInput.parse(input);
+    const youtubeId = youtubeIdFromUrl(d.url);
+    if (!youtubeId) throw new Error("Link YouTube không hợp lệ.");
+    const lines = parseTranscript(d.transcript);
+    if (lines.length < 2) throw new Error("Không đọc được phụ đề. Dán dạng có mốc thời gian (0:01 ...) hoặc file .srt/.vtt.");
+    if (hasGemini()) {
+      const vi = await translateLines(lines.map((l) => l.en)).catch(() => null);
+      if (vi) lines.forEach((l, i) => (l.vi = vi[i] || l.vi));
+    }
+    let title = d.title;
+    if (!title) {
+      const r = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${youtubeId}&format=json`).catch(() => null);
+      title = r?.ok ? (((await r.json()) as { title?: string }).title ?? null) : null;
+    }
+    const { data, error } = await supabase
+      .from("videos")
+      .insert({
+        title: title || `Video ${youtubeId}`,
+        slug: `${slugify(title || "video")}-${youtubeId.slice(0, 6).toLowerCase()}`,
+        youtube_id: youtubeId,
+        thumbnail_url: `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
+        level: d.level,
+        category: d.category,
+        is_public: d.is_public,
+        source: "youtube",
+        subtitles: lines,
+        duration_seconds: Math.ceil(lines[lines.length - 1].end),
+        created_by: null,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+    await audit(supabase, "create", "video", data.id, title || youtubeId);
+    refresh("/admin/videos", "/watch");
+    return data.id;
+  });
+}
+
+export async function setVideoPublic(id: string, isPublic: boolean) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const { data, error } = await supabase.from("videos").update({ is_public: isPublic }).eq("id", z.uuid().parse(id)).select("title").single();
+    if (error) throw error;
+    await audit(supabase, "update", "video", id, `${data.title}: ${isPublic ? "hiện" : "ẩn"}`);
+    refresh("/admin/videos", "/watch");
+  });
+}
+
+export async function deleteVideo(id: string) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const { data, error } = await supabase.from("videos").delete().eq("id", z.uuid().parse(id)).select("title").single();
+    if (error) throw error;
+    await audit(supabase, "delete", "video", id, data.title);
+    refresh("/admin/videos", "/watch");
+  });
+}
+
+export async function aiGenerateDialogue(input: { topic: string; level: string; lines: number }) {
+  return run(async () => {
+    await requireAdmin();
+    const p = z.object({ topic: z.string().trim().min(3).max(200), level: Level, lines: z.number().int().min(4).max(30) }).parse(input);
+    return ai(() => generateDialogue(p.topic, p.level, p.lines));
+  });
+}
+
+/* ───────────────────────── Speaking scenarios ───────────────────────── */
+
+const ScenarioInput = z.object({
+  originalId: z.string().optional(),
+  id: z.string().trim().regex(/^[a-z0-9-]{2,48}$/, "Mã chỉ gồm chữ thường, số và dấu gạch (2-48 ký tự)"),
+  title: z.string().trim().min(2).max(80),
+  emoji: z.string().trim().max(8).default("💬"),
+  level: Level,
+  role: z.string().trim().min(5, "Mô tả vai AI đóng").max(300),
+  setting: z.string().trim().min(5, "Mô tả bối cảnh").max(500),
+  mission: z.array(z.string().trim().min(1).max(120)).min(1, "Cần ít nhất 1 nhiệm vụ").max(6),
+  opening_en: z.string().trim().min(2).max(300),
+  opening_vi: z.string().trim().min(2).max(300),
+  is_public: z.boolean(),
+  position: z.number().int().min(0).max(9999).default(0),
+});
+
+export async function saveScenario(input: z.input<typeof ScenarioInput>) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const { originalId, ...d } = ScenarioInput.parse(input);
+    if (originalId) {
+      const { error } = await supabase.from("scenarios").update({ ...d, updated_at: new Date().toISOString() }).eq("id", originalId);
+      if (error) throw error;
+      await audit(supabase, "update", "scenario", d.id, d.title);
+    } else {
+      const { error } = await supabase.from("scenarios").insert(d);
+      if (error) throw error;
+      await audit(supabase, "create", "scenario", d.id, d.title);
+    }
+    refresh("/admin/scenarios", "/speak");
+    return d.id;
+  });
+}
+
+export async function deleteScenario(id: string) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const { data, error } = await supabase.from("scenarios").delete().eq("id", id).select("title").single();
+    if (error) throw error;
+    await audit(supabase, "delete", "scenario", id, data.title);
+    refresh("/admin/scenarios", "/speak");
+  });
+}
+
+/* ───────────────────────── Lessons ───────────────────────── */
+
+const LessonInput = z.object({
+  id: z.uuid().optional(),
+  title: z.string().trim().min(2).max(120),
+  slug: z.string().trim().max(80).optional(),
+  topic: z.string().trim().min(1).max(40),
+  level: Level,
+  summary: opt(300),
+  body: z.string().max(20_000),
+  is_public: z.boolean(),
+  position: z.number().int().min(0).max(9999).default(0),
+});
+
+export async function saveLesson(input: z.input<typeof LessonInput>) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const { id, ...d } = LessonInput.parse(input);
+    const row = { ...d, slug: slugify(d.slug || d.title), updated_at: new Date().toISOString() };
+    if (id) {
+      const { error } = await supabase.from("lessons").update(row).eq("id", id);
+      if (error) throw error;
+      await audit(supabase, "update", "lesson", id, d.title);
+      refresh("/admin/lessons", "/learn/lessons", `/learn/lessons/${row.slug}`);
+      return id;
+    }
+    const { data, error } = await supabase.from("lessons").insert(row).select("id").single();
+    if (error) throw error;
+    await audit(supabase, "create", "lesson", data.id, d.title);
+    refresh("/admin/lessons", "/learn/lessons");
+    return data.id;
+  });
+}
+
+export async function deleteLesson(id: string) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const { data, error } = await supabase.from("lessons").delete().eq("id", z.uuid().parse(id)).select("title").single();
+    if (error) throw error;
+    await audit(supabase, "delete", "lesson", id, data.title);
+    refresh("/admin/lessons", "/learn/lessons");
+  });
+}
+
+export async function aiGenerateLesson(input: { topic: string; level: string }) {
+  return run(async () => {
+    await requireAdmin();
+    const p = z.object({ topic: z.string().trim().min(3).max(200), level: Level }).parse(input);
+    return ai(() => generateLesson(p.topic, p.level));
+  });
+}
