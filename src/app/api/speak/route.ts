@@ -39,11 +39,12 @@ Fields:
 /** The coach: judges only the learner's last line. Runs alongside the reply, so it never delays it. */
 function coachPrompt(s: Scenario) {
   return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is in a role-play: ${s.setting}
-Judge only the learner's LAST message (and how clearly it is pronounced, if it is audio).
+Judge only the learner's answer, using exactly the transcribed words you are given: never correct a word that is not in them. If a recording is attached, use it only for pronunciation.
 - "score": 0–100 for grammar, vocabulary and naturalness. Be encouraging: understandable with small mistakes ≈ 70–85.
 - "corrections": up to 3 real mistakes: the wrong part, the corrected part and a short explanation in Vietnamese. [] if none.
 - "better": how a native speaker would naturally say the same thing.
-- "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if it is audio).`;
+- "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if there is a recording).
+A short, polite answer that does its job is correct: don't invent mistakes.`;
 }
 
 // Field order matters: transcript and reply come first, so they can be used while the rest is written.
@@ -208,6 +209,34 @@ export async function POST(request: NextRequest) {
   emit = (e) => early.push(e);
   const timings: string[] = [];
 
+  // The coach starts as soon as the transcript is written, and marks exactly those words.
+  // Letting it transcribe the audio on its own made it sometimes hear something else and
+  // "correct" words the learner never said.
+  const coach = new AbortController();
+  let feedback: Promise<TurnFeedback> | null = null;
+  const startCoach = (transcript: string) => {
+    if (feedback || !transcript.trim()) return;
+    timings.push(`coach from ${ms()}ms`);
+    const words = `The partner said: "${recent.at(-1)?.en ?? scenario.opening.en}"\nThe learner answered, as transcribed: "${transcript.trim()}"`;
+    feedback = generateJson<TurnFeedback>({
+      system: coachPrompt(scenario),
+      contents: [
+        {
+          role: "user",
+          parts: hasAudio
+            ? [{ text: `${words}\nTheir recording is below; use it only to judge pronunciation.` }, lastParts[0]]
+            : [{ text: words }],
+        },
+      ],
+      schema: FEEDBACK_SCHEMA,
+      temperature: 0.3,
+      timeoutMs: 8_000,
+      fallbackTimeoutMs: 10_000,
+      signal: AbortSignal.any([abort.signal, coach.signal]),
+    });
+    feedback.catch(() => {});
+  };
+
   let said = false;
   const reply = streamJson<Omit<SpeakReply, "feedback">>({
     system: replyPrompt(scenario),
@@ -222,6 +251,7 @@ export async function POST(request: NextRequest) {
     onText: (soFar) => {
       if (said) return;
       const transcript = partialJsonString(soFar, "transcript");
+      if (transcript !== undefined) startCoach(transcript);
       const answer = transcript === undefined ? undefined : partialJsonString(soFar, "reply");
       if (answer === undefined) return;
       said = true;
@@ -229,19 +259,7 @@ export async function POST(request: NextRequest) {
       emit({ t: "say", transcript, reply: answer });
     },
   });
-  const coach = new AbortController();
-  const feedback = generateJson<TurnFeedback>({
-    system: coachPrompt(scenario),
-    // The coach needs only the line being answered and the learner's answer.
-    contents: [{ role: "user", parts: [{ text: `The partner said: "${recent.at(-1)?.en ?? scenario.opening.en}"\nThe learner answered:` }, ...lastParts] }],
-    schema: FEEDBACK_SCHEMA,
-    temperature: 0.3,
-    timeoutMs: 8_000,
-    fallbackTimeoutMs: 10_000,
-    signal: AbortSignal.any([abort.signal, coach.signal]),
-  });
   reply.catch(() => {});
-  feedback.catch(() => {});
 
   const { left, response } = await quotaFailure();
   if (response) return response;
@@ -257,11 +275,12 @@ export async function POST(request: NextRequest) {
         timings.push(`reply ${ms()}ms`);
         const mission_done = r.mission_done.filter((i) => i >= 0 && i < scenario.mission.length);
         emit({ t: "reply", transcript: r.transcript, reply: r.reply, reply_vi: r.reply_vi, mission_done, finished: r.finished, left });
-        if (!r.transcript.trim()) {
+        startCoach(r.transcript); // if the transcript only came with the whole reply
+        if (!feedback) {
           coach.abort();
         } else {
           try {
-            const f = await feedback;
+            const f = await (feedback as Promise<TurnFeedback>);
             timings.push(`feedback ${ms()}ms`);
             f.score = Math.max(0, Math.min(100, Math.round(f.score)));
             f.corrections = f.corrections.slice(0, 3);
