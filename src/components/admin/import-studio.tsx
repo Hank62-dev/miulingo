@@ -76,7 +76,7 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
             role="tab"
             aria-selected={mode === m.id}
             onClick={() => setMode(m.id)}
-            className={cn("inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border-2 px-4 text-sm font-extrabold", mode === m.id ? "border-line bg-ink text-surface" : "border-line/20 text-ink-soft")}
+            className={cn("inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border-2 px-4 text-sm font-extrabold", mode === m.id ? "border-line bg-ink text-surface-solid" : "border-line/20 text-ink-soft")}
           >
             <m.icon className="h-4 w-4" /> {m.label}
           </button>

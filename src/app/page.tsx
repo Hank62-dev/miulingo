@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clapperboard, Flame, MessageCircleHeart, ShoppingBag, Sparkles, Trophy } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeButton } from "@/components/theme-toggle";
 import { LandingMascot } from "./landing-mascot";
 
 const FEATURES = [
@@ -31,7 +31,7 @@ export default function Landing() {
       <header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
         <Logo />
         <div className="flex items-center gap-3">
-          <ThemeToggle />
+          <ThemeButton />
           <Link href="/login" className="hidden font-display font-bold hover:text-pink sm:inline">
             Đăng nhập
           </Link>

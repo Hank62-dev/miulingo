@@ -60,7 +60,7 @@ export function DeckLibrary({ decks }: { decks: Deck[] }) {
             type="button"
             onClick={() => setTopic(t)}
             aria-pressed={topic === t}
-            className={cn("h-9 shrink-0 rounded-full border-2 px-3.5 text-sm font-extrabold", topic === t ? "border-line bg-ink text-surface" : "border-line/20 text-ink-soft")}
+            className={cn("h-9 shrink-0 rounded-full border-2 px-3.5 text-sm font-extrabold", topic === t ? "border-line bg-ink text-surface-solid" : "border-line/20 text-ink-soft")}
           >
             {t ?? "Tất cả"} <span className="opacity-60">{t ? decks.filter((d) => d.topic === t).length : decks.length}</span>
           </button>

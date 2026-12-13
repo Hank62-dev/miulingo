@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookText, Clapperboard, FileUp, GraduationCap, History, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
+import { lockAdmin } from "@/app/actions/admin-lock";
+import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 
@@ -54,17 +55,21 @@ export function AdminNav() {
         <Link href="/home" className="flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-ink/5">
           <ArrowLeft className="h-4 w-4" /> Về trang học
         </Link>
+        <LockButton className="h-11 w-full px-3" />
       </aside>
 
       {/* Phone / tablet: sticky header with a swipeable section strip */}
-      <header className="sticky top-0 z-30 border-b-2 border-line bg-surface/95 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 border-b-2 border-line bg-surface-solid/95 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between px-4 pt-3">
           <span className="flex items-center gap-2 font-display font-extrabold">
             <BookText className="h-5 w-5 text-pink" /> Quản trị
           </span>
-          <Link href="/home" className="inline-flex items-center gap-1 text-sm font-bold text-ink-soft">
-            <ArrowLeft className="h-4 w-4" /> Trang học
-          </Link>
+          <span className="flex items-center gap-1">
+            <LockButton className="h-9 px-2.5" />
+            <Link href="/home" className="inline-flex h-9 items-center gap-1 rounded-xl px-2.5 text-sm font-bold text-ink-soft">
+              <ArrowLeft className="h-4 w-4" /> Trang học
+            </Link>
+          </span>
         </div>
         <nav className="flex gap-1.5 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Quản trị">
           {ADMIN_NAV.map((item) => {
@@ -86,5 +91,16 @@ export function AdminNav() {
         </nav>
       </header>
     </>
+  );
+}
+
+/** Locks the admin area on this device; the next visit asks for the passcode again. */
+function LockButton({ className }: { className?: string }) {
+  return (
+    <form action={lockAdmin}>
+      <button type="submit" className={cn("flex items-center gap-2 rounded-xl text-sm font-bold text-ink-soft hover:bg-ink/5", className)}>
+        <Lock className="h-4 w-4" /> Khóa
+      </button>
+    </form>
   );
 }

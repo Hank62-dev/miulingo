@@ -92,7 +92,7 @@ export function LessonEditor({ initial, aiReady, topics }: { initial: L; aiReady
                 role="tab"
                 aria-selected={view === t.id}
                 onClick={() => setView(t.id)}
-                className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border-2 px-3.5 text-sm font-extrabold", view === t.id ? "border-line bg-ink text-surface" : "border-line/20 text-ink-soft")}
+                className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border-2 px-3.5 text-sm font-extrabold", view === t.id ? "border-line bg-ink text-surface-solid" : "border-line/20 text-ink-soft")}
               >
                 <t.icon className="h-4 w-4" /> {t.label}
               </button>
@@ -123,7 +123,7 @@ export function LessonEditor({ initial, aiReady, topics }: { initial: L; aiReady
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface/95 px-4 py-3 backdrop-blur lg:left-60">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface-solid/95 px-4 py-3 backdrop-blur lg:left-60">
         <div className="mx-auto flex max-w-6xl justify-end">
           <Btn
             tone="pink"

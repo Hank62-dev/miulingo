@@ -6,7 +6,7 @@ import { ServiceWorkerRegister } from "@/components/sw-register";
 import { seasonScript } from "@/lib/seasons";
 import { installCaptureScript } from "@/lib/pwa";
 import { Providers } from "@/components/providers";
-import { themeScript } from "@/components/theme-toggle";
+import { themeScript } from "@/lib/themes";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "vietnamese"], display: "swap" });

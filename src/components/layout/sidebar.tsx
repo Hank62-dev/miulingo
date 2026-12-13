@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { LayoutGrid, LogOut, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
+import { BookOpen, Clapperboard, Home, LayoutGrid, LogOut, MessageCircleHeart, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
 import { NAV_ITEMS } from "./nav-items";
 import { Logo } from "./logo";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeButton } from "@/components/theme-toggle";
 import { useUser } from "@/components/layout/store-hydrator";
 import { signOut } from "@/app/actions/auth";
 import { useUserStore } from "@/store/useUserStore";
@@ -77,7 +77,7 @@ export function Sidebar() {
         })}
       </nav>
       <div className="flex items-center gap-2 px-1 collapsed:flex-col collapsed:px-0">
-        <ThemeToggle />
+        <ThemeButton />
         <button
           type="button"
           onClick={toggleMuted}
@@ -110,41 +110,64 @@ function buzz() {
   } catch {}
 }
 
-function TabItem({ href, label, icon: Icon, active }: { href: string; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; active: boolean }) {
+type TabIcon = React.ComponentType<{ className?: string; strokeWidth?: number }>;
+
+/** The raised pink orb sits on the active tab and glides to whichever tab you tap. */
+function TabOrb({ active, icon: Icon }: { active: boolean; icon: TabIcon }) {
   return (
-    <li className={cn("min-w-0", active ? "flex-[1.9]" : "flex-1")}>
+    <span className="relative grid h-9 w-full place-items-center">
+      {active && (
+        <motion.span
+          layoutId="tab-orb"
+          className="absolute -top-6 left-1/2 h-[54px] w-[54px] -translate-x-1/2 rounded-full border-2 border-line bg-pink shadow-[0_4px_0_var(--line)]"
+          transition={TAB_SPRING}
+        />
+      )}
+      <motion.span
+        className="relative grid place-items-center"
+        animate={{ y: active ? -15 : 0, scale: active ? 1.12 : 1 }}
+        transition={TAB_SPRING}
+      >
+        <Icon className={cn("h-[22px] w-[22px] transition-colors duration-200", active ? "text-white" : "text-ink-soft")} strokeWidth={active ? 2.6 : 2.2} />
+      </motion.span>
+    </span>
+  );
+}
+
+function TabLabel({ active, children }: { active: boolean; children: React.ReactNode }) {
+  return (
+    <span className={cn("font-display text-[11px] leading-none transition-colors", active ? "font-extrabold text-pink" : "font-bold text-muted")}>{children}</span>
+  );
+}
+
+function TabItem({ href, label, icon, active }: { href: string; label: string; icon: TabIcon; active: boolean }) {
+  return (
+    <li className="flex-1">
       <Link
         href={href}
         onClick={buzz}
         aria-current={active ? "page" : undefined}
-        aria-label={label}
-        className={cn(
-          "relative flex h-12 items-center justify-center gap-1.5 rounded-[1.3rem] px-2 transition-[color,transform] active:scale-90",
-          active ? "text-white" : "text-ink-soft",
-        )}
+        className="flex h-[62px] flex-col items-center justify-end gap-1.5 pb-2 outline-none active:scale-95"
       >
-        {active && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[1.3rem] border-2 border-line bg-pink" transition={TAB_SPRING} />}
-        <Icon className="relative h-[22px] w-[22px] shrink-0" strokeWidth={2.5} />
-        {active && (
-          <motion.span
-            initial={{ opacity: 0, x: -4 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.08 }}
-            className="relative truncate font-display text-[13px] font-extrabold"
-          >
-            {label}
-          </motion.span>
-        )}
+        <TabOrb active={active} icon={icon} />
+        <TabLabel active={active}>{label}</TabLabel>
       </Link>
     </li>
   );
 }
 
 const MORE_ITEMS = [
-  { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-[#fff0f5] dark:bg-[#2e1d26]" },
-  { href: "/leaderboard", label: "Bảng xếp hạng", icon: Trophy, tint: "bg-[#fff7e8] dark:bg-[#2e2718]" },
-  { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-[#f5f0ff] dark:bg-[#26213a]" },
-  { href: "/learn/notebook", label: "Sổ tay", icon: NotebookPen, tint: "bg-[#eefbf5] dark:bg-[#1c2c26]" },
+  { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-pink-faint" },
+  { href: "/leaderboard", label: "Bảng xếp hạng", icon: Trophy, tint: "bg-gold-soft" },
+  { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-surface-2" },
+  { href: "/learn/notebook", label: "Sổ tay", icon: NotebookPen, tint: "bg-success-soft" },
+];
+
+const TABS = [
+  { href: "/home", label: "Trang chủ", icon: Home },
+  { href: "/learn", label: "Học", icon: BookOpen },
+  { href: "/watch", label: "Nghe", icon: Clapperboard },
+  { href: "/speak", label: "Nói", icon: MessageCircleHeart },
 ];
 
 export function MobileNav() {
@@ -158,17 +181,15 @@ export function MobileNav() {
   return (
     <>
       <nav
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+0.6rem)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface-solid/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
         aria-label="Điều hướng chính"
       >
-        <ul className="pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-1 rounded-[1.75rem] border-2 border-line bg-surface/90 p-1.5 shadow-brut backdrop-blur-xl">
-          {NAV_ITEMS.filter((i) => i.mobile).map((item) => {
-            const active = pathname === item.href || (pathname.startsWith(item.href + "/") && !moreActive);
-            return (
-              <TabItem key={item.href} href={item.href} label={item.short ?? item.label} icon={item.icon} active={active} />
-            );
+        <ul className="mx-auto flex max-w-lg items-end px-1">
+          {TABS.map((t) => {
+            const active = !open && !moreActive && (pathname === t.href || pathname.startsWith(t.href + "/"));
+            return <TabItem key={t.href} {...t} active={active} />;
           })}
-          <li className="flex-none">
+          <li className="flex-1">
             <button
               type="button"
               onClick={() => {
@@ -177,14 +198,10 @@ export function MobileNav() {
               }}
               aria-haspopup="dialog"
               aria-expanded={open}
-              aria-label="Thêm"
-              className={cn(
-                "relative grid h-12 w-12 place-items-center rounded-[1.3rem] transition-colors active:scale-90",
-                moreActive || open ? "text-pink" : "text-ink-soft",
-              )}
+              className="flex h-[62px] w-full flex-col items-center justify-end gap-1.5 pb-2 outline-none active:scale-95"
             >
-              {moreActive && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-[1.3rem] bg-pink-soft" transition={TAB_SPRING} />}
-              <LayoutGrid className="relative h-[22px] w-[22px]" strokeWidth={2.5} />
+              <TabOrb active={moreActive || open} icon={LayoutGrid} />
+              <TabLabel active={moreActive || open}>Thêm</TabLabel>
             </button>
           </li>
         </ul>
@@ -204,7 +221,7 @@ export function MobileNav() {
               role="dialog"
               aria-modal="true"
               aria-label="Thêm"
-              className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-2 border-b-0 border-line bg-surface px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 lg:hidden"
+              className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-2 border-b-0 border-line bg-surface-solid px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3 lg:hidden"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
@@ -227,7 +244,7 @@ export function MobileNav() {
                 </button>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                {[...MORE_ITEMS, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck, tint: "bg-[#fff0d6] dark:bg-[#3a2e16]" }] : [])].map((m) => (
+                {[...MORE_ITEMS, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck, tint: "bg-gold-soft" }] : [])].map((m) => (
                   <Link
                     key={m.href}
                     href={m.href}
@@ -243,17 +260,19 @@ export function MobileNav() {
               </div>
               <InstallApp />
               <div className="mt-3 flex items-center gap-2">
-                <ThemeToggle />
+                <ThemeButton withLabel />
                 <button
                   type="button"
                   onClick={toggleMuted}
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-line bg-surface px-3 text-sm font-bold shadow-brut-sm"
+                  aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
+                  aria-pressed={muted}
+                  className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border-2 border-line bg-surface px-3 text-sm font-bold shadow-brut-sm"
                 >
-                  {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />} {muted ? "Bật âm thanh" : "Tắt âm thanh"}
+                  {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />} {muted ? "Đang tắt tiếng" : "Âm thanh"}
                 </button>
                 <form action={signOut} className="ml-auto">
-                  <button type="submit" className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-pink-faint">
-                    <LogOut className="h-4 w-4" /> Đăng xuất
+                  <button type="submit" className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-pink-faint">
+                    <LogOut className="h-4 w-4" /> Thoát
                   </button>
                 </form>
               </div>

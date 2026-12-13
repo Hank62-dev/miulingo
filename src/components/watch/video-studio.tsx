@@ -35,7 +35,7 @@ type SubMode = "both" | "en" | "none";
 const SUB_LABEL: Record<SubMode, string> = { both: "Song ngữ", en: "Chỉ tiếng Anh", none: "Ẩn phụ đề" };
 const NEXT_SUB: Record<SubMode, SubMode> = { both: "en", en: "none", none: "both" };
 const RATES = [0.5, 0.75, 1, 1.25];
-const SPEAKER_COLORS = ["bg-pink text-white", "bg-ink text-surface", "bg-gold text-obsidian", "bg-success text-white"];
+const SPEAKER_COLORS = ["bg-pink text-white", "bg-ink text-surface-solid", "bg-gold text-obsidian", "bg-success text-white"];
 
 function fmtTime(s: number) {
   const m = Math.floor(s / 60);
@@ -354,7 +354,7 @@ function Controls({ player, subs, onSubs }: { player: ReturnType<typeof useLineP
           <Repeat1 className="h-5 w-5" />
         </button>
         <button
-          className={cn(icon, player.loop && "bg-ink text-surface")}
+          className={cn(icon, player.loop && "bg-ink text-surface-solid")}
           onClick={() => player.setLoop(!player.loop)}
           aria-pressed={player.loop}
           aria-label="Lặp lại câu liên tục (L)"
@@ -372,7 +372,7 @@ function Controls({ player, subs, onSubs }: { player: ReturnType<typeof useLineP
               aria-pressed={player.rate === r}
               className={cn(
                 "tabular h-9 rounded-lg px-2.5 text-xs font-extrabold",
-                player.rate === r ? "bg-ink text-surface" : "text-ink-soft hover:text-ink",
+                player.rate === r ? "bg-ink text-surface-solid" : "text-ink-soft hover:text-ink",
               )}
             >
               {r}x

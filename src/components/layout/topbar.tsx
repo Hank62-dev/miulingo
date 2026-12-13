@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Coins, Flame } from "lucide-react";
 import { levelProgress } from "@/lib/level";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeButton } from "@/components/theme-toggle";
 import { SeasonPicker } from "@/components/season/season";
 import { Logo } from "./logo";
 import { cn } from "@/lib/utils";
@@ -49,7 +49,7 @@ export function Topbar() {
             </span>
           </Link>
           <SeasonPicker />
-          <ThemeToggle className="lg:hidden" />
+          <ThemeButton className="lg:hidden" />
         </div>
       </div>
     </header>

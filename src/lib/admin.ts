@@ -8,13 +8,22 @@ export type Level = (typeof LEVELS)[number];
 /** True when the signed-in user has the admin role. Cached per request. */
 export const isAdmin = cache(async () => (await getProfile())?.role === "admin");
 
+/** True when this device has entered the admin passcode (checked by the database). Cached per request. */
+export const isAdminUnlocked = cache(async () => {
+  if (!(await isAdmin())) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("is_admin");
+  return data === true;
+});
+
 /**
- * Every admin action starts here: it re-checks the role on the server (the UI hiding a
- * button is cosmetic) and returns a client whose writes RLS also limits to admins.
+ * Every admin action starts here: it re-checks the role and the passcode unlock on the server
+ * (the UI hiding a button is cosmetic) and returns a client whose writes RLS also limits to admins.
  */
 export async function requireAdmin() {
   const profile = await getProfile();
   if (profile?.role !== "admin") throw new AdminError("Bạn không có quyền quản trị.");
+  if (!(await isAdminUnlocked())) throw new AdminError("Khu quản trị đang khóa. Hãy tải lại trang và nhập mật khẩu quản trị.");
   return { supabase: await createClient(), userId: profile.id };
 }
 

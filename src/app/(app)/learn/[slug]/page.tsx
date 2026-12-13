@@ -86,8 +86,14 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
             const s = STATUS[status.get(w.id) ?? ""];
             return (
               <li key={w.id} className="card-flat flex items-center gap-4 p-3 pr-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={w.image_url ?? ""} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-pink-faint p-1.5" loading="lazy" />
+                {w.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={w.image_url} alt="" className="h-14 w-14 shrink-0 rounded-xl bg-pink-faint p-1.5" loading="lazy" />
+                ) : (
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-pink-faint font-display text-2xl font-extrabold text-pink" aria-hidden>
+                    {w.word.charAt(0).toUpperCase()}
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <span className="font-display text-lg font-extrabold">{w.word}</span>

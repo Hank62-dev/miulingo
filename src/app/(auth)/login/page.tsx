@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "./login-form";
 import { LoginHero } from "./login-hero";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeButton } from "@/components/theme-toggle";
 import { Logo } from "@/components/layout/logo";
 
 export const metadata: Metadata = { title: "Đăng nhập" };
@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="bg-dots relative grid min-h-dvh lg:grid-cols-2">
       <div className="absolute right-4 top-4 z-10">
-        <ThemeToggle />
+        <ThemeButton />
       </div>
       <section className="relative hidden overflow-hidden border-r-2 border-line bg-pink lg:flex lg:flex-col lg:justify-between lg:p-12">
         <Link href="/" className="text-white">

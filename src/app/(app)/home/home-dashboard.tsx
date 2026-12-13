@@ -124,8 +124,8 @@ export function HomeDashboard({
     <div className="space-y-9 md:space-y-10">
       {/* Greeting: open layout, Miu peeks in beside the headline */}
       <section className="relative">
-        <span className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-[radial-gradient(circle,#ffd0e1_0%,transparent_68%)] opacity-80 dark:bg-[radial-gradient(circle,rgba(255,92,154,0.22)_0%,transparent_68%)]" aria-hidden />
-        <div className="relative flex items-start gap-3 md:items-center md:gap-10">
+        <span className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full md:-right-10 md:-top-16 md:h-[30rem] md:w-[30rem] bg-[radial-gradient(circle,#ffd0e1_0%,transparent_68%)] opacity-80 dark:bg-[radial-gradient(circle,rgba(255,92,154,0.22)_0%,transparent_68%)]" aria-hidden />
+        <div className="relative flex items-start gap-3 md:gap-10">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 font-display text-sm font-bold text-pink">
               <Sparkles className="h-4 w-4" /> {greeting()}
@@ -167,16 +167,17 @@ export function HomeDashboard({
           <button
             type="button"
             onClick={() => say("happy", tip, 2400)}
-            className="relative -mr-2 shrink-0 max-md:mt-7 md:mr-0"
+            // On wider screens Miu stands tall and reaches down beside the buttons, filling the right side.
+            className="relative -mr-2 shrink-0 max-md:mt-7 md:-mb-32 md:mr-4 md:mt-2 lg:-mb-40"
             aria-label="Chạm vào Miu"
           >
             <Mascot
               mood={goalDone ? "happy" : "wave"}
               config={user.mascot}
-              size={220}
+              size={340}
               message={tip}
               bubbleSide="left"
-              className="max-md:!h-[128px] max-md:!w-[116px]"
+              className="max-md:!h-[140px] max-md:!w-[127px] md:max-lg:!h-[290px] md:max-lg:!w-[264px]"
             />
           </button>
         </div>

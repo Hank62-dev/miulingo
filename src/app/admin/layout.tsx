@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isAdmin } from "@/lib/admin";
+import { isAdmin, isAdminUnlocked } from "@/lib/admin";
+import { AdminLock } from "@/components/admin/admin-lock";
 import { getUserStats } from "@/lib/data";
 import { StoreHydrator } from "@/components/layout/store-hydrator";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -12,6 +13,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const [admin, user] = await Promise.all([isAdmin(), getUserStats()]);
   // Not "forbidden": a learner should not even learn that this area exists.
   if (!admin || !user) notFound();
+  if (!(await isAdminUnlocked())) return <AdminLock />;
   return (
     <StoreHydrator user={user}>
       <ToastProvider>

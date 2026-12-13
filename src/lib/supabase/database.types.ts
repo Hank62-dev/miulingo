@@ -357,6 +357,9 @@ export type Database = {
       consume_ai_quota: { Args: { p_daily_limit?: number }; Returns: number };
       equip_item: { Args: { p_item_id: string; p_slot: string }; Returns: Json };
       home_summary: { Args: never; Returns: Json };
+      admin_lock: { Args: never; Returns: undefined };
+      admin_unlock: { Args: { passcode: string }; Returns: string | null };
+      has_admin_role: { Args: never; Returns: boolean };
       is_admin: { Args: never; Returns: boolean };
       level_for_xp: { Args: { p_xp: number }; Returns: number };
       record_activity: {

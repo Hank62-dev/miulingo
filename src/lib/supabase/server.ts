@@ -4,12 +4,18 @@ import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import type { Database, Tables } from "./database.types";
 
+/** httpOnly cookie holding this device's admin unlock token (see admin_unlock in the DB). */
+export const ADMIN_UNLOCK_COOKIE = "nl_admin_unlock";
+
 export async function createClient() {
   const cookieStore = await cookies();
+  const unlock = cookieStore.get(ADMIN_UNLOCK_COOKIE)?.value;
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      // The database checks this token in is_admin(), so admin access needs the passcode, not just the role.
+      ...(unlock && /^[0-9a-f]{64}$/.test(unlock) ? { global: { headers: { "x-admin-unlock": unlock } } } : {}),
       cookies: {
         getAll: () => cookieStore.getAll(),
         setAll(cookiesToSet) {

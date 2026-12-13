@@ -324,7 +324,7 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
       </section>
 
       {/* Sticky save bar: always reachable on a phone */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface/95 px-4 py-3 backdrop-blur lg:left-60">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface-solid/95 px-4 py-3 backdrop-blur lg:left-60">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <p className="text-sm font-bold text-ink-soft">{dirty ? "Có thay đổi chưa lưu" : "Đã lưu hết"}</p>
           <div className="flex gap-2">
