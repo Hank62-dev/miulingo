@@ -11,13 +11,15 @@ import { HeroPill } from "@/components/ui/page-hero";
 import { tintAt } from "@/lib/tints";
 import { StoryIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
+import { LevelFilter, levelFromParam } from "@/components/level-filter";
 
 export const metadata: Metadata = { title: "Xem & Nghe" };
 
 const LEVEL_ORDER: Record<string, number> = { Beginner: 0, Intermediate: 1, Advanced: 2 };
 
-export default async function WatchPage() {
-  const [user, supabase] = await Promise.all([getUser(), createClient()]);
+export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
+  const [user, supabase, sp] = await Promise.all([getUser(), createClient(), searchParams]);
+  const level = levelFromParam(sp["cap-do"]);
   const [{ data: videos }, { data: progress }] = await Promise.all([
     supabase
       .from("videos")
@@ -33,6 +35,9 @@ export default async function WatchPage() {
     (a, b) => Number(!!b.created_by) - Number(!!a.created_by) || (LEVEL_ORDER[a.level ?? ""] ?? 9) - (LEVEL_ORDER[b.level ?? ""] ?? 9),
   );
   const completed = all.filter((v) => byVideo.get(v.id)?.completed_at).length;
+  const counts: Record<string, number> = {};
+  for (const v of all) if (v.level) counts[v.level] = (counts[v.level] ?? 0) + 1;
+  const shown = level ? all.filter((v) => v.level === level) : all;
 
   return (
     <div className="space-y-8">
@@ -48,6 +53,8 @@ export default async function WatchPage() {
         </Link>
       </WatchHero>
 
+      <LevelFilter path="/watch" active={level} counts={counts} total={all.length} />
+
       {all.length === 0 ? (
         <div className="card p-10 text-center">
           <p className="font-display text-xl font-extrabold">Chưa có bài nghe nào</p>
@@ -55,8 +62,8 @@ export default async function WatchPage() {
         </div>
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-          {all.map((v, i) => {
-            const tint = tintAt(i + 1);
+          {shown.map((v) => {
+            const tint = tintAt(all.indexOf(v) + 1);
             const lines = parseSubtitles(v.subtitles);
             const p = byVideo.get(v.id);
             const ratio = lines.length ? Math.min(1, (p?.watched_lines ?? 0) / lines.length) : 0;

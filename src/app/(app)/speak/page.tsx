@@ -10,11 +10,13 @@ import { LevelBadge } from "@/components/ui/badge";
 import { HeroPill } from "@/components/ui/page-hero";
 import { tintAt } from "@/lib/tints";
 import { cn } from "@/lib/utils";
+import { LevelFilter, levelFromParam } from "@/components/level-filter";
 
 export const metadata: Metadata = { title: "Luyện nói AI" };
 
-export default async function SpeakPage() {
-  const [user, supabase] = await Promise.all([getUser(), createClient()]);
+export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
+  const [user, supabase, sp] = await Promise.all([getUser(), createClient(), searchParams]);
+  const level = levelFromParam(sp["cap-do"]);
   const [{ data: sessions }, SCENARIOS, { count: mistakesLeft }] = await Promise.all([
     supabase
       .from("ai_sessions")
@@ -26,6 +28,8 @@ export default async function SpeakPage() {
     supabase.from("speaking_mistakes").select("id", { count: "exact", head: true }).eq("user_id", user!.id).eq("mastered", false),
   ]);
 
+  const counts: Record<string, number> = {};
+  for (const s of SCENARIOS) if (s.level) counts[s.level] = (counts[s.level] ?? 0) + 1;
   const best = new Map<string, number>();
   for (const s of sessions ?? []) best.set(s.scenario_id, Math.max(best.get(s.scenario_id) ?? 0, s.overall_score ?? 0));
 
@@ -51,12 +55,15 @@ export default async function SpeakPage() {
         )}
       </SpeakHero>
 
-      <h2 className="font-display text-xl font-extrabold">Chọn tình huống</h2>
+      <div className="space-y-3">
+        <h2 className="font-display text-xl font-extrabold">Chọn tình huống</h2>
+        <LevelFilter path="/speak" active={level} counts={counts} total={SCENARIOS.length} />
+      </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-        {SCENARIOS.map((s, i) => {
+        {SCENARIOS.filter((s) => !level || s.level === level).map((s) => {
           const score = best.get(s.id);
-          const tint = tintAt(i + 2);
+          const tint = tintAt(SCENARIOS.indexOf(s) + 2);
           return (
             <Link
               key={s.id}
