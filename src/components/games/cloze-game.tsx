@@ -93,13 +93,13 @@ export function ClozeGame({ words, exitHref, refId }: { words: Vocab[]; exitHref
         setScore(scoreRef.current);
         setCombo((c) => c + 1);
       } else setCombo(0);
-      say("happy", clean ? "Chuẩn không cần chỉnh! 👑" : "Đúng rồi!", 1400);
+      say("happy", clean ? "{ten} chuẩn không cần chỉnh! 👑" : "Đúng rồi, {ten} ơi!", 1400);
     } else {
       sfx.wrong();
       setAttempts((a) => a + 1);
       setStatus("wrong");
       setCombo(0);
-      say("thinking", "Gần đúng rồi, thử lại xem!", 1200);
+      say("thinking", "Gần đúng rồi, {ten} thử lại xem!", 1200);
       setTimeout(() => {
         setStatus("playing");
         setSlots([]);

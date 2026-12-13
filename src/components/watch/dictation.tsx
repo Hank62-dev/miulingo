@@ -10,6 +10,8 @@ import { GameResult, useGameFinish } from "@/components/games/game-shell";
 import { diffDictation, type DiffWord } from "@/lib/subtitles";
 import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
+import { personalize } from "@/lib/call-name";
+import { useUser } from "@/components/layout/store-hydrator";
 import type { LinePlayer } from "./use-line-player";
 import type { StudioVideo } from "./video-studio";
 
@@ -25,6 +27,7 @@ function maskHint(sentence: string) {
 }
 
 export function Dictation({ video, player }: { video: StudioVideo; player: LinePlayer }) {
+  const user = useUser();
   // Lines that make good dictation: not too short, not too long.
   const pool = useMemo(
     () =>
@@ -125,7 +128,7 @@ export function Dictation({ video, player }: { video: StudioVideo; player: LineP
           score={totals.c}
           total={totals.t}
           result={result}
-          title={totals.c === totals.t ? "Tai siêu thính!" : undefined}
+          title={totals.c === totals.t ? "{ten} tai siêu thính!" : undefined}
           stats={[
             { label: "Câu đúng hoàn toàn", value: `${results.filter((r) => r.correct === r.total).length}/${results.length}` },
             { label: "Lượt nghe lại", value: replays },
@@ -259,7 +262,7 @@ export function Dictation({ video, player }: { video: StudioVideo; player: LineP
               )}
             >
               <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-muted">
-                {checked.correct === checked.total ? "Chính xác 100%!" : `Đúng ${checked.correct}/${checked.total} từ`}
+                {checked.correct === checked.total ? personalize("Chính xác 100%, {ten} ơi!", user?.displayName) : `Đúng ${checked.correct}/${checked.total} từ`}
               </p>
               <p className="flex flex-wrap gap-1.5 text-lg font-bold leading-snug">
                 {checked.words.map((w, k) => (

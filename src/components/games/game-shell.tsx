@@ -15,6 +15,7 @@ import type { ActivityInput, ActivityResult } from "@/app/actions/progress";
 import { recordAnswers } from "@/app/actions/vocab";
 import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
+import { personalize } from "@/lib/call-name";
 
 export function GameHeader({ exitHref, progress, right }: { exitHref: string; progress: number; right?: ReactNode }) {
   return (
@@ -99,7 +100,8 @@ export function GameResult({
   backHref: string;
   title?: string;
 }) {
-  const mascot = useUser()?.mascot;
+  const user = useUser();
+  const mascot = user?.mascot;
   const ratio = total ? score / total : 0;
   const stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio > 0 ? 1 : 0;
   useEffect(() => {
@@ -111,7 +113,10 @@ export function GameResult({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const heading = title ?? (stars === 3 ? "Xuất sắc!" : stars === 2 ? "Làm tốt lắm!" : stars === 1 ? "Cố lên nào!" : "Thử lại nhé!");
+  const heading = personalize(
+    title ?? (stars === 3 ? "Xuất sắc quá, {ten} ơi!" : stars === 2 ? "{ten} làm tốt lắm!" : stars === 1 ? "Cố lên nào {ten}!" : "Thử lại nhé {ten}!"),
+    user?.displayName,
+  );
 
   return (
     <motion.div

@@ -67,8 +67,8 @@ export function SpeedMatchGame({ words, exitHref, refId }: { words: Vocab[]; exi
       if (nextCombo >= 2) sfx.combo(nextCombo);
       setCombo(nextCombo);
       setMaxCombo((m) => Math.max(m, nextCombo));
-      if (nextCombo === 3) say("happy", "Combo x3! 🔥", 1200);
-      if (nextCombo === 5) say("happy", "Không thể cản nổi!", 1400);
+      if (nextCombo === 3) say("happy", "Combo x3! {ten} nhanh quá 🔥", 1200);
+      if (nextCombo === 5) say("happy", "{ten} không thể cản nổi!", 1400);
       const nextMatched = new Set(matched).add(l);
       setMatched(nextMatched);
       setLeft(null);
@@ -89,7 +89,7 @@ export function SpeedMatchGame({ words, exitHref, refId }: { words: Vocab[]; exi
       setWrong([l, r]);
       setCombo(0);
       setMissed(new Set(missed).add(l).add(r));
-      say("sad", "Sai rồi, thử lại!", 1000);
+      say("sad", "Sai rồi, {ten} thử lại nhé!", 1000);
       setTimeout(() => {
         setWrong(null);
         setLeft(null);

@@ -210,7 +210,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
             score={avgScore}
             total={100}
             result={result}
-            title={avgScore >= 85 ? "Nói như người bản xứ!" : avgScore >= 65 ? "Giao tiếp tốt lắm!" : "Cố lên, tiến bộ rồi!"}
+            title={avgScore >= 85 ? "{ten} nói như người bản xứ!" : avgScore >= 65 ? "{ten} giao tiếp tốt lắm!" : "Cố lên {ten}, tiến bộ rồi!"}
             stats={[
               { label: "Lượt nói", value: userTurns.length },
               { label: "Nhiệm vụ", value: `${missionDone.length}/${scenario.mission.length}` },

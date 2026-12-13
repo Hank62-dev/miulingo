@@ -4,7 +4,7 @@ import { useUser } from "@/components/layout/store-hydrator";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, PenLine, RotateCcw, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import { RankIcon } from "@/components/ui/icons";
@@ -15,6 +15,7 @@ import { useUserStore } from "@/store/useUserStore";
 import { burstConfetti } from "@/components/layout/reward-overlay";
 import { levelProgress, rankForLevel } from "@/lib/level";
 import { cn } from "@/lib/utils";
+import { personalize } from "@/lib/call-name";
 
 type Day = { date: string; weekday: string; xp: number };
 
@@ -79,17 +80,21 @@ export function HomeDashboard({
   const lp = levelProgress(user.xp);
   const rank = rankForLevel(lp.level);
 
-  const tip = useMemo(() => {
-    if (goalDone) return "Xong mục tiêu hôm nay rồi! 🎉";
-    if (dueCount > 0) return `Có ${dueCount} từ cần ôn nè!`;
-    if (user.streakDays === 0) return "Bắt đầu chuỗi ngày học nào!";
-    return "Học tiếp thôi nào! 💪";
-  }, [goalDone, dueCount, user.streakDays]);
+  const tip = personalize(
+    goalDone
+      ? "{ten} xong mục tiêu hôm nay rồi! 🎉"
+      : dueCount > 0
+        ? `{ten} ơi, có ${dueCount} từ cần ôn nè!`
+        : user.streakDays === 0
+          ? "Bắt đầu chuỗi ngày học nào {ten}!"
+          : "Học tiếp thôi {ten} ơi! 💪",
+    user.displayName,
+  );
 
   useEffect(() => {
     if (welcome) {
       burstConfetti();
-      say("happy", `Chào ${user.displayName}! Mình là Miu 🐾`, 4000);
+      say("happy", "Chào {ten}! Mình là Miu 🐾", 4000);
     }
   }, [welcome, say, user.displayName]);
 
@@ -267,7 +272,7 @@ export function HomeDashboard({
             })}
           </div>
           <p className="mt-3 text-sm font-semibold text-ink-soft">
-            {user.todayXp > 0 ? "Hôm nay bạn đã giữ lửa rồi, giỏi quá!" : "Học một bài nhỏ để giữ ngọn lửa hôm nay nhé."}
+            {user.todayXp > 0 ? personalize("Hôm nay {ten} đã giữ lửa rồi, giỏi quá!", user.displayName) : "Học một bài nhỏ để giữ ngọn lửa hôm nay nhé."}
           </p>
         </section>
       </div>

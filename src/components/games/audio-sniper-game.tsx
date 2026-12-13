@@ -76,11 +76,11 @@ export function AudioSniperGame({ words, exitHref, refId }: { words: Vocab[]; ex
         setCombo(c);
         setMaxCombo((m) => Math.max(m, c));
         sfx.correct();
-        say("happy", c >= 3 ? `Headshot x${c}! 🎯` : "Chính xác!", 1000);
+        say("happy", c >= 3 ? `Headshot x${c}! 🎯` : "Chính xác, {ten} ơi!", 1000);
       } else {
         setCombo(0);
         sfx.wrong();
-        say("sad", id === "timeout" ? "Hết giờ mất rồi!" : `Là “${q.target.word}” cơ!`, 1400);
+        say("sad", id === "timeout" ? "Hết giờ mất rồi, {ten} ơi!" : `Không sao đâu {ten}, là “${q.target.word}” cơ!`, 1400);
       }
       setTimeout(next, 1100);
     },

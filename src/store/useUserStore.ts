@@ -1,5 +1,7 @@
 "use client";
 
+import { personalize } from "@/lib/call-name";
+
 import { create } from "zustand";
 import type { MascotConfig, MascotMood } from "@/components/mascot/mascot-data";
 
@@ -46,7 +48,7 @@ type State = {
 
 let moodTimer: ReturnType<typeof setTimeout> | undefined;
 
-export const useUserStore = create<State>((set) => ({
+export const useUserStore = create<State>((set, get) => ({
   user: null,
   mood: "idle",
   message: null,
@@ -57,6 +59,8 @@ export const useUserStore = create<State>((set) => ({
   patch: (p) => set((s) => (s.user ? { user: { ...s.user, ...p } } : s)),
   say: (mood, message = null, ms = 2600) => {
     clearTimeout(moodTimer);
+    // "{ten}" in a message becomes the learner's name: "Giỏi quá, Huy ơi!"
+    if (message) message = personalize(message, get().user?.displayName);
     set({ mood, message });
     if (ms > 0) moodTimer = setTimeout(() => set({ mood: "idle", message: null }), ms);
   },

@@ -67,15 +67,15 @@ export function DictationGame({ words, exitHref, refId }: { words: Vocab[]; exit
       setCombo(c);
       setMaxCombo((m) => Math.max(m, c));
       sfx.correct();
-      say("happy", c >= 3 ? `Chép chuẩn x${c}! ✍️` : "Chuẩn từng chữ!", 1200);
+      say("happy", c >= 3 ? `{ten} chép chuẩn x${c}! ✍️` : "{ten} chép chuẩn từng chữ!", 1200);
     } else {
       setCombo(0);
       if (ok) {
         sfx.correct();
-        say("idle", "Đúng rồi, lần sau thử không cần gợi ý nhé!", 1600);
+        say("idle", "Đúng rồi {ten}, lần sau thử không cần gợi ý nhé!", 1600);
       } else {
         sfx.wrong();
-        say("sad", "Xem chữ đỏ để biết sai ở đâu nhé.", 1600);
+        say("sad", "Không sao đâu {ten}, xem chữ đỏ để biết sai ở đâu nhé.", 1600);
       }
     }
   }

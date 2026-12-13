@@ -20,7 +20,7 @@ const RATINGS: { id: Rating; label: string; key: string; cls: string }[] = [
   { id: "easy", label: "Dễ", key: "4", cls: "bg-pink text-white" },
 ];
 
-const PRAISE = ["Giỏi quá!", "Nhớ lâu ghê!", "Chuẩn luôn!", "Tuyệt vời!"];
+const PRAISE = ["{ten} giỏi quá!", "Nhớ lâu ghê, {ten}!", "Chuẩn luôn {ten} ơi!", "Tuyệt vời quá, {ten} ơi!"];
 
 export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[]; exitHref: string; refId?: string }) {
   const [queue, setQueue] = useState(cards);
@@ -51,7 +51,7 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
       let nextQueue = queue;
       if (rating === "again") {
         sfx.wrong();
-        say("sad", "Không sao, lát ôn lại nhé!", 1600);
+        say("sad", "Không sao đâu {ten}, lát ôn lại nhé!", 1600);
         if (!requeued.has(card.id)) {
           nextQueue = [...queue, card];
           setQueue(nextQueue);
@@ -68,7 +68,7 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
         const score = remembered + (rating !== "again" && !requeued.has(card.id) ? 1 : 0);
         // XP follows how many cards were reviewed; accuracy is shown on the result screen.
         void finish(uniqueTotal, uniqueTotal);
-        if (score === uniqueTotal) say("happy", "Nhớ hết luôn! 🎉", 2500);
+        if (score === uniqueTotal) say("happy", "{ten} nhớ hết luôn! 🎉", 2500);
       } else {
         setTimeout(() => setIndex((i) => i + 1), 120);
       }
@@ -108,7 +108,7 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
         total={uniqueTotal}
         result={result}
         backHref={exitHref}
-        title={remembered === uniqueTotal ? "Nhớ hết rồi!" : undefined}
+        title={remembered === uniqueTotal ? "{ten} nhớ hết rồi!" : undefined}
         stats={[
           { label: "Thẻ đã ôn", value: uniqueTotal },
           { label: "Cần ôn lại", value: requeued.size },

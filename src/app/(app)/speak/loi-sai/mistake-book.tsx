@@ -10,6 +10,8 @@ import { SpeakButton } from "@/components/speak-button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { sfx } from "@/lib/sfx";
 import { shuffle, cn } from "@/lib/utils";
+import { personalize } from "@/lib/call-name";
+import { useUser } from "@/components/layout/store-hydrator";
 
 export type Mistake = {
   id: string;
@@ -171,6 +173,7 @@ function Practice({
   onAnswer: (m: Mistake, ok: boolean, res: { practised: number; mastered: boolean } | null) => void;
   onExit: () => void;
 }) {
+  const user = useUser();
   const [i, setI] = useState(0);
   const [typed, setTyped] = useState("");
   const [checked, setChecked] = useState<boolean | null>(null);
@@ -264,7 +267,7 @@ function Practice({
               />
             ) : (
               <div className={cn("rounded-2xl p-4", checked ? "bg-success-soft" : "bg-danger-soft")} aria-live="polite">
-                <p className="font-display text-lg font-extrabold">{checked ? "Chuẩn rồi!" : "Chưa đúng"}</p>
+                <p className="font-display text-lg font-extrabold">{checked ? personalize("Chuẩn rồi, {ten} ơi!", user?.displayName) : "Chưa đúng"}</p>
                 {!checked && (
                   <p className="mt-1">
                     Bạn gõ: <span className="line-through">{typed}</span>
