@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CircleCheck, GraduationCap, Library, NotebookPen, RotateCcw } from "lucide-react";
-import { DeckIcon } from "@/components/ui/icons";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { nowIso } from "@/lib/data";
-import { LevelBadge } from "@/components/ui/badge";
-import { ProgressBar } from "@/components/ui/progress-bar";
+import { DeckShelves, type ShelfDeck } from "@/components/learn/deck-shelves";
 import { HeroPill, PageHero } from "@/components/ui/page-hero";
-import { tintAt } from "@/lib/tints";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Từ vựng" };
 
 const LEVEL_ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 } as Record<string, number>;
 
-export default async function LearnPage() {
-  const [user, supabase] = await Promise.all([getUser(), createClient()]);
+export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
+  const [user, supabase, sp] = await Promise.all([getUser(), createClient(), searchParams]);
   const [{ data: decks }, { count: lessonCount }, { data: progress }, { count: savedCount }] = await Promise.all([
     // Admins can read drafts through RLS; the learner view shows only published decks and the learner's own.
     supabase
@@ -37,6 +33,22 @@ export default async function LearnPage() {
   const topics = [...new Set(sorted.map((d) => d.topic))].sort((a, b) => sorted.filter((d) => d.topic === b).length - sorted.filter((d) => d.topic === a).length);
   const wordTotal = sorted.reduce((n, d) => n + (d.vocabularies?.length ?? 0), 0);
   const learnedTotal = sorted.reduce((n, d) => n + (d.vocabularies ?? []).filter((w) => byVocab.has(w.id)).length, 0);
+  const shelf: ShelfDeck[] = sorted.map((d, index) => {
+    const words = d.vocabularies ?? [];
+    return {
+      id: d.id,
+      slug: d.slug ?? d.id,
+      title: d.title,
+      description: d.description,
+      emoji: d.emoji,
+      level: d.level,
+      topic: d.topic,
+      index,
+      wordCount: words.length,
+      learned: words.filter((w) => byVocab.has(w.id)).length,
+      pics: words.flatMap((w) => (w.image_url ? [{ id: w.id, url: w.image_url }] : [])).slice(0, 4),
+    };
+  });
 
   return (
     <div className="space-y-8">
@@ -96,71 +108,7 @@ export default async function LearnPage() {
         <ArrowRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1" />
       </Link>
 
-      {/* One swipeable shelf per library topic */}
-      {topics.map((topic) => {
-        const list = sorted.filter((d) => d.topic === topic);
-        return (
-          <section key={topic}>
-            <div className="flex items-baseline justify-between">
-              <h2 className="font-display text-xl font-extrabold tracking-tight">{topic}</h2>
-              <span className="text-sm font-bold text-muted">{list.length} bộ</span>
-            </div>
-            <div className="-mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 [&::-webkit-scrollbar]:hidden">
-              {list.map((deck) => {
-                const tint = tintAt(sorted.indexOf(deck));
-                const words = deck.vocabularies ?? [];
-                const learned = words.filter((w) => byVocab.has(w.id)).length;
-                const pics = words.filter((w) => w.image_url).slice(0, 4);
-                return (
-                  <Link
-                    key={deck.id}
-                    href={`/learn/${deck.slug}`}
-                    className={cn("key-3d group flex w-[72%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.4rem] sm:w-auto", tint.card)}
-                  >
-                    <div className={cn("relative flex h-28 items-center justify-center gap-1 overflow-hidden border-b-2 border-line", tint.art)}>
-                      {pics.length ? (
-                        pics.map((w, i) => (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            key={w.id}
-                            src={w.image_url ?? ""}
-                            alt=""
-                            className="h-14 w-14 drop-shadow-[2px_3px_0_rgba(0,0,0,0.15)] transition-transform duration-300 group-hover:-translate-y-1"
-                            style={{ rotate: `${(i - 1.5) * 8}deg` }}
-                          />
-                        ))
-                      ) : (
-                        <span className="text-5xl transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6" aria-hidden>
-                          {deck.emoji || "📚"}
-                        </span>
-                      )}
-                      {pics.length > 0 && (
-                        <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full border-2 border-line bg-surface text-pink" aria-hidden>
-                          <DeckIcon id={deck.slug} />
-                        </span>
-                      )}
-                      {words.length > 0 && learned === words.length && <span className="chip absolute right-3 top-3 bg-success text-xs text-white">Xong</span>}
-                    </div>
-                    <div className="flex flex-1 flex-col p-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-display text-[17px] font-extrabold leading-tight">{deck.title}</h3>
-                        <LevelBadge level={deck.level} />
-                      </div>
-                      {deck.description && <p className="mt-1 line-clamp-2 flex-1 text-sm text-ink-soft">{deck.description}</p>}
-                      <div className="mt-3">
-                        <div className="mb-1 text-xs font-bold text-ink-soft">
-                          {learned}/{words.length} từ đã học
-                        </div>
-                        <ProgressBar value={words.length ? learned / words.length : 0} className="h-2.5" label={`Tiến độ ${deck.title}`} />
-                      </div>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+      <DeckShelves decks={shelf} topics={topics} initialTopic={typeof sp["chu-de"] === "string" ? sp["chu-de"] : ""} />
     </div>
   );
 }
