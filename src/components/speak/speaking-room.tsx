@@ -234,7 +234,12 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
         )}
         {corrections.length > 0 && (
           <div>
-            <p className="font-display text-lg font-extrabold">Những lỗi cần nhớ</p>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="font-display text-lg font-extrabold">Những lỗi cần nhớ</p>
+              <Link href="/speak/loi-sai" className="text-sm font-bold text-pink hover:underline">
+                Đã lưu vào Sổ lỗi sai, luyện lại ngay
+              </Link>
+            </div>
             <ul className="mt-2 divide-y divide-line">
               {corrections.map((c, i) => (
                 <li key={i} className="py-3 text-sm">

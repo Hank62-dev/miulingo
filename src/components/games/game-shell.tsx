@@ -12,6 +12,7 @@ import { Mascot } from "@/components/mascot/mascot";
 import { burstConfetti } from "@/components/layout/reward-overlay";
 import { useRecordActivity } from "@/lib/use-record-activity";
 import type { ActivityInput, ActivityResult } from "@/app/actions/progress";
+import { recordAnswers } from "@/app/actions/vocab";
 import { sfx } from "@/lib/sfx";
 import { cn } from "@/lib/utils";
 
@@ -50,12 +51,22 @@ export function useGameFinish(activity: ActivityInput["activity"], refId?: strin
   const record = useRecordActivity();
   const sent = useRef(false);
   const [result, setResult] = useState<ActivityResult | null | "pending">(null);
+  // Per word: was it ever missed this round? A single miss is enough to count it.
+  const answers = useRef(new Map<string, boolean>());
+
+  /** Notes an answer for a word (a miss sticks for the round). */
+  const mark = useCallback((vocabId: string, ok: boolean) => {
+    if (answers.current.get(vocabId) === false) return;
+    answers.current.set(vocabId, ok);
+  }, []);
 
   const finish = useCallback(
     async (score: number, total: number) => {
       if (sent.current) return;
       sent.current = true;
       setResult("pending");
+      const list = [...answers.current].map(([id, ok]) => ({ id, ok }));
+      if (list.length) void recordAnswers(list);
       const r = await record({ activity, score, total, refId });
       setResult(r);
     },
@@ -64,10 +75,11 @@ export function useGameFinish(activity: ActivityInput["activity"], refId?: strin
 
   const reset = useCallback(() => {
     sent.current = false;
+    answers.current = new Map();
     setResult(null);
   }, []);
 
-  return { result, finish, reset };
+  return { result, finish, reset, mark };
 }
 
 export function GameResult({

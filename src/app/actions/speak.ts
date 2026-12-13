@@ -37,6 +37,63 @@ export async function saveAiSession(input: z.input<typeof Session>) {
     .select("id")
     .single();
   if (error) return { ok: false as const };
+
+  // Keep each correction in the learner's "Sổ lỗi sai" to practise later.
+  const mistakes = parsed.data.messages.flatMap((m) => {
+    if (m.role !== "user") return [];
+    const fb = Feedback.safeParse(m.feedback);
+    if (!fb.success) return [];
+    return fb.data.corrections
+      .filter((c) => c.wrong.trim() && c.right.trim() && c.wrong.trim() !== c.right.trim())
+      .map((c) => ({
+        user_id: user.id,
+        session_id: data.id,
+        scenario_title: scenario.title,
+        said: m.en,
+        wrong: c.wrong.trim().slice(0, 300),
+        right_text: c.right.trim().slice(0, 300),
+        explain_vi: c.explain_vi?.slice(0, 500) ?? null,
+      }));
+  });
+  if (mistakes.length) {
+    await supabase.from("speaking_mistakes").upsert(mistakes, { onConflict: "user_id,wrong,right_text", ignoreDuplicates: true });
+  }
   revalidatePath("/speak", "layout");
-  return { ok: true as const, id: data.id };
+  return { ok: true as const, id: data.id, mistakes: mistakes.length };
+}
+
+const Feedback = z.object({
+  corrections: z.array(z.object({ wrong: z.string().max(300), right: z.string().max(300), explain_vi: z.string().max(500).optional() })).max(5),
+});
+
+/** One practice try at a speaking mistake: two right in a row and it counts as learned. */
+export async function practiseMistake(id: string, correct: boolean) {
+  if (!z.uuid().safeParse(id).success) return { ok: false as const };
+  const user = await getUser();
+  if (!user) return { ok: false as const };
+  const supabase = await createClient();
+  const { data: row } = await supabase.from("speaking_mistakes").select("practised").eq("id", id).maybeSingle();
+  if (!row) return { ok: false as const };
+  const practised = correct ? row.practised + 1 : 0;
+  const mastered = practised >= 2;
+  const { error } = await supabase.from("speaking_mistakes").update({ practised, mastered }).eq("id", id);
+  if (error) return { ok: false as const };
+  revalidatePath("/speak/loi-sai");
+  return { ok: true as const, practised, mastered };
+}
+
+export async function setMistakeLearned(id: string, mastered: boolean) {
+  if (!z.uuid().safeParse(id).success) return { ok: false as const };
+  const supabase = await createClient();
+  const { error } = await supabase.from("speaking_mistakes").update({ mastered, practised: mastered ? 2 : 0 }).eq("id", id);
+  revalidatePath("/speak/loi-sai");
+  return { ok: !error };
+}
+
+export async function deleteMistake(id: string) {
+  if (!z.uuid().safeParse(id).success) return { ok: false as const };
+  const supabase = await createClient();
+  const { error } = await supabase.from("speaking_mistakes").delete().eq("id", id);
+  revalidatePath("/speak/loi-sai");
+  return { ok: !error };
 }

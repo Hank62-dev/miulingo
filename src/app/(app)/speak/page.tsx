@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SpeakHero } from "@/components/page-heroes";
 import Link from "next/link";
-import { ArrowRight, Drama, Mic, Trophy } from "lucide-react";
+import { ArrowRight, BookX, Drama, Mic, Trophy } from "lucide-react";
 import { ScenarioIcon } from "@/components/ui/icons";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { hasGemini } from "@/lib/gemini";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Luyện nói AI" };
 
 export default async function SpeakPage() {
   const [user, supabase] = await Promise.all([getUser(), createClient()]);
-  const [{ data: sessions }, SCENARIOS] = await Promise.all([
+  const [{ data: sessions }, SCENARIOS, { count: mistakesLeft }] = await Promise.all([
     supabase
       .from("ai_sessions")
       .select("scenario_id, overall_score, created_at")
@@ -23,6 +23,7 @@ export default async function SpeakPage() {
       .order("created_at", { ascending: false })
       .limit(200),
     listScenarios(),
+    supabase.from("speaking_mistakes").select("id", { count: "exact", head: true }).eq("user_id", user!.id).eq("mastered", false),
   ]);
 
   const best = new Map<string, number>();
@@ -37,6 +38,12 @@ export default async function SpeakPage() {
         <HeroPill>
           <Trophy className="h-4 w-4 text-gold" /> Đã thử {best.size}
         </HeroPill>
+        <Link
+          href="/speak/loi-sai"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-sm font-extrabold shadow-brut-sm transition-transform hover:-translate-y-0.5"
+        >
+          <BookX className="h-4 w-4 text-pink" /> Sổ lỗi sai ({mistakesLeft ?? 0})
+        </Link>
         {!hasGemini() && (
           <p className="w-full rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm font-bold">
             Chưa cấu hình GEMINI_API_KEY trên máy chủ, nên AI chưa trả lời được.

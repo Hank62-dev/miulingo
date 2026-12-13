@@ -52,7 +52,7 @@ export function ClozeGame({ words, exitHref, refId }: { words: Vocab[]; exitHref
   const [tileOrder, setTileOrder] = useState(0);
   const [done, setDone] = useState(false);
   const say = useUserStore((s) => s.say);
-  const { result, finish, reset } = useGameFinish("context_cloze", refId);
+  const { result, finish, reset, mark } = useGameFinish("context_cloze", refId);
   const inputRef = useRef<HTMLInputElement>(null);
   const scoreRef = useRef(0);
 
@@ -87,6 +87,7 @@ export function ClozeGame({ words, exitHref, refId }: { words: Vocab[]; exitHref
       sfx.correct();
       void speak(q.vocab.example_en ?? q.answer, { rate: 0.95 });
       const clean = hints === 0 && attempts < 2;
+      mark(q.vocab.id, clean);
       if (clean) {
         scoreRef.current += 1;
         setScore(scoreRef.current);
@@ -139,6 +140,7 @@ export function ClozeGame({ words, exitHref, refId }: { words: Vocab[]; exitHref
     if (!q) return;
     setStatus("revealed");
     setCombo(0);
+    mark(q.vocab.id, false);
     const used = new Set<number>();
     setSlots(
       target.split("").map((ch) => {

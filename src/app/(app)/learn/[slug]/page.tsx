@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Target } from "lucide-react";
 import { DeckIcon, ModeIcon } from "@/components/ui/icons";
-import { getDeck } from "@/lib/decks";
+import { getDeck, getWeakDeck, WEAK_MIN, WEAK_SLUG } from "@/lib/decks";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { GAME_MODES, POS_VI } from "@/lib/vocab";
 import { LevelBadge } from "@/components/ui/badge";
@@ -11,7 +11,8 @@ import { SpeakButton } from "@/components/speak-button";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): Promise<Metadata> {
-  const deck = await getDeck((await params).slug);
+  const slug = (await params).slug;
+  const deck = slug === WEAK_SLUG ? { title: "Từ yếu" } : await getDeck(slug);
   return { title: deck?.title ?? "Bộ từ vựng" };
 }
 
@@ -22,9 +23,11 @@ const STATUS = {
 
 export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
   const { slug } = await params;
-  const deck = await getDeck(slug);
-  if (!deck) notFound();
   const [user, supabase] = await Promise.all([getUser(), createClient()]);
+  const weak = slug === WEAK_SLUG;
+  const deck = weak ? await getWeakDeck(user!.id) : await getDeck(slug);
+  if (!deck) notFound();
+  const playable = !weak || deck.words.length >= WEAK_MIN;
   const { data: progress } = await supabase
     .from("user_vocab_progress")
     .select("vocab_id, status")
@@ -40,7 +43,7 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
 
       <header className="flex flex-wrap items-center gap-4">
         <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-line bg-pink-soft text-pink shadow-brut-sm" aria-hidden>
-          <DeckIcon id={deck.slug} className="h-8 w-8" />
+          {weak ? <Target className="h-8 w-8" /> : <DeckIcon id={deck.slug} className="h-8 w-8" />}
         </span>
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -57,7 +60,14 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
         <h2 id="modes" className="mb-3 font-display text-xl font-extrabold">
           Chọn cách học
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {!playable ? (
+          <p className="rounded-2xl bg-surface-2 p-5 font-semibold text-ink-soft">
+            {deck.words.length === 0
+              ? "Chưa có từ nào yếu. Chơi các game ở bộ từ khác, từ nào bạn trả lời sai sẽ được gom về đây để luyện lại."
+              : `Mới có ${deck.words.length} từ yếu. Cần ít nhất ${WEAK_MIN} từ để chơi, cứ học tiếp các bộ khác nhé.`}
+          </p>
+        ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {GAME_MODES.map((m) => (
             <Link
               key={m.id}
@@ -75,6 +85,7 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
             </Link>
           ))}
         </div>
+        )}
       </section>
 
       <section aria-labelledby="words">
@@ -84,6 +95,7 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
         <ul className="grid gap-3 md:grid-cols-2">
           {deck.words.map((w) => {
             const s = STATUS[status.get(w.id) ?? ""];
+            const lapses = "lapses" in w ? (w.lapses as number) : 0;
             return (
               <li key={w.id} className="card-flat flex items-center gap-4 p-3 pr-4">
                 {w.image_url ? (
@@ -102,7 +114,11 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
                   </div>
                   <p className="truncate text-sm font-semibold text-ink-soft">{w.meaning_vi}</p>
                 </div>
-                {s && <span className={cn("chip hidden sm:inline-flex", s.cls)}>{s.label}</span>}
+                {weak ? (
+                  <span className="chip bg-danger-soft">Sai {lapses} lần</span>
+                ) : (
+                  s && <span className={cn("chip hidden sm:inline-flex", s.cls)}>{s.label}</span>
+                )}
                 <SpeakButton text={w.word} audioUrl={w.audio_url} size="sm" />
               </li>
             );

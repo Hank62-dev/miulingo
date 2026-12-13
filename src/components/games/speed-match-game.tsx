@@ -52,7 +52,7 @@ export function SpeedMatchGame({ words, exitHref, refId }: { words: Vocab[]; exi
   const [done, setDone] = useState(false);
   const [elapsed, resetElapsed] = useElapsed(!done);
   const say = useUserStore((s) => s.say);
-  const { result, finish, reset } = useGameFinish("speed_match", refId);
+  const { result, finish, reset, mark } = useGameFinish("speed_match", refId);
 
   const round = rounds[roundIdx];
 
@@ -61,6 +61,7 @@ export function SpeedMatchGame({ words, exitHref, refId }: { words: Vocab[]; exi
     setRight(r);
     if (!l || !r) return;
     if (l === r) {
+      mark(l, true);
       const nextCombo = combo + 1;
       sfx.correct();
       if (nextCombo >= 2) sfx.combo(nextCombo);
@@ -84,6 +85,7 @@ export function SpeedMatchGame({ words, exitHref, refId }: { words: Vocab[]; exi
       }
     } else {
       sfx.wrong();
+      mark(l, false);
       setWrong([l, r]);
       setCombo(0);
       setMissed(new Set(missed).add(l).add(r));

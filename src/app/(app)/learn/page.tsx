@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LearnHero } from "@/components/page-heroes";
 import Link from "next/link";
-import { ArrowRight, CircleCheck, GraduationCap, Library, NotebookPen, RotateCcw } from "lucide-react";
+import { ArrowRight, CircleCheck, GraduationCap, Library, NotebookPen, RotateCcw, Target } from "lucide-react";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { nowIso } from "@/lib/data";
 import { DeckShelves, type ShelfDeck } from "@/components/learn/deck-shelves";
@@ -22,13 +22,14 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
       .order("position")
       .order("created_at"),
     supabase.from("lessons").select("id", { count: "exact", head: true }).eq("is_public", true),
-    supabase.from("user_vocab_progress").select("vocab_id, status, next_review_at").eq("user_id", user!.id),
+    supabase.from("user_vocab_progress").select("vocab_id, status, next_review_at, lapses, recent_correct").eq("user_id", user!.id),
     supabase.from("notebook_words").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
   ]);
 
   const now = nowIso();
   const byVocab = new Map((progress ?? []).map((p) => [p.vocab_id, p]));
   const due = (progress ?? []).filter((p) => p.next_review_at <= now).length;
+  const weak = (progress ?? []).filter((p) => p.lapses > 0 && p.recent_correct < 3).length;
   const sorted = [...(decks ?? [])].sort((a, b) => (LEVEL_ORDER[a.level] ?? 9) - (LEVEL_ORDER[b.level] ?? 9) || a.position - b.position);
   // Libraries ordered by size, so the richest shelves come first.
   const topics = [...new Set(sorted.map((d) => d.topic))].sort((a, b) => sorted.filter((d) => d.topic === b).length - sorted.filter((d) => d.topic === a).length);
@@ -80,6 +81,19 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
           <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-line bg-white text-pink transition-transform group-hover:translate-x-1">
             <ArrowRight className="h-5 w-5" />
           </span>
+        </Link>
+      )}
+
+      {weak > 0 && (
+        <Link href="/learn/tu-yeu" className="group flex items-center gap-4 border-t-2 border-line/10 pt-4">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-line bg-danger-soft text-danger">
+            <Target className="h-6 w-6" strokeWidth={2.4} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-lg font-extrabold group-hover:text-pink">Luyện từ yếu</span>
+            <span className="block text-sm font-semibold text-ink-soft">{weak} từ bạn hay trả lời sai, gom lại để luyện riêng</span>
+          </span>
+          <ArrowRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1" />
         </Link>
       )}
 

@@ -20,7 +20,7 @@ export async function saveReview(vocabId: string, rating: Rating) {
 
   const { data: current } = await supabase
     .from("user_vocab_progress")
-    .select("repetition, interval_days, ease_factor")
+    .select("repetition, interval_days, ease_factor, lapses, recent_correct")
     .eq("user_id", user.id)
     .eq("vocab_id", vocabId)
     .maybeSingle();
@@ -29,6 +29,7 @@ export async function saveReview(vocabId: string, rating: Rating) {
     ? { repetition: current.repetition, intervalDays: current.interval_days, easeFactor: current.ease_factor }
     : NEW_CARD;
   const next = review(state, parsed.data.rating);
+  const forgot = parsed.data.rating === "again";
 
   const { error } = await supabase.from("user_vocab_progress").upsert(
     {
@@ -40,6 +41,10 @@ export async function saveReview(vocabId: string, rating: Rating) {
       next_review_at: next.nextReviewAt.toISOString(),
       last_reviewed_at: new Date().toISOString(),
       status: next.status,
+      // Forgetting counts the word as weak; remembering moves it towards leaving that list.
+      lapses: (current?.lapses ?? 0) + (forgot ? 1 : 0),
+      recent_correct: forgot ? 0 : (current?.recent_correct ?? 0) + 1,
+      ...(forgot ? { last_wrong_at: new Date().toISOString() } : {}),
     },
     { onConflict: "user_id,vocab_id" },
   );
@@ -47,6 +52,19 @@ export async function saveReview(vocabId: string, rating: Rating) {
   // Due counts show on Trang chủ and Học.
   revalidatePath("/", "layout");
   return { ok: true as const, intervalDays: next.intervalDays, status: next.status };
+}
+
+const Answers = z.array(z.object({ id: z.uuid(), ok: z.boolean() })).min(1).max(60);
+
+/** Remembers which words a game got right or wrong: misses come back for review and into "Từ yếu". */
+export async function recordAnswers(answers: { id: string; ok: boolean }[]) {
+  const parsed = Answers.safeParse(answers);
+  if (!parsed.success) return { ok: false as const };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("record_answers", { p_answers: parsed.data });
+  if (error) return { ok: false as const };
+  if (data) revalidatePath("/", "layout");
+  return { ok: true as const, wrong: data ?? 0 };
 }
 
 const SaveWord = z.object({

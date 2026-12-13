@@ -244,13 +244,45 @@ export type Database = {
           sort_order?: number;
         }
       >;
+      speaking_mistakes: Table<
+        {
+          created_at: string;
+          explain_vi: string | null;
+          id: string;
+          mastered: boolean;
+          practised: number;
+          right_text: string;
+          said: string | null;
+          scenario_title: string | null;
+          session_id: string | null;
+          user_id: string;
+          wrong: string;
+        },
+        {
+          created_at?: string;
+          explain_vi?: string | null;
+          id?: string;
+          mastered?: boolean;
+          practised?: number;
+          right_text: string;
+          said?: string | null;
+          scenario_title?: string | null;
+          session_id?: string | null;
+          user_id: string;
+          wrong: string;
+        },
+        [FK<"speaking_mistakes_user_id_fkey", "user_id", "profiles">, FK<"speaking_mistakes_session_id_fkey", "session_id", "ai_sessions">]
+      >;
       user_vocab_progress: Table<
         {
           ease_factor: number;
           id: string;
           interval_days: number;
+          lapses: number;
           last_reviewed_at: string | null;
+          last_wrong_at: string | null;
           next_review_at: string;
+          recent_correct: number;
           repetition: number;
           status: string;
           user_id: string;
@@ -260,8 +292,11 @@ export type Database = {
           ease_factor?: number;
           id?: string;
           interval_days?: number;
+          lapses?: number;
           last_reviewed_at?: string | null;
+          last_wrong_at?: string | null;
           next_review_at?: string;
+          recent_correct?: number;
           repetition?: number;
           status?: string;
           user_id: string;
@@ -355,6 +390,7 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      record_answers: { Args: { p_answers: Json }; Returns: number };
       buy_items: { Args: { p_item_ids: string[] }; Returns: Json };
       consume_ai_quota: { Args: { p_daily_limit?: number }; Returns: number };
       save_outfit: { Args: { p_skin: string; p_head: string; p_face: string; p_neck: string }; Returns: Json };

@@ -14,10 +14,10 @@ import {
   Headphones,
   Hotel,
   Laptop,
-  type LucideIcon,
   MapPinned,
   MessagesSquare,
   PawPrint,
+  PenLine,
   Plane,
   Smile,
   Sprout,
@@ -26,6 +26,7 @@ import {
   UserRound,
   WalletCards,
   Zap,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -72,6 +73,7 @@ const MODE_ICONS: Record<string, LucideIcon> = {
   "speed-match": Zap,
   "audio-sniper": Crosshair,
   cloze: Crown,
+  dictation: PenLine,
 };
 
 function make(map: Record<string, LucideIcon>, fallback: LucideIcon) {
