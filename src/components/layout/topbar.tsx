@@ -18,7 +18,7 @@ export function Topbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b-2 border-line bg-bg/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-3 lg:px-8">
+      <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 lg:px-8">
         <Link href="/home" className="lg:hidden" aria-label="Trang chủ">
           <Logo compact />
         </Link>

@@ -14,9 +14,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <StoreHydrator user={user}>
     <div className="flex min-h-dvh">
       <Sidebar />
-      <div className="bg-dots flex min-w-0 flex-1 flex-col">
+      <div className="bg-dots flex min-w-0 flex-1 flex-col overflow-x-clip">
         <Topbar />
-        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 overflow-x-clip px-4 pb-28 pt-6 lg:px-8 lg:pb-12">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-12">{children}</main>
       </div>
       <MobileNav />
       <MascotDock />

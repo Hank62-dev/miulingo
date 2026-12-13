@@ -49,7 +49,7 @@ export function DeckShelves({ decks, topics, initialTopic }: { decks: ShelfDeck[
       <div
         role="radiogroup"
         aria-label="Lọc theo chủ đề"
-        className="sticky top-[66px] z-20 -mx-4 flex gap-2 overflow-x-auto bg-bg/85 px-4 py-2.5 backdrop-blur-md [scrollbar-width:none] lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden"
+        className="sticky top-[66px] z-20 -mx-4 flex gap-2 overflow-x-auto bg-bg/85 px-4 py-2.5 backdrop-blur-md [scrollbar-width:none] lg:-mx-8 lg:px-8 [mask-image:linear-gradient(to_right,transparent,#000_1rem,#000_calc(100%-1rem),transparent)] [&::-webkit-scrollbar]:hidden"
       >
         {options.map((o) => {
           const active = topic === o.value;

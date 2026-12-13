@@ -84,31 +84,45 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
         </Link>
       )}
 
-      {weak > 0 && (
-        <Link href="/learn/tu-yeu" className="group flex items-center gap-4 border-t-2 border-line/10 pt-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-line bg-danger-soft text-danger">
-            <Target className="h-6 w-6" strokeWidth={2.4} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-lg font-extrabold group-hover:text-pink">Luyện từ yếu</span>
-            <span className="block text-sm font-semibold text-ink-soft">{weak} từ bạn hay trả lời sai, gom lại để luyện riêng</span>
-          </span>
-          <ArrowRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1" />
-        </Link>
-      )}
-
-      <Link href="/learn/lessons" className="group flex items-center gap-4 border-y-2 border-line/10 py-4">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-line bg-[#ece4ff] text-[#7a5cf0] dark:bg-[#2a2440] dark:text-[#b7a3ff]">
-          <GraduationCap className="h-6 w-6" strokeWidth={2.4} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-display text-lg font-extrabold group-hover:text-pink">Bài giảng</span>
-          <span className="block text-sm font-semibold text-ink-soft">{lessonCount ?? 0} bài ngữ pháp, phát âm và giao tiếp ngắn gọn</span>
-        </span>
-        <ArrowRight className="h-5 w-5 text-muted transition-transform group-hover:translate-x-1" />
-      </Link>
+      <nav aria-label="Lối tắt" className="grid gap-3 sm:grid-cols-2">
+        {weak > 0 && (
+          <Shortcut
+            href="/learn/tu-yeu"
+            icon={<Target className="h-6 w-6" strokeWidth={2.4} />}
+            tone="bg-danger-soft text-danger"
+            title="Luyện từ yếu"
+            subtitle={`${weak} từ bạn hay sai, gom lại để luyện riêng`}
+          />
+        )}
+        <Shortcut
+          href="/learn/lessons"
+          icon={<GraduationCap className="h-6 w-6" strokeWidth={2.4} />}
+          tone="bg-[#ece4ff] text-[#7a5cf0] dark:bg-[#2a2440] dark:text-[#b7a3ff]"
+          title="Bài giảng"
+          subtitle={`${lessonCount ?? 0} bài ngữ pháp, phát âm và giao tiếp ngắn gọn`}
+        />
+      </nav>
 
       <DeckShelves decks={shelf} topics={topics} initialTopic={typeof sp["chu-de"] === "string" ? sp["chu-de"] : ""} />
     </div>
+  );
+}
+
+/** A tappable row that reads as a button: raised tile, hover lift and a filled arrow. */
+function Shortcut({ href, icon, tone, title, subtitle }: { href: string; icon: React.ReactNode; tone: string; title: string; subtitle: string }) {
+  return (
+    <Link
+      href={href}
+      className="group flex items-center gap-4 rounded-3xl bg-surface p-4 shadow-[0_1px_0_color-mix(in_srgb,var(--color-line)_60%,transparent),0_6px_18px_-10px_color-mix(in_srgb,var(--color-ink)_35%,transparent)] ring-1 ring-line/60 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_1px_0_color-mix(in_srgb,var(--color-line)_60%,transparent),0_12px_26px_-12px_color-mix(in_srgb,var(--color-ink)_45%,transparent)] active:translate-y-0 active:scale-[0.99]"
+    >
+      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${tone}`}>{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-display text-lg font-extrabold leading-tight">{title}</span>
+        <span className="mt-0.5 block text-sm font-semibold text-ink-soft">{subtitle}</span>
+      </span>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-pink text-white shadow-[0_4px_12px_-4px_var(--color-pink)] transition-transform group-hover:translate-x-0.5">
+        <ArrowRight className="h-5 w-5" strokeWidth={2.6} />
+      </span>
+    </Link>
   );
 }
