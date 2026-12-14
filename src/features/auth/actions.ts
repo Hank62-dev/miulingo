@@ -30,6 +30,7 @@ const ERRORS: Record<string, string> = {
 
 function vi(message: string) {
   if (/rate limit/i.test(message)) return "Bạn thao tác hơi nhanh, đợi một chút rồi thử lại nhé";
+  if (/sending (confirmation|recovery|magic link)? ?email/i.test(message)) return "Miu chưa gửi được email tới địa chỉ này. Thử lại sau, hoặc tiếp tục với Google nhé";
   return ERRORS[message] ?? message;
 }
 
