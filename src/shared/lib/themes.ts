@@ -27,7 +27,7 @@ export const SKINS: Skin[] = [
   { id: "matcha", name: "Matcha Latte", note: "Kem và trà xanh", dark: false },
   { id: "paper", name: "Giấy cũ", note: "Máy đọc sách", dark: false },
   { id: "pop", name: "Pop Comic", note: "Truyện tranh rực rỡ", dark: false },
-  { id: "glass", name: "Kính lỏng", note: "Tối · Trong suốt", dark: true },
+  { id: "glass", name: "Liquid Glass", note: "Kính mờ kiểu iOS", dark: false },
   { id: "frost", name: "Đông giá", note: "Tối · Xanh băng", dark: true },
   { id: "berry", name: "Berry", note: "Tối · Thu ấm", dark: true },
 ];
