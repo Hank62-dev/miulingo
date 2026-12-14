@@ -57,6 +57,28 @@ function Tip({ label }: { label: string }) {
 /** One tab row (h-12) plus the gap between rows (gap-1). */
 const NAV_STEP = 52;
 
+/**
+ * The open tab of a side rail: cut from the page's own background and joined to it by two inverted
+ * corners, with a pink marker. It glides by its top edge, not by transform: a transform would break
+ * the page's fixed background on it and flash a stray gradient while moving. Rows must be h-12, gap-1.
+ */
+export function OpenTab({ index }: { index: number }) {
+  if (index < 0) return null;
+  return (
+    <motion.span
+      aria-hidden
+      className="page-bg pointer-events-none absolute inset-x-0 top-0 h-12 rounded-l-2xl shadow-[-3px_3px_10px_-6px_rgb(0_0_0/0.25)]"
+      initial={false}
+      animate={{ top: index * NAV_STEP }}
+      transition={{ type: "spring", stiffness: 500, damping: 40 }}
+    >
+      <span className="page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />
+      <span className="page-bg tab-corner-bottom absolute -bottom-4 right-0 h-4 w-4" />
+      <span className="absolute left-1.5 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-pink" />
+    </motion.span>
+  );
+}
+
 export function Sidebar() {
   const pathname = useNavTarget();
   const confirmSignOut = useConfirmSignOut();
@@ -67,7 +89,7 @@ export function Sidebar() {
   const activeIndex = items.findIndex((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
 
   return (
-    <aside className="sticky top-0 z-40 hidden h-dvh w-64 shrink-0 flex-col bg-surface-2 py-6 pl-4 transition-[width,padding] duration-300 ease-out collapsed:w-[84px] collapsed:pl-3 lg:flex">
+    <aside className="sticky top-0 z-40 hidden h-dvh w-64 shrink-0 flex-col nav-rail py-6 pl-4 transition-[width,padding] duration-300 ease-out collapsed:w-[84px] collapsed:pl-3 lg:flex">
       <div className="mb-8 flex items-center gap-2 pl-2 pr-4 collapsed:flex-col collapsed:pl-0 collapsed:pr-3">
         <Link href="/home" aria-label="MiuLingo · Trang chủ" className="min-w-0">
           <Logo className="collapsed:[&>span:last-child]:hidden" />
@@ -91,18 +113,7 @@ export function Sidebar() {
       <nav className="relative flex flex-1 flex-col gap-1" aria-label="Điều hướng chính">
         {/* One tab background that glides by its top edge, not by transform: a transform would
             break the page's fixed background on it and flash a stray gradient while moving. */}
-        {activeIndex >= 0 && (
-          <motion.span
-            aria-hidden
-            className="page-bg pointer-events-none absolute inset-x-0 top-0 h-12 rounded-l-2xl"
-            initial={false}
-            animate={{ top: activeIndex * NAV_STEP }}
-            transition={{ type: "spring", stiffness: 500, damping: 40 }}
-          >
-            <span className="page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />
-            <span className="page-bg tab-corner-bottom absolute -bottom-4 right-0 h-4 w-4" />
-          </motion.span>
-        )}
+        <OpenTab index={activeIndex} />
         {items.map((item) => {
           const active = pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;

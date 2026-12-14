@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
-import { motion } from "framer-motion";
 import { lockAdmin } from "@/features/admin/lock-actions";
 import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, Inbox, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
 import { Logo } from "@/features/shell/components/logo";
 import { cn } from "@/shared/lib/utils";
+import { OpenTab } from "@/features/shell/components/sidebar";
 
 export const ADMIN_NAV = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
@@ -29,12 +29,14 @@ export function AdminNav() {
   return (
     <>
       {/* Desktop rail */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r-2 border-line bg-surface px-3 py-5 lg:flex">
-        <div className="flex items-center gap-2 px-2">
+      {/* Desktop rail, built like the learner sidebar: the open tab joins the page on the right. */}
+      <aside className="nav-rail sticky top-0 z-40 hidden h-dvh w-60 shrink-0 flex-col py-6 pl-4 lg:flex">
+        <div className="pl-2 pr-4">
           <Logo />
+          <p className="mt-1 text-xs font-extrabold text-pink">Khu quản trị</p>
         </div>
-        <p className="mt-1 px-2 text-xs font-extrabold text-pink">Khu quản trị</p>
-        <nav className="mt-6 flex flex-1 flex-col gap-1" aria-label="Quản trị">
+        <nav className="relative mt-6 flex flex-1 flex-col gap-1" aria-label="Quản trị">
+          <OpenTab index={ADMIN_NAV.findIndex((item) => isActive(pathname, item.href))} />
           {ADMIN_NAV.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -43,21 +45,22 @@ export function AdminNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex h-11 items-center gap-3 rounded-xl px-3 font-bold transition-colors",
-                  active ? "text-ink" : "text-ink-soft hover:bg-ink/5",
+                  "relative flex h-12 items-center gap-3 rounded-l-2xl pl-4 font-display text-[15px] font-bold outline-none transition-colors",
+                  active ? "text-ink" : "mr-4 rounded-r-2xl text-ink-soft hover:bg-surface/70 hover:text-ink focus-visible:bg-surface/70",
                 )}
               >
-                {active && <motion.span layoutId="admin-nav" className="absolute inset-0 rounded-xl border-2 border-line bg-pink-soft" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
-                <item.icon className="relative h-5 w-5" strokeWidth={2.3} />
-                <span className="relative">{item.label}</span>
+                <item.icon className={cn("relative h-5 w-5 shrink-0", active && "text-pink")} strokeWidth={2.5} />
+                <span className={cn("relative truncate", active && "font-extrabold")}>{item.label}</span>
               </Link>
             );
           })}
         </nav>
-        <Link href="/home" className="flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-ink/5">
-          <ArrowLeft className="h-4 w-4" /> Về trang học
-        </Link>
-        <LockButton className="h-11 w-full px-3" />
+        <div className="pr-4">
+          <Link href="/home" className="flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-surface/70 hover:text-ink">
+            <ArrowLeft className="h-4 w-4" /> Về trang học
+          </Link>
+          <LockButton className="h-11 w-full px-3" />
+        </div>
       </aside>
 
       {/* Phone / tablet: sticky header with a swipeable section strip */}
@@ -100,7 +103,7 @@ export function AdminNav() {
 function LockButton({ className }: { className?: string }) {
   return (
     <form action={lockAdmin}>
-      <button type="submit" className={cn("flex items-center gap-2 rounded-xl text-sm font-bold text-ink-soft hover:bg-ink/5", className)}>
+      <button type="submit" className={cn("flex items-center gap-2 rounded-xl text-sm font-bold text-ink-soft hover:bg-surface/70 hover:text-ink", className)}>
         <FormPendingIcon icon={Lock} /> Khóa
       </button>
     </form>

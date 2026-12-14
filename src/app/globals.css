@@ -166,6 +166,14 @@ h1, h2, h3, h4, .font-display {
 html[data-season] .page-bg {
   background-image: var(--season-bg), var(--skin-bg, linear-gradient(transparent, transparent));
 }
+/* The side rail sits a clear step deeper than the page (tinted toward the theme's pink), so the open
+   tab, cut from the page itself, stands out in light themes too. Dark themes already contrast. */
+.nav-rail {
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--surface-2) 92%, var(--pink)) 97%, var(--ink));
+}
+html.dark .nav-rail {
+  background-color: var(--surface-2);
+}
 /* The two inverted corners that join the active tab to the page, as on a browser tab. */
 .tab-corner-top {
   mask-image: radial-gradient(circle at 0 0, transparent 15.5px, #000 16px);
