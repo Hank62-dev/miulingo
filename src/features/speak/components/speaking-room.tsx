@@ -532,7 +532,13 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
       )}
 
       {/* Controls: stick to the bottom, right above the tab bar on phones */}
-      <div className="sticky bottom-[calc(78px+env(safe-area-inset-bottom))] z-20 -mx-4 bg-bg/85 px-4 pb-3 pt-2 backdrop-blur-md lg:bottom-0 lg:-mx-8 lg:px-8 lg:pb-5">
+      <div
+        className={cn(
+          "sticky bottom-[calc(78px+env(safe-area-inset-bottom))] z-20 -mx-4 px-4 pb-3 pt-2 lg:bottom-0 lg:-mx-8 lg:px-8 lg:pb-5",
+          // In the call the controls float see-through over the page; messages need a backing to scroll under.
+          view === "chat" && "bg-bg/85 backdrop-blur-md",
+        )}
+      >
         {error && (
           <p role="alert" className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-sm font-bold text-danger">
             {error}
