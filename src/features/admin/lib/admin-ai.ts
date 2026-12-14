@@ -237,3 +237,29 @@ Keep it under 600 words. Title and summary in Vietnamese.`,
   });
   return { title: String(r.title ?? topic).slice(0, 120), summary: String(r.summary ?? "").slice(0, 300), body: String(r.body ?? "").slice(0, 20_000) };
 }
+
+/** More words for a deck that already exists: same theme and level, none it already has. */
+export async function generateMoreWords(input: { title: string; topic: string; level: string; description?: string; have: string[]; avoid: string[]; count: number; hint?: string }) {
+  const r = await generateJson<{ words: unknown[] }>({
+    system: `You add words to an existing vocabulary deck for Vietnamese learners. Match the deck's theme and difficulty, and the kind of words it already has (single words, collocations or phrases). Return exactly the number of words asked for, all different from the deck's words.
+${VOCAB_RULES}`,
+    contents: `Deck: ${input.title}
+Library: ${input.topic}
+Level: ${input.level}
+${input.description ? `About: ${input.description}\n` : ""}Words already in the deck (never repeat): ${input.have.join(", ") || "none"}
+Words in other decks (avoid unless essential): ${input.avoid.slice(0, 300).join(", ") || "none"}
+${input.hint ? `Admin's wish: ${input.hint}\n` : ""}Number of new words: ${input.count}`,
+    schema: { type: "object", properties: { words: { type: "array", items: WORD_SCHEMA } }, required: ["words"] },
+    temperature: 0.7,
+    timeoutMs: 60_000,
+  });
+  const have = new Set(input.have.map((w) => w.toLowerCase()));
+  const out: AiWordT[] = [];
+  for (const w of r.words ?? []) {
+    const p = AiWord.safeParse(w);
+    if (!p.success || have.has(p.data.word.toLowerCase())) continue;
+    have.add(p.data.word.toLowerCase());
+    out.push(p.data);
+  }
+  return out.slice(0, input.count);
+}

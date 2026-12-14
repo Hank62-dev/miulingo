@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, requireAdmin, run, slugify, LEVELS } from "@/features/admin/lib/admin";
-import { AiGroup, completeWords, generateDeck, generateDialogue, generateLesson, generateScenario } from "@/features/admin/lib/admin-ai";
+import { AiGroup, completeWords, generateDeck, generateDialogue, generateLesson, generateMoreWords, generateScenario } from "@/features/admin/lib/admin-ai";
 import { hasGemini, describeGeminiError, translateLines } from "@/shared/ai/gemini";
 import { parseTranscript, youtubeIdFromUrl } from "@/features/watch/lib/subtitles";
 
@@ -141,6 +141,27 @@ export async function aiGenerateDeck(input: { topic: string; level: string; coun
     const p = z.object({ topic: z.string().trim().min(2).max(120), level: Level, count: z.number().int().min(5).max(40) }).parse(input);
     const { data: known } = await supabase.from("vocabularies").select("word").limit(2000);
     return ai(() => generateDeck(p.topic, p.level, p.count, (known ?? []).map((w) => w.word)));
+  });
+}
+
+/** AI writes more words for an open deck; returned as new rows, nothing is saved yet. */
+export async function aiMoreWords(input: { deckId: string; title: string; topic: string; level: string; description?: string; have: string[]; count: number; hint?: string }) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const p = z
+      .object({
+        deckId: z.uuid(),
+        title: z.string().trim().min(1).max(80),
+        topic: z.string().trim().min(1).max(40),
+        level: Level,
+        description: z.string().trim().max(300).optional(),
+        have: z.array(z.string().trim().max(80)).max(500),
+        count: z.number().int().min(1).max(30),
+        hint: z.string().trim().max(200).optional(),
+      })
+      .parse(input);
+    const { data: others } = await supabase.from("vocabularies").select("word").neq("deck_id", p.deckId).limit(2000);
+    return ai(() => generateMoreWords({ ...p, avoid: (others ?? []).map((w) => w.word) }));
   });
 }
 

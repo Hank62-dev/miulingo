@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ClipboardPaste, Eye, Plus, Save, Sparkles, X } from "lucide-react";
-import { aiCompleteWords, deleteDeck, deleteWord, saveDeck, saveWords } from "@/features/admin/actions";
+import { ArrowLeft, ClipboardPaste, Eye, Plus, Save, Sparkles, Wand2, X } from "lucide-react";
+import { aiCompleteWords, aiMoreWords, deleteDeck, deleteWord, saveDeck, saveWords } from "@/features/admin/actions";
 import { Btn, ConfirmDelete, ComboInput, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { TOPIC_SUGGESTIONS } from "./deck-library";
 import { cn } from "@/shared/lib/utils";
@@ -62,6 +62,7 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
   const [rows, setRows] = useState<Word[]>(() => initial.map(toRow));
   const [dirty, setDirty] = useState(false);
   const [paste, setPaste] = useState<string | null>(null);
+  const [more, setMore] = useState<{ count: number; hint: string } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
@@ -96,6 +97,34 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
       () => {
         setDirty(false);
         router.refresh();
+      },
+    );
+  }
+
+  function aiAddWords() {
+    if (!more) return;
+    const have = rows.map((w) => w.word.trim()).filter(Boolean);
+    ai.exec(
+      () =>
+        aiMoreWords({
+          deckId: deck.id,
+          title: meta.title,
+          topic: meta.topic,
+          level: meta.level,
+          description: meta.description || undefined,
+          have,
+          count: more.count,
+          hint: more.hint.trim() || undefined,
+        }),
+      (d) => `AI đã thêm ${d?.length ?? 0} từ mới vào cuối bảng. Kiểm tra lại rồi bấm Lưu.`,
+      (d) => {
+        if (!d?.length) return;
+        setRows((r) => [
+          ...r,
+          ...d.map((w) => ({ ...blank(w.word, w.meaning_vi), phonetic: w.phonetic, part_of_speech: w.part_of_speech, example_en: w.example_en, example_vi: w.example_vi })),
+        ]);
+        setMore(null);
+        setDirty(true);
       },
     );
   }
@@ -186,6 +215,9 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
             <Btn size="sm" onClick={() => setPaste(paste === null ? "" : null)}>
               <ClipboardPaste className="h-4 w-4" /> Dán nhiều từ
             </Btn>
+            <Btn size="sm" onClick={() => setMore(more ? null : { count: 10, hint: "" })} aria-expanded={more !== null}>
+              <Wand2 className="h-4 w-4 text-pink" /> AI thêm từ
+            </Btn>
             <Btn size="sm" onClick={aiFill} busy={ai.pending} disabled={!incomplete.length}>
               <Sparkles className="h-4 w-4 text-pink" /> AI điền thiếu ({incomplete.length})
             </Btn>
@@ -203,6 +235,44 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
             </Btn>
           </div>
         </div>
+
+        {more && (
+          <div className="mt-3 space-y-3 rounded-2xl border-2 border-line/15 p-4">
+            <p className="text-sm font-semibold text-ink-soft">
+              AI viết thêm từ mới cùng chủ đề và trình độ với bộ &quot;{meta.title}&quot;, không trùng {rows.length} từ đang có.
+            </p>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Số từ muốn thêm">
+              {[5, 10, 15, 20].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  aria-pressed={more.count === n}
+                  onClick={() => setMore({ ...more, count: n })}
+                  className={cn(
+                    "h-9 rounded-full border-2 px-4 text-sm font-extrabold",
+                    more.count === n ? "border-line bg-obsidian text-white dark:bg-white dark:text-obsidian" : "border-line/15 text-ink-soft hover:border-pink hover:text-pink",
+                  )}
+                >
+                  {n} từ
+                </button>
+              ))}
+            </div>
+            <Input
+              value={more.hint}
+              maxLength={200}
+              onChange={(e) => setMore({ ...more, hint: e.target.value })}
+              placeholder="Muốn kiểu từ gì? (không bắt buộc), ví dụ: từ về bảo mật tài khoản, cụm từ hay dùng khi bình luận"
+            />
+            <div className="flex justify-end gap-2">
+              <Btn size="sm" tone="ghost" onClick={() => setMore(null)}>
+                Huỷ
+              </Btn>
+              <Btn size="sm" tone="pink" onClick={aiAddWords} busy={ai.pending}>
+                <Sparkles className="h-4 w-4" /> Tạo {more.count} từ
+              </Btn>
+            </div>
+          </div>
+        )}
 
         {paste !== null && (
           <div className="mt-3 space-y-2">
