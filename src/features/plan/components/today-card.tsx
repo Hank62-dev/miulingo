@@ -6,6 +6,7 @@ import { shortDate } from "@/features/plan/lib/tasks";
 import type { TodayPlan } from "@/features/plan/lib/plan-data";
 import { cn } from "@/shared/lib/utils";
 import { TaskRow } from "./task-row";
+import { WeekReviewButton } from "./week-review";
 
 /** Top of the home page: what the plan says to study today. */
 export function TodayCard({ plan, className }: { plan: TodayPlan; className?: string }) {
@@ -77,6 +78,13 @@ export function TodayCard({ plan, className }: { plan: TodayPlan; className?: st
               <TaskRow key={t.id} task={t} />
             ))}
           </ul>
+        </div>
+      )}
+
+      {plan.reviewWeek && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-[#f5f0ff] px-4 py-3 dark:bg-[#26213a]">
+          <p className="text-sm font-bold">Tuần {plan.reviewWeek} xong rồi! Miu nhận xét và chỉnh tuần sau cho bạn nhé.</p>
+          <WeekReviewButton week={plan.reviewWeek} last={false} compact />
         </div>
       )}
 

@@ -4,6 +4,16 @@ import { GAME_MODES, type GameMode } from "@/features/vocab/lib/vocab";
 export const TASK_KINDS = ["review", "weak", "deck", "lesson", "video", "speak"] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
 
+/** Short Vietnamese name of each kind, for summaries. */
+export const KIND_LABEL: Record<TaskKind, string> = {
+  review: "Ôn tập",
+  weak: "Từ yếu",
+  deck: "Từ vựng",
+  lesson: "Bài giảng",
+  video: "Nghe",
+  speak: "Nói",
+};
+
 export const PLAN_WEEKS = [2, 4, 8] as const;
 export const PLAN_MINUTES = [10, 20, 30, 45] as const;
 export const FOCUS = [
@@ -41,6 +51,19 @@ export type PlanAnalysis = {
   weeks: { theme: string; goal: string }[];
   /** Things the goal needs that the app doesn't have yet. */
   gaps: string[];
+  /** Miu's look back at each finished week, keyed by week number. */
+  reviews?: Record<string, WeekReview>;
+};
+
+export type WeekReview = {
+  summary: string;
+  wins: string[];
+  focus: string[];
+  done: number;
+  total: number;
+  /** The next week was re-planned from this review. */
+  adjusted: boolean;
+  at: string;
 };
 
 export type PlanTask = {
@@ -55,6 +78,7 @@ export type PlanTask = {
   note: string | null;
   minutes: number;
   done_at: string | null;
+  moved_from?: string | null;
 };
 
 const MODE_IDS = new Set<string>(GAME_MODES.map((m) => m.id));

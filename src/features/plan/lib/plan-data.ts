@@ -4,6 +4,7 @@ import { createClient } from "@/shared/supabase/server";
 import { todayVN } from "@/features/profile/lib/user-stats";
 import { GAME_MODES } from "@/features/vocab/lib/vocab";
 import { kindsForActivity, type PlanAnalysis, type PlanPrefs, type PlanTask } from "./tasks";
+import { rollOver, upcomingDays, weekToReview } from "./rollover";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -17,7 +18,7 @@ export type Plan = {
   tasks: PlanTask[];
 };
 
-const TASK_COLUMNS = "id, day, week, position, kind, ref, mode, title, note, minutes, done_at";
+const TASK_COLUMNS = "id, day, week, position, kind, ref, mode, title, note, minutes, done_at, moved_from";
 
 /** The learner's current plan with every task, or null. */
 export const getActivePlan = cache(async (userId: string): Promise<Plan | null> => {
@@ -29,14 +30,43 @@ export const getActivePlan = cache(async (userId: string): Promise<Plan | null> 
     .eq("status", "active")
     .maybeSingle();
   if (!plan) return null;
-  const { data: tasks } = await supabase.from("plan_tasks").select(TASK_COLUMNS).eq("plan_id", plan.id).order("day").order("position");
-  return {
-    ...plan,
-    prefs: plan.prefs as unknown as PlanPrefs,
-    analysis: plan.analysis as unknown as PlanAnalysis,
-    tasks: (tasks ?? []) as PlanTask[],
+  const prefs = plan.prefs as unknown as PlanPrefs;
+  const load = async () => {
+    const { data } = await supabase.from("plan_tasks").select(TASK_COLUMNS).eq("plan_id", plan.id).order("day").order("position");
+    return (data ?? []) as PlanTask[];
   };
+  let tasks = await load();
+
+  // Nothing stays overdue: missed tasks move onto the next study days each time the plan is read.
+  const today = todayVN();
+  const { moves, drops } = rollOver({
+    tasks,
+    today,
+    upcoming: upcomingDays(plan.start_date, prefs.weeks, prefs.weekdays, today),
+    start: plan.start_date,
+    weeks: prefs.weeks,
+  });
+  if (moves.length || drops.length) {
+    await Promise.all([
+      drops.length ? supabase.from("plan_tasks").delete().in("id", drops) : null,
+      ...moves.map(({ id, ...m }) => supabase.from("plan_tasks").update(m).eq("id", id)),
+    ]);
+    tasks = await load();
+  }
+
+  return { ...plan, prefs, analysis: plan.analysis as unknown as PlanAnalysis, tasks };
 });
+
+/** The finished week waiting for Miu's look back, if any. */
+export function pendingReview(plan: Plan, today = todayVN()) {
+  return weekToReview({
+    start: plan.start_date,
+    weeks: plan.prefs.weeks,
+    weekdays: plan.prefs.weekdays,
+    today,
+    reviewed: Object.keys(plan.analysis.reviews ?? {}),
+  });
+}
 
 export type TodayPlan =
   | { state: "none" }
@@ -50,6 +80,8 @@ export type TodayPlan =
       behind: PlanTask[];
       nextDay: string | null;
       weekTheme: string | null;
+      /** A finished week Miu can look back on. */
+      reviewWeek: number | null;
       done: number;
       total: number;
     };
@@ -60,7 +92,8 @@ export async function getTodayPlan(userId: string): Promise<TodayPlan> {
   if (!plan) return { state: "none" };
   const today = todayVN();
   const done = plan.tasks.filter((t) => t.done_at).length;
-  if (today > plan.end_date && done === plan.tasks.length) return { state: "ended", goal: plan.goal };
+  const reviewWeek = pendingReview(plan, today);
+  if (today > plan.end_date && done === plan.tasks.length && !reviewWeek) return { state: "ended", goal: plan.goal };
   const tasks = plan.tasks.filter((t) => t.day === today);
   const behind = plan.tasks.filter((t) => t.day < today && !t.done_at).slice(0, 6);
   const nextDay = plan.tasks.find((t) => t.day > today)?.day ?? null;
@@ -73,6 +106,7 @@ export async function getTodayPlan(userId: string): Promise<TodayPlan> {
     behind,
     nextDay,
     weekTheme: week ? (plan.analysis.weeks?.[week - 1]?.theme ?? null) : null,
+    reviewWeek,
     done,
     total: plan.tasks.length,
   };

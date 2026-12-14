@@ -207,15 +207,7 @@ ${list}`,
   for (let w = 0; w < prefs.weeks; w++) {
     const wk = aiWeeks[w];
     themes.push({ theme: cut(wk?.theme, 60) || `Tuần ${w + 1}`, goal: cut(wk?.goal, 200) });
-    weeks.push(
-      (wk?.items ?? []).flatMap((it) => {
-        const c = byKey.get(it.key);
-        if (!c) return [];
-        const mode = c.kind === "deck" ? (MODE_IDS.includes(it.mode as never) ? it.mode! : "flashcard") : null;
-        const modeLabel = mode ? GAME_MODES.find((m) => m.id === mode)?.title : null;
-        return [{ kind: c.kind, ref: c.ref, mode, title: modeLabel ? `${c.title} · ${modeLabel}` : c.title, note: cut(it.note, 200) || null, minutes: c.minutes }];
-      }),
-    );
+    weeks.push(toItems(wk?.items ?? [], byKey));
   }
 
   return {
@@ -229,4 +221,128 @@ ${list}`,
     },
     weeks,
   };
+}
+
+export type WeekStats = {
+  week: number;
+  done: number;
+  total: number;
+  /** "Từ vựng 3/4", "Nghe 1/2"… */
+  byKind: string[];
+  missed: string[];
+  speakSessions: number;
+  speakAvg: number | null;
+  xp: number;
+};
+
+type AiReview = {
+  summary: string;
+  wins: string[];
+  focus: string[];
+  next_theme?: string;
+  next_goal?: string;
+  items?: { key: string; mode?: string; note?: string }[];
+};
+
+/**
+ * Miu looks back on a finished week from what really happened, and (when a week follows)
+ * re-plans it: easier or harder, more of what went badly, using only catalogue content.
+ */
+export async function reviewWeek(input: {
+  goal: string;
+  prefs: PlanPrefs;
+  stats: WeekStats;
+  snapshot: Snapshot;
+  catalog: CatalogEntry[];
+  /** Next week's planned theme and items, or null after the last week. */
+  next: { week: number; theme: string; goal: string; planned: string[]; budget: number } | null;
+  /** Catalogue keys already used in the plan, to avoid repeats. */
+  used: string[];
+}): Promise<{ summary: string; wins: string[]; focus: string[]; next: { theme: string; goal: string; items: WeekItem[] } | null }> {
+  const { stats: w, snapshot: s, next } = input;
+  const list = input.catalog
+    .map((c) => `${c.key} | ${c.title} | ${c.level} | ${c.topic} | ${c.minutes}'${c.done ? " | đã học" : ""}`)
+    .join("\n");
+
+  const itemsSchema = {
+    type: "array",
+    items: {
+      type: "object",
+      properties: {
+        key: { type: "string", enum: input.catalog.map((c) => c.key) },
+        mode: { type: "string", enum: MODE_IDS },
+        note: { type: "string" },
+      },
+      required: ["key"],
+    },
+  };
+
+  const r = await generateJson<AiReview>({
+    system: `You are Miu, a warm English coach for ONE Vietnamese learner following a study plan. Look back on the week that just ended, using only the numbers given, and write in Vietnamese addressing the learner as "bạn":
+- "summary": 2–3 sentences: how the week went, honestly but kindly (if they did little, say so gently and suggest a realistic fix).
+- "wins": up to 3 concrete things that went well (empty if nothing did).
+- "focus": up to 3 concrete things to work on next.
+${
+  next
+    ? `Then re-plan week ${next.week}: "next_theme" (2–6 words), "next_goal" (one sentence) and "items": catalogue keys in study order, with "mode" for decks and an optional short Vietnamese "note".
+Rules: only catalogue keys; about ${next.budget} minutes in total (within 15%); if the learner finished under half the week, make next week lighter and repeat what was missed; if they did well and speaking scores are high, step up the level; give more practice to what "focus" names; prefer content not used yet.`
+    : "This was the last week: make the summary a short wrap-up of the whole plan and suggest what to do next."
+}`,
+    contents: `Goal: ${input.goal}
+Plan: ${input.prefs.minutes} minutes a day, ${input.prefs.weekdays.length} days a week, ${input.prefs.weeks} weeks.
+Week ${w.week}: ${w.done}/${w.total} tasks done (${w.byKind.join(", ")}). ${w.missed.length ? `Not done: ${w.missed.join("; ")}.` : ""}
+XP this week: ${w.xp}. Speaking this week: ${w.speakSessions} sessions${w.speakAvg !== null ? `, average ${w.speakAvg}/100` : ""}.
+Overall: ${s.wordsLearning} words learning, ${s.wordsMastered} mastered, ${s.weakWords} weak words; streak ${s.streakDays} days.
+${s.mistakes.length ? `Recent speaking mistakes: ${s.mistakes.join("; ")}` : ""}
+${
+  next
+    ? `Week ${next.week} as first planned — ${next.theme}: ${next.goal}. Items: ${next.planned.join(", ") || "none"}.
+Already used in the plan: ${input.used.join(", ")}
+
+Catalogue (key | title | level | topic | minutes):
+${list}`
+    : ""
+}`,
+    schema: {
+      type: "object",
+      properties: {
+        summary: { type: "string" },
+        wins: { type: "array", items: { type: "string" } },
+        focus: { type: "array", items: { type: "string" } },
+        ...(next ? { next_theme: { type: "string" }, next_goal: { type: "string" }, items: itemsSchema } : {}),
+      },
+      required: next ? ["summary", "wins", "focus", "next_theme", "next_goal", "items"] : ["summary", "wins", "focus"],
+    },
+    temperature: 0.6,
+    timeoutMs: 45_000,
+    fallbackTimeoutMs: 40_000,
+  });
+
+  const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+  const list3 = (v: unknown) => (Array.isArray(v) ? v.map((x) => cut(x, 200)).filter(Boolean).slice(0, 3) : []);
+  const byKey = new Map(input.catalog.map((c) => [c.key, c]));
+  return {
+    summary: cut(r.summary, 600),
+    wins: list3(r.wins),
+    focus: list3(r.focus),
+    next: next
+      ? {
+          theme: cut(r.next_theme, 60) || next.theme,
+          goal: cut(r.next_goal, 200) || next.goal,
+          items: toItems(r.items ?? [], byKey),
+        }
+      : null,
+  };
+}
+
+/** The AI's picks as week items, dropping anything not in the catalogue. */
+function toItems(picked: { key: string; mode?: string; note?: string }[], byKey: Map<string, CatalogEntry>): WeekItem[] {
+  return picked.flatMap((it) => {
+    const c = byKey.get(it.key);
+    if (!c) return [];
+    const mode = c.kind === "deck" ? (MODE_IDS.includes(it.mode as never) ? it.mode! : "flashcard") : null;
+    const modeLabel = mode ? GAME_MODES.find((m) => m.id === mode)?.title : null;
+    const note = String(it.note ?? "").trim().slice(0, 200);
+    return [{ kind: c.kind, ref: c.ref, mode, title: modeLabel ? `${c.title} · ${modeLabel}` : c.title, note: note || null, minutes: c.minutes }];
+  });
 }

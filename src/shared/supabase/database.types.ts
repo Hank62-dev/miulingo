@@ -306,6 +306,7 @@ export type Database = {
           kind: string;
           minutes: number;
           mode: string | null;
+          moved_from: string | null;
           note: string | null;
           plan_id: string;
           position: number;
@@ -321,6 +322,7 @@ export type Database = {
           kind: string;
           minutes: number;
           mode?: string | null;
+          moved_from?: string | null;
           note?: string | null;
           plan_id: string;
           position?: number;

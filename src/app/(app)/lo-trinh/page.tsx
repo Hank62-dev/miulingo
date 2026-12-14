@@ -4,7 +4,7 @@ import { getUser } from "@/shared/supabase/server";
 import { hasGemini } from "@/shared/ai/gemini";
 import { PageHero } from "@/features/shell/components/page-hero";
 import { todayVN } from "@/features/profile/lib/user-stats";
-import { getActivePlan } from "@/features/plan/lib/plan-data";
+import { getActivePlan, pendingReview } from "@/features/plan/lib/plan-data";
 import { PlanForm } from "@/features/plan/components/plan-form";
 import { PlanView } from "@/features/plan/components/plan-view";
 
@@ -35,7 +35,7 @@ export default async function PlanPage() {
         mascotMessage={plan ? "Cố lên nha!" : "Bạn muốn giỏi gì?"}
       />
       {plan ? (
-        <PlanView goal={plan.goal} prefs={plan.prefs} analysis={plan.analysis} start={plan.start_date} end={plan.end_date} today={todayVN()} tasks={plan.tasks} />
+        <PlanView goal={plan.goal} prefs={plan.prefs} analysis={plan.analysis} start={plan.start_date} end={plan.end_date} today={todayVN()} tasks={plan.tasks} reviewWeek={pendingReview(plan)} />
       ) : hasGemini() ? (
         <PlanForm />
       ) : (

@@ -84,8 +84,13 @@ export function HomeDashboard({
   const lp = levelProgress(user.xp);
   const rank = rankForLevel(lp.level);
 
+  const planLeft = plan.state === "active" ? plan.tasks.filter((t) => !t.done_at).length : 0;
   const tip = personalize(
-    goalDone
+    plan.state === "active" && plan.reviewWeek
+      ? `Tuần ${plan.reviewWeek} xong rồi, xem lại cùng Miu nha {ten}!`
+      : planLeft > 0
+        ? `{ten} ơi, lộ trình hôm nay còn ${planLeft} việc nè!`
+        : goalDone
       ? "{ten} xong mục tiêu hôm nay rồi! 🎉"
       : dueCount > 0
         ? `{ten} ơi, có ${dueCount} từ cần ôn nè!`

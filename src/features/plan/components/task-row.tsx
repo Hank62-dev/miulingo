@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
 import { BookOpen, Check, Clapperboard, Dumbbell, GraduationCap, MessageCircleHeart, RotateCcw, type LucideIcon } from "lucide-react";
 import { setTaskDone } from "@/features/plan/actions";
-import { taskHref, type PlanTask, type TaskKind } from "@/features/plan/lib/tasks";
+import { shortDate, taskHref, type PlanTask, type TaskKind } from "@/features/plan/lib/tasks";
 import { cn } from "@/shared/lib/utils";
 
 export const KIND_LOOK: Record<TaskKind, { icon: LucideIcon; tint: string; label: string }> = {
@@ -48,7 +48,12 @@ export function TaskRow({ task, className }: { task: PlanTask; className?: strin
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn("block truncate font-bold group-hover:text-pink", done && "text-muted line-through decoration-2")}>{task.title}</span>
-          {task.note && <span className="block truncate text-sm font-semibold text-ink-soft">{task.note}</span>}
+          {(task.note || task.moved_from) && (
+            <span className="block truncate text-sm font-semibold text-ink-soft">
+              {task.moved_from && <span className="mr-1.5 font-bold text-[#d9822b] dark:text-[#ffbf6b]">Dời từ {shortDate(task.moved_from)}</span>}
+              {task.note}
+            </span>
+          )}
         </span>
         <span className="shrink-0 text-sm font-bold tabular text-muted">{task.minutes}′</span>
       </Link>

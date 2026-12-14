@@ -8,6 +8,7 @@ import { shortDate, type PlanAnalysis, type PlanPrefs, type PlanTask } from "@/f
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { cn } from "@/shared/lib/utils";
 import { TaskRow } from "./task-row";
+import { WeekReviewButton, WeekReviewNotes } from "./week-review";
 
 type Props = {
   goal: string;
@@ -17,12 +18,14 @@ type Props = {
   end: string;
   today: string;
   tasks: PlanTask[];
+  /** A finished week waiting for Miu's look back. */
+  reviewWeek: number | null;
 };
 
 const LEVEL_VI: Record<string, string> = { Beginner: "Cơ bản", Intermediate: "Trung cấp", Advanced: "Nâng cao" };
 
 /** The whole plan: Miu's reading of the learner, then week by week, day by day. */
-export function PlanView({ goal, prefs, analysis, start, end, today, tasks }: Props) {
+export function PlanView({ goal, prefs, analysis, start, end, today, tasks, reviewWeek }: Props) {
   const router = useRouter();
   const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
@@ -73,6 +76,8 @@ export function PlanView({ goal, prefs, analysis, start, end, today, tasks }: Pr
           </div>
         </div>
       </section>
+
+      {reviewWeek && <WeekReviewButton week={reviewWeek} last={reviewWeek === prefs.weeks} />}
 
       {/* Miu's reading */}
       <section className="grid gap-6 border-t-2 border-line/10 pt-8 lg:grid-cols-[1.3fr_1fr]">
@@ -148,6 +153,7 @@ export function PlanView({ goal, prefs, analysis, start, end, today, tasks }: Pr
                     <ChevronDown className="h-5 w-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
                   </summary>
                   <div className="space-y-4 px-4 pb-4 sm:px-5 sm:pb-5">
+                    {analysis.reviews?.[w.n] && <WeekReviewNotes review={analysis.reviews[w.n]} nextWeek={w.n < prefs.weeks ? w.n + 1 : null} />}
                     {w.days.map((d) => (
                       <div key={d.day}>
                         <p className={cn("font-display text-sm font-extrabold", d.day === today ? "text-pink" : "text-ink-soft")}>
