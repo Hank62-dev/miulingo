@@ -201,6 +201,26 @@ function OpenTabBottom({ index, count }: { index: number; count: number }) {
   );
 }
 
+/**
+ * The capsule itself, with a round hole bitten out of its top edge above the open tab: the page shows
+ * through the hole, around the glass circle that holds the icon. The hole slides with the open tab.
+ */
+function BarWithNotch({ index, count }: { index: number; count: number }) {
+  // Hole centre as a share of the row of tabs (the bar has 4px padding on each side).
+  const at = index < 0 ? -1 : (index + 0.5) / count;
+  const hole = "radial-gradient(circle 33px at calc(4px + var(--notch) * (100% - 8px)) 0, transparent 32.5px, #000 33px)";
+  return (
+    <motion.span
+      aria-hidden
+      className="absolute inset-0 rounded-full bg-surface-solid"
+      style={{ maskImage: hole, WebkitMaskImage: hole } as React.CSSProperties}
+      initial={false}
+      animate={{ "--notch": at } as never}
+      transition={{ type: "spring", stiffness: 500, damping: 40 }}
+    />
+  );
+}
+
 function TabLabel({ active, children }: { active: boolean; children: React.ReactNode }) {
   return (
     <span className={cn("font-display text-xs leading-none transition-colors", active ? "font-extrabold text-pink" : "font-bold text-muted")}>{children}</span>
@@ -319,9 +339,10 @@ export function MobileNav() {
     <>
       {practiceOpen && <div className="fixed inset-0 z-30 lg:hidden" aria-hidden onClick={() => setPracticeOpen(false)} />}
       <nav
-        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-full bg-surface-solid px-1 lg:hidden"
+        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg px-1 lg:hidden"
         aria-label="Điều hướng chính"
       >
+        <BarWithNotch index={openIndex} count={TABS.length + 2} />
         <ul className="relative flex items-start">
           <OpenTabBottom index={openIndex} count={TABS.length + 2} />
           {TABS.map((t) => {
