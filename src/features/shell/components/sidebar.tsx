@@ -189,10 +189,10 @@ function OpenTabBottom({ index, count }: { index: number; count: number }) {
   return (
     <motion.span
       aria-hidden
-      className="pointer-events-none absolute top-1.5 h-[50px] rounded-full bg-pink-soft/80 dark:bg-pink/20"
-      style={{ width: `calc(${w}% - 10px)` }}
+      className="pointer-events-none absolute top-[5px] h-[50px] rounded-full bg-pink-soft dark:bg-pink/20"
+      style={{ width: `calc(${w}% - 6px)` }}
       initial={false}
-      animate={{ left: `calc(${index * w}% + 5px)` }}
+      animate={{ left: `calc(${index * w}% + 3px)` }}
       transition={{ type: "spring", stiffness: 520, damping: 38 }}
     />
   );
@@ -214,7 +214,7 @@ function TabItem({ href, label, icon, active, onTap }: { href: string; label: st
           onTap?.();
         }}
         aria-current={active ? "page" : undefined}
-        className="relative flex h-[62px] flex-col items-center justify-start gap-1 pt-2.5 outline-none"
+        className="relative flex h-[60px] flex-col items-center justify-start gap-1 pt-2 outline-none"
       >
         <TabOrb active={active} icon={icon} />
         <TabLabel active={active}>{label}</TabLabel>
@@ -316,10 +316,10 @@ export function MobileNav() {
     <>
       {practiceOpen && <div className="fixed inset-0 z-30 lg:hidden" aria-hidden onClick={() => setPracticeOpen(false)} />}
       <nav
-        className="nav-rail fixed inset-x-0 bottom-0 z-40 border-t-2 border-line/10 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-full border-2 border-line bg-surface-solid/95 px-1 shadow-brut backdrop-blur-xl lg:hidden"
         aria-label="Điều hướng chính"
       >
-        <ul className="relative mx-auto flex max-w-lg items-start">
+        <ul className="relative flex items-start">
           <OpenTabBottom index={openIndex} count={TABS.length + 2} />
           {TABS.map((t) => {
             const active = !open && !moreActive && t.match.some((m) => pathname === m || pathname.startsWith(m + "/"));

@@ -16,7 +16,7 @@ export function MascotDock() {
   const mascot = useUser()?.mascot;
   if (HIDDEN_ON.some((p) => pathname === p || (p.endsWith("/") && pathname.startsWith(p)))) return null;
   return (
-    <div className="pointer-events-none fixed bottom-20 right-3 z-30 hidden sm:block lg:bottom-6 lg:right-6">
+    <div className="pointer-events-none fixed bottom-24 right-3 z-30 hidden sm:block lg:bottom-6 lg:right-6">
       <Mascot mood={mood} message={message} config={mascot} size={96} bubbleSide="left" />
     </div>
   );

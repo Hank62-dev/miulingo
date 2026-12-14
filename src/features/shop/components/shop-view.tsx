@@ -367,7 +367,7 @@ export function ShopView({ items }: { items: ShopItem[] }) {
             exit={{ opacity: 0, y: 20 }}
             role="status"
             className={cn(
-              "fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-2xl px-5 py-3 font-extrabold text-white shadow-lg lg:bottom-8",
+              "fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-2xl px-5 py-3 font-extrabold text-white shadow-lg lg:bottom-8",
               toast.ok ? "bg-success" : "bg-danger",
             )}
           >
