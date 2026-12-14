@@ -323,7 +323,7 @@ export function MobileNav() {
     <>
       {practiceOpen && <div className="fixed inset-0 z-30 lg:hidden" aria-hidden onClick={() => setPracticeOpen(false)} />}
       <nav
-        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-full border-2 border-line bg-surface-solid px-1 shadow-brut lg:hidden"
+        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-full border-2 border-line bg-surface-solid px-1 lg:hidden"
         aria-label="Điều hướng chính"
       >
         <ul className="relative flex items-start">
