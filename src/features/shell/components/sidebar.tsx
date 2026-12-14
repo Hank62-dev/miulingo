@@ -182,26 +182,19 @@ function TabOrb({ active, icon: Icon }: { active: boolean; icon: TabIcon }) {
   );
 }
 
-/**
- * The phone version of the side rail's open tab: the open tab is cut from the page itself and hangs
- * down into the bar, its top corners curving out into the page. It slides by `left` (not transform),
- * since the page background is fixed to the screen and a transform would break it.
- */
+/** The open tab on phones: a soft pink pill around its icon and label that glides between tabs. */
 function OpenTabBottom({ index, count }: { index: number; count: number }) {
   if (index < 0) return null;
   const w = 100 / count;
   return (
     <motion.span
       aria-hidden
-      className="page-bg pointer-events-none absolute top-0 h-[56px] rounded-b-[22px] shadow-[0_5px_10px_-7px_rgb(0_0_0/0.3)]"
-      style={{ width: `calc(${w}% - 8px)` }}
+      className="pointer-events-none absolute top-1.5 h-[50px] rounded-full bg-pink-soft/80 dark:bg-pink/20"
+      style={{ width: `calc(${w}% - 10px)` }}
       initial={false}
-      animate={{ left: `calc(${index * w}% + 4px)` }}
-      transition={{ type: "spring", stiffness: 500, damping: 40 }}
-    >
-      <span className="page-bg tab-corner-bottom absolute -left-4 top-0 h-4 w-4" />
-      <span className="page-bg tab-corner-bottom-right absolute -right-4 top-0 h-4 w-4" />
-    </motion.span>
+      animate={{ left: `calc(${index * w}% + 5px)` }}
+      transition={{ type: "spring", stiffness: 520, damping: 38 }}
+    />
   );
 }
 
@@ -323,7 +316,7 @@ export function MobileNav() {
     <>
       {practiceOpen && <div className="fixed inset-0 z-30 lg:hidden" aria-hidden onClick={() => setPracticeOpen(false)} />}
       <nav
-        className="nav-rail fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="nav-rail fixed inset-x-0 bottom-0 z-40 border-t-2 border-line/10 pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="Điều hướng chính"
       >
         <ul className="relative mx-auto flex max-w-lg items-start">
