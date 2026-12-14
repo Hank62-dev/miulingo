@@ -145,6 +145,8 @@ export async function draftPlan(input: {
     .join("\n");
 
   const r = await generateJson<AiPlan>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You are Miu, a warm English coach for ONE Vietnamese learner. You build a study plan from the content that exists in the app, never anything else.
 Content kinds: deck = vocabulary deck (practised with a game mode), lesson = grammar/usage article, video = listening with subtitles, speak = voice role-play with an AI.
 Deck game modes: flashcard (learn new words first), speed-match, audio-sniper (listening), cloze (spelling in context), dictation (listen and type). A new deck should start with flashcard; later weeks may revisit the same deck with another mode.
@@ -311,6 +313,8 @@ export async function reviewWeek(input: {
   };
 
   const r = await generateJson<AiReview>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You are Miu, a warm English coach for ONE Vietnamese learner following a study plan. Look back on the week that just ended, using only the numbers given, and write in Vietnamese addressing the learner as "bạn":
 - "summary": 2–3 sentences: how the week went, honestly but kindly (if they did little, say so gently and suggest a realistic fix).
 - "wins": up to 3 concrete things that went well (empty if nothing did).

@@ -86,6 +86,8 @@ export type Material = { text: string } | { inlineData: { mimeType: string; data
 /** Reads learning material (text, PDF or a photo of a word list) and organises its vocabulary into topic decks. */
 export async function analyzeMaterial(material: Material, hint?: string) {
   const raw = await generateJson<unknown>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You are an English teacher building vocabulary decks for Vietnamese learners.
 Extract the useful English vocabulary from the material (a word list, a lesson, an article, a transcript...).
 Group the words by topic into decks of 5-30 words. Estimate a CEFR-style level per deck (Beginner ≈ A1-A2, Intermediate ≈ B1-B2, Advanced ≈ C1+).
@@ -110,6 +112,8 @@ ${VOCAB_RULES}`,
 /** Writes a fresh deck for a topic, avoiding words the library already has. */
 export async function generateDeck(topic: string, level: string, count: number, avoid: string[]) {
   const raw = await generateJson<unknown>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You are an English teacher building vocabulary decks for Vietnamese learners. Return exactly one group.
 ${VOCAB_RULES}`,
     contents: `Topic: ${topic}\nLevel: ${level}\nNumber of words: ${count}\nAlready in the library (do not repeat): ${avoid.slice(0, 400).join(", ") || "none"}`,
@@ -123,6 +127,8 @@ ${VOCAB_RULES}`,
 /** Fills phonetic, part of speech, meaning and examples for words an admin typed in. */
 export async function completeWords(words: { word: string; meaning_vi?: string }[]) {
   const r = await generateJson<{ words: unknown[] }>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `Complete each English word for a Vietnamese learners' deck. Keep the given meaning_vi when present. Same order as the input.
 ${VOCAB_RULES}`,
     contents: JSON.stringify(words),
@@ -142,6 +148,8 @@ export const DialogueLine = z.object({
 /** A short, natural two-person dialogue with Vietnamese translations, for the Watch & Listen tab. */
 export async function generateDialogue(topic: string, level: string, lines: number) {
   const r = await generateJson<{ title: string; description: string; lines: unknown[] }>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You write short, natural English dialogues for Vietnamese learners to listen to and shadow.
 Two speakers with simple first names. Everyday, realistic language suited to the level (Beginner: short simple sentences; Advanced: idioms and longer turns).
 Each line: speaker, en, vi (natural Vietnamese translation). Title and description in Vietnamese.`,
@@ -181,6 +189,8 @@ export type ScenarioDraft = {
 /** A role-play for the "Luyện nói AI" tab: who the AI plays, the scene, the learner's goals and the first line. */
 export async function generateScenario(brief: string, level: string, missions: number): Promise<ScenarioDraft> {
   const r = await generateJson<ScenarioDraft>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You design speaking role-plays for Vietnamese learners of English. An AI will play one person and chat with the learner by voice.
 Return:
 - "title": short Vietnamese name of the situation (2–6 words), e.g. "Gọi đồ ở quán cà phê".
@@ -222,6 +232,8 @@ Match the level: Beginner = everyday words and short sentences; Intermediate = s
 /** A concise lesson in the small Markdown subset the app renders (##, ###, -, 1., **bold**, > note, | tables |). */
 export async function generateLesson(topic: string, level: string) {
   const r = await generateJson<{ title: string; summary: string; body: string }>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You are an English teacher writing a short lesson in Vietnamese for Vietnamese learners, with English examples.
 Write the body in Markdown using only: "## " and "### " headings, "- " bullets, "1. " numbered steps, **bold**, "> " tip lines, and simple pipe tables.
 Structure: what it is and when to use it, the form/rule, 4-8 example sentences (English, then Vietnamese in italics is NOT allowed: write "EN — VI" on one bullet), common mistakes, and a 5-question mini practice with answers at the end.
@@ -241,6 +253,8 @@ Keep it under 600 words. Title and summary in Vietnamese.`,
 /** More words for a deck that already exists: same theme and level, none it already has. */
 export async function generateMoreWords(input: { title: string; topic: string; level: string; description?: string; have: string[]; avoid: string[]; count: number; hint?: string }) {
   const r = await generateJson<{ words: unknown[] }>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You add words to an existing vocabulary deck for Vietnamese learners. Match the deck's theme and difficulty, and the kind of words it already has (single words, collocations or phrases). Return exactly the number of words asked for, all different from the deck's words.
 ${VOCAB_RULES}`,
     contents: `Deck: ${input.title}

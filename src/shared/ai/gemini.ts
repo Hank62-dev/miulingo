@@ -13,99 +13,148 @@ export function gemini() {
   return client;
 }
 
-export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
-export const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+/*
+ * The free tier caps each model separately (a few hundred calls a day for the light models,
+ * about 20 for the bigger ones), so instead of one model and one backup, calls walk a pool of
+ * models. A model that says it is out of quota, busy or gone is benched for a while and skipped.
+ * Checked against this key on 2026-12-15: the two flash-lite models answer in about a second;
+ * the flash models are often busy; Gemma works but takes ~17s, so it only backs up slower jobs.
+ */
+type Tier = "fast" | "smart";
+
+/** Light, quick models first: live replies, marks, hints, lookups. */
+const FAST = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-4-hydrogen"];
+/** Stronger models first: plans, placement, content drafting. Gemma last, since it is slow but has a large free quota. */
+const SMART = [
+  ...new Set([GEMINI_MODEL, "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.7-flash", "gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]),
+  "gemma-4-31b-it",
+  "gemma-4-26b-a4b-it",
+];
+
+/** The lightest model, kept for callers that name it. */
+export const GEMINI_FALLBACK_MODEL = FAST[0];
+
+/** Flash-lite and Gemma accept the "minimal" thinking level; the flash models need "low". */
+const thinkingFor = (model: string) =>
+  /flash-lite|gemma/.test(model) ? { thinkingLevel: ThinkingLevel.MINIMAL } : { thinkingLevel: ThinkingLevel.LOW };
+
+// Models benched until a time (ms). Kept per server instance; a fresh instance simply finds out again.
+const benched = new Map<string, number>();
+
+function bench(model: string, e: unknown) {
+  const msg = e instanceof Error ? e.message : String(e);
+  let ms = 0;
+  if (/RESOURCE_EXHAUSTED|429|quota/i.test(msg)) {
+    const delay = Number(msg.match(/retryDelay[^0-9]*(\d+)s/)?.[1] ?? 0);
+    // A daily cap comes with a long delay; a per-minute one with a short one.
+    ms = delay > 0 ? delay * 1000 : /per day|PerDay/i.test(msg) ? 6 * 3600_000 : 60_000;
+  } else if (/503|UNAVAILABLE|overloaded|high demand/i.test(msg)) ms = 30_000;
+  else if (/404|NOT_FOUND|no longer available|not supported/i.test(msg)) ms = 24 * 3600_000;
+  else if (/abort|timeout/i.test(msg)) ms = 15_000;
+  if (ms > 0) benched.set(model, Date.now() + ms);
+}
+
+/** Whether the error is the caller giving up or a bad request, where trying another model will not help. */
+function isFinal(e: unknown, opts: JsonOpts) {
+  const msg = e instanceof Error ? e.message : String(e);
+  return Boolean(opts.signal?.aborted) || /API key|PERMISSION_DENIED|API_KEY_INVALID/i.test(msg);
+}
+
+/** Models to try, in order: benched ones are skipped, and Gemma only gets text (it cannot hear audio). */
+function poolFor(opts: JsonOpts) {
+  const base = opts.tier === "smart" ? SMART : opts.lightFirst === false ? SMART : FAST;
+  const audio = JSON.stringify(opts.contents).includes('"inlineData"');
+  const now = Date.now();
+  const usable = base.filter((m) => !(audio && m.startsWith("gemma")));
+  const ready = usable.filter((m) => (benched.get(m) ?? 0) <= now);
+  // If every model is benched, try the one that comes back soonest rather than failing outright.
+  return ready.length ? ready : [...usable].sort((a, b) => (benched.get(a) ?? 0) - (benched.get(b) ?? 0)).slice(0, 1);
+}
 
 type JsonOpts = {
   system?: string;
   contents: Parameters<GoogleGenAI["models"]["generateContent"]>[0]["contents"];
   schema: Record<string, unknown>;
   temperature?: number;
-  /** Per-attempt timeout for long jobs such as analysing an uploaded file. */
+  /** Per-attempt timeout for the first model. */
   timeoutMs?: number;
-  /** Timeout for the retry on the lighter model (default: timeoutMs + 5s). */
+  /** Timeout for each later model (default: timeoutMs + 5s). */
   fallbackTimeoutMs?: number;
   /** Cancels the call, e.g. when the learner turns out to have no AI turns left. */
   signal?: AbortSignal;
-  /** Swap the models: try the lighter one first, for short replies where speed matters most. */
+  /** "fast" (default): quick light models first. "smart": stronger models first, for bigger jobs. */
+  tier?: Tier;
+  /** Older name for the fast tier; false asks for the smart one. */
   lightFirst?: boolean;
+  /** At most this many models are tried (default 4), so a live reply never waits through the whole pool. */
+  maxAttempts?: number;
 };
 
-function models(opts: JsonOpts) {
-  return opts.lightFirst ? [GEMINI_FALLBACK_MODEL, GEMINI_MODEL] : [GEMINI_MODEL, GEMINI_FALLBACK_MODEL];
-}
-
-function config(opts: JsonOpts, timeoutMs: number) {
-  const timeout = AbortSignal.timeout(timeoutMs);
+function config(model: string, opts: JsonOpts, timeoutMs: number) {
+  const timeout = AbortSignal.timeout(model.startsWith("gemma") ? Math.max(timeoutMs, 30_000) : timeoutMs);
   return {
     systemInstruction: opts.system,
     temperature: opts.temperature ?? 0.4,
     responseMimeType: "application/json",
     responseJsonSchema: opts.schema,
     // Short structured replies need almost no reasoning; this keeps a turn to a few seconds.
-    thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+    thinkingConfig: thinkingFor(model),
     abortSignal: opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout,
   };
 }
 
-/** Whether a failed call is worth one more try on the lighter model. */
-function canFallBack(e: unknown, opts: JsonOpts) {
-  const msg = e instanceof Error ? e.message : String(e);
-  const [first, second] = models(opts);
-  if (opts.signal?.aborted || /API key|PERMISSION_DENIED/i.test(msg) || first === second) return false;
-  console.warn(`[gemini] ${first} failed (${msg.slice(0, 120)}), retrying with ${second}`);
-  return true;
+const parseJson = <T,>(text: string) => JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g, "")) as T;
+
+/** Runs one call on each model of the pool in turn until one succeeds. */
+async function walk<T>(opts: JsonOpts, call: (model: string, timeoutMs: number) => Promise<T>, canMoveOn: () => boolean = () => true): Promise<T> {
+  const pool = poolFor(opts).slice(0, opts.maxAttempts ?? 4);
+  const first = opts.timeoutMs ?? 20_000;
+  let last: unknown = new Error("no model available");
+  for (const [k, model] of pool.entries()) {
+    try {
+      return await call(model, k === 0 ? first : (opts.fallbackTimeoutMs ?? first + 5_000));
+    } catch (e) {
+      last = e;
+      if (isFinal(e, opts)) throw e;
+      bench(model, e);
+      if (!canMoveOn()) throw e;
+      const next = pool[k + 1];
+      if (next) console.warn(`[gemini] ${model} failed (${String(e instanceof Error ? e.message : e).slice(0, 120)}), trying ${next}`);
+    }
+  }
+  throw last;
 }
 
-async function callJson<T>(model: string, opts: JsonOpts, timeoutMs: number): Promise<T> {
-  const res = await gemini().models.generateContent({ model, contents: opts.contents, config: config(opts, timeoutMs) });
-  return JSON.parse(res.text ?? "") as T;
-}
-
-/**
- * Calls Gemini and parses a JSON reply that follows the given JSON schema.
- * Latency of the main model varies a lot, so a slow or failed call is retried once on the lighter model.
- */
+/** Calls Gemini and parses a JSON reply that follows the given JSON schema, moving through the model pool on failure. */
 export async function generateJson<T>(opts: JsonOpts): Promise<T> {
-  const timeout = opts.timeoutMs ?? 20_000;
-  const [first, second] = models(opts);
-  try {
-    return await callJson<T>(first, opts, timeout);
-  } catch (e) {
-    if (!canFallBack(e, opts)) throw e;
-    return callJson<T>(second, opts, opts.fallbackTimeoutMs ?? timeout + 5_000);
-  }
-}
-
-async function callStream<T>(model: string, opts: JsonOpts, timeoutMs: number, onText: (soFar: string) => void): Promise<T> {
-  const stream = await gemini().models.generateContentStream({ model, contents: opts.contents, config: config(opts, timeoutMs) });
-  let text = "";
-  for await (const chunk of stream) {
-    text += chunk.text ?? "";
-    onText(text);
-  }
-  return JSON.parse(text) as T;
+  return walk(opts, async (model, timeoutMs) => {
+    const res = await gemini().models.generateContent({ model, contents: opts.contents, config: config(model, opts, timeoutMs) });
+    return parseJson<T>(res.text ?? "");
+  });
 }
 
 /**
  * Like generateJson, but hands over the JSON text as it is written, so a caller can use the first
- * fields before the rest is done. Falls back to the lighter model only if nothing had arrived yet.
+ * fields before the rest is done. Moves to another model only if nothing had arrived yet.
  */
 export async function streamJson<T>(opts: JsonOpts & { onText: (soFar: string) => void }): Promise<T> {
-  const timeout = opts.timeoutMs ?? 20_000;
   let started = false;
-  const onText = (t: string) => {
-    started = true;
-    opts.onText(t);
-  };
-  const [first, second] = models(opts);
-  try {
-    return await callStream<T>(first, opts, timeout, onText);
-  } catch (e) {
-    if (started || !canFallBack(e, opts)) throw e;
-    return callStream<T>(second, opts, opts.fallbackTimeoutMs ?? timeout + 5_000, onText);
-  }
+  return walk(
+    opts,
+    async (model, timeoutMs) => {
+      const stream = await gemini().models.generateContentStream({ model, contents: opts.contents, config: config(model, opts, timeoutMs) });
+      let text = "";
+      for await (const chunk of stream) {
+        text += chunk.text ?? "";
+        started = true;
+        opts.onText(text);
+      }
+      return parseJson<T>(text);
+    },
+    () => !started,
+  );
 }
 
 /** Translates English subtitle lines to natural Vietnamese, keeping order. */
@@ -131,7 +180,8 @@ export function describeGeminiError(e: unknown) {
   if (/API key not valid|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)) return "GEMINI_API_KEY không hợp lệ, kiểm tra lại key nhé.";
   if (/NOT_FOUND|no longer available|is not found/i.test(msg)) return `Model "${GEMINI_MODEL}" không dùng được, hãy đổi GEMINI_MODEL.`;
   if (/abort|timeout/i.test(msg)) return "Miu AI phản hồi quá lâu, thử lại nhé.";
-  if (/RESOURCE_EXHAUSTED|429|quota/i.test(msg)) return "Miu AI đang quá tải, thử lại sau ít phút nhé.";
+  if (/per day|PerDay/i.test(msg)) return "Miu AI đã dùng hết lượt miễn phí hôm nay trên mọi model, mai dùng tiếp được nhé.";
+  if (/RESOURCE_EXHAUSTED|429|quota/i.test(msg)) return "Miu AI đang quá tải, thử lại sau một phút nhé.";
   if (/audio|mime|inline/i.test(msg)) return "Miu AI không nghe rõ bản ghi âm, thử nói lại hoặc gõ câu trả lời nhé.";
   return "Miu AI đang bận, thử lại sau vài giây nhé.";
 }

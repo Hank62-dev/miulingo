@@ -131,7 +131,7 @@ export async function handleSpeakRequest(request: NextRequest) {
   // The quota check runs alongside the AI call instead of before it; if the learner has no turns
   // left, the AI call is cancelled before anything reaches them.
   const supabase = await createClient();
-  const limit = Number(process.env.AI_DAILY_LIMIT) || 60;
+  const limit = Number(process.env.AI_DAILY_LIMIT) || 150;
   const quota = supabase.rpc("consume_ai_quota", { p_daily_limit: limit }).then((res) => {
     if (res.error) abort.abort();
     return res;

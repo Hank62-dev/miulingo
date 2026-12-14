@@ -7,6 +7,8 @@ export type SpeechAssessment = { heard: boolean; transcript: string; level: Cefr
 /** Miu listens to the learner's short spoken answer and places it on the CEFR scale. */
 export async function assessSpeech(audio: { mimeType: string; data: string }, question: string): Promise<SpeechAssessment> {
   const r = await generateJson<{ transcript: string; level: string; comment_vi: string }>({
+    // Bigger job: stronger models first.
+    tier: "smart",
     system: `You are a fair, kind English speaking examiner for a Vietnamese learner. The learner answered the question below out loud in up to 30 seconds.
 Rate the answer on the CEFR scale from A1 to C1 using range of vocabulary, grammar accuracy, fluency, coherence and pronunciation. A short but correct answer to a simple question can still be A2; reserve B2+ for answers with clear, connected reasons and varied language.
 Fields:
