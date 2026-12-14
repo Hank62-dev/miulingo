@@ -246,12 +246,14 @@ function TabItem({ href, label, icon, active, onTap }: { href: string; label: st
   );
 }
 
+// Each tile has a solid colour chip, and a tint that stays clearly coloured in dark themes too.
 const MORE_ITEMS = [
-  { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-pink-faint" },
-  { href: "/leaderboard", label: "Thành tích", icon: Trophy, tint: "bg-gold-soft" },
-  { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-surface-2" },
-  { href: "/learn/notebook", label: "Sổ tay", icon: NotebookPen, tint: "bg-success-soft" },
+  { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-pink-faint dark:bg-[#4a1d36]", chip: "bg-pink" },
+  { href: "/leaderboard", label: "Thành tích", icon: Trophy, tint: "bg-gold-soft dark:bg-[#4a3812]", chip: "bg-[#f0a41f]" },
+  { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-[#e6ecfa] dark:bg-[#232e4a]", chip: "bg-[#5b7fd6]" },
+  { href: "/learn/notebook", label: "Sổ tay", icon: NotebookPen, tint: "bg-success-soft dark:bg-[#143d2d]", chip: "bg-[#1fa874]" },
 ];
+const ADMIN_ITEM = { href: "/admin", label: "Quản trị", icon: ShieldCheck, tint: "bg-[#efe6ff] dark:bg-[#33255a]", chip: "bg-[#8b62e8]" };
 
 // The plan decides what to do today, so it sits in the thumb's reach; Nghe and Nói share "Luyện".
 const TABS = [
@@ -415,14 +417,14 @@ export function MobileNav() {
                 </button>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                {[...MORE_ITEMS, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck, tint: "bg-gold-soft" }] : [])].map((m) => (
+                {[...MORE_ITEMS, ...(isAdmin ? [ADMIN_ITEM] : [])].map((m) => (
                   <Link
                     key={m.href}
                     href={m.href}
                     onClick={() => setOpen(false)}
-                    className={cn("flex items-center gap-3 rounded-2xl border-2 border-line p-3 font-display font-extrabold", m.tint)}
+                    className={cn("flex items-center gap-3 rounded-2xl border-2 border-line p-3 font-display font-extrabold text-ink dark:border-white/20", m.tint)}
                   >
-                    <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-line bg-surface text-pink">
+                    <span className={cn("grid h-10 w-10 place-items-center rounded-xl border-2 border-line text-white dark:border-white/25", m.chip)}>
                       <m.icon className="h-5 w-5" strokeWidth={2.5} />
                     </span>
                     {m.label}
