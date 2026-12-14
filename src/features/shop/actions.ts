@@ -34,3 +34,16 @@ export async function saveOutfit(outfit: MascotConfig): Promise<{ ok: true; masc
   revalidatePath("/", "layout");
   return { ok: true, mascot: parseMascotConfig(data) };
 }
+
+/** Buys one rest day (60 coins, at most two kept). */
+export async function buyStreakFreeze(): Promise<{ ok: true; coins: number; streakFreezes: number } | { ok: false; error: string }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("buy_streak_freeze");
+  if (error) {
+    const msg = error.message === "freezes full" ? "Bạn đã có đủ 2 ngày nghỉ rồi." : error.message === "not enough coins" ? "Bạn chưa đủ 60 xu." : "Chưa mua được, thử lại nhé.";
+    return { ok: false, error: msg };
+  }
+  const d = data as { coins: number; streak_freezes: number };
+  revalidatePath("/", "layout");
+  return { ok: true, coins: d.coins, streakFreezes: d.streak_freezes };
+}

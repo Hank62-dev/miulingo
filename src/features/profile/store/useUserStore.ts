@@ -13,6 +13,8 @@ export type UserStats = {
   coins: number;
   streakDays: number;
   bestStreak: number;
+  /** Rest days saved: each covers one missed day without breaking the streak. */
+  streakFreezes: number;
   todayXp: number;
   dailyGoalXp: number;
   mascot: MascotConfig;

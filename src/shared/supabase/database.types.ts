@@ -211,6 +211,7 @@ export type Database = {
           owned_items: string[];
           role: string;
           streak_days: number;
+          streak_freezes: number;
           username: string | null;
           xp: number;
         },
@@ -512,6 +513,7 @@ export type Database = {
     Functions: {
       record_answers: { Args: { p_answers: Json }; Returns: number };
       buy_items: { Args: { p_item_ids: string[] }; Returns: Json };
+      buy_streak_freeze: { Args: Record<string, never>; Returns: Json };
       consume_ai_quota: { Args: { p_daily_limit?: number }; Returns: number };
       save_outfit: { Args: { p_skin: string; p_head: string; p_face: string; p_pet: string }; Returns: Json };
       home_summary: { Args: never; Returns: Json };

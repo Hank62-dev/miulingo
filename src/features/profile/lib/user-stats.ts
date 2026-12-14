@@ -32,7 +32,9 @@ export const getUserStats = cache(async (): Promise<UserStats | null> => {
   // A streak only survives if the last study day is today or yesterday.
   const t = todayVN();
   const y = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(Date.now() - 86_400_000));
-  const alive = profile.last_study_date === t || profile.last_study_date === y;
+  // A saved rest day also covers the day before yesterday (it is spent on the next lesson).
+  const y2 = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(Date.now() - 2 * 86_400_000));
+  const alive = profile.last_study_date === t || profile.last_study_date === y || (profile.last_study_date === y2 && profile.streak_freezes > 0);
 
   return {
     id: profile.id,
@@ -42,6 +44,7 @@ export const getUserStats = cache(async (): Promise<UserStats | null> => {
     coins: profile.coins,
     streakDays: alive ? profile.streak_days : 0,
     bestStreak: profile.best_streak,
+    streakFreezes: profile.streak_freezes,
     todayXp,
     dailyGoalXp: profile.daily_goal_xp,
     mascot: parseMascotConfig(profile.mascot_config),

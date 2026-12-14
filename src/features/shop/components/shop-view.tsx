@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Coins, Loader2, Lock, RotateCcw, Sparkles, X } from "lucide-react";
 import { useUser } from "@/features/shell/components/store-hydrator";
-import { buyItems, saveOutfit } from "@/features/shop/actions";
+import { buyItems, buyStreakFreeze, saveOutfit } from "@/features/shop/actions";
 import { Mascot } from "@/features/mascot/components/mascot";
 import { ItemIcon } from "@/features/mascot/components/accessories";
 import { NO_OUTFIT, type MascotConfig, type MascotMood } from "@/features/mascot/lib/mascot-data";
@@ -263,7 +263,7 @@ export function ShopView({ items }: { items: ShopItem[] }) {
                     ) : (
                       <Check className="h-4 w-4" strokeWidth={3} />
                     )}
-                    {short > 0 ? `Thiếu ${short} xu` : toBuy.length ? `Mua ${toBuy.length} món · ${total}` : "Mặc bộ này"}
+                    {short > 0 ? `Thiếu ${short} xu · ~${Math.ceil(short / 10)} bài` : toBuy.length ? `Mua ${toBuy.length} món · ${total}` : "Mặc bộ này"}
                   </button>
                 </motion.div>
               )}
@@ -276,9 +276,9 @@ export function ShopView({ items }: { items: ShopItem[] }) {
       <section aria-label="Tủ đồ" className="pt-5 lg:pt-0">
         <div className="hidden lg:block">
           <h2 className="font-display text-3xl font-extrabold">Tủ đồ của Miu</h2>
-          <p className="mt-1 font-semibold text-ink-soft">Chạm để thử. Mỗi chỗ một món, phối mũ, kính và đồ đeo cổ thành một bộ.</p>
+          <p className="mt-1 font-semibold text-ink-soft">Chạm để thử. Mỗi chỗ một món: phối mũ, kính và một linh vật đi cùng Miu.</p>
         </div>
-        <p className="text-sm font-semibold text-ink-soft lg:hidden">Chạm để thử, phối mũ, kính và đồ đeo cổ cùng lúc.</p>
+        <p className="text-sm font-semibold text-ink-soft lg:hidden">Chạm để thử, phối mũ, kính và linh vật cùng lúc.</p>
 
         <div role="tablist" aria-label="Loại đồ" className="mt-4 grid grid-cols-4 gap-1 rounded-2xl bg-surface-2 p-1">
           {RACKS.map((r) => (
@@ -343,6 +343,17 @@ export function ShopView({ items }: { items: ShopItem[] }) {
           })}
         </ul>
 
+        <RestDays
+          freezes={user.streakFreezes}
+          coins={user.coins}
+          onBought={(coins, streakFreezes) => {
+            patch({ coins, streakFreezes });
+            cheer();
+            flashToast("Đã thêm 1 ngày nghỉ phép", true);
+          }}
+          onError={(text) => flashToast(text, false)}
+        />
+
         <p className="mt-6 flex items-center gap-1.5 text-xs font-semibold text-muted">
           <Sparkles className="h-3.5 w-3.5 text-pink" /> Học bài và chơi game để kiếm xu: mỗi 3 XP được 1 xu.
         </p>
@@ -364,6 +375,40 @@ export function ShopView({ items }: { items: ShopItem[] }) {
           </motion.p>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+const FREEZE_PRICE = 60;
+
+/** Rest days: each one covers a missed day so the streak survives. */
+function RestDays({ freezes, coins, onBought, onError }: { freezes: number; coins: number; onBought: (coins: number, freezes: number) => void; onError: (text: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const full = freezes >= 2;
+  return (
+    <div className="mt-8 flex flex-wrap items-center gap-4 rounded-3xl border-2 border-line bg-[#e8f6ff] p-4 dark:bg-[#16263a]">
+      <span className="text-4xl" aria-hidden>
+        🧊
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-lg font-extrabold">Ngày nghỉ phép · {freezes}/2</p>
+        <p className="text-sm font-semibold text-ink-soft">Lỡ một ngày không học, chuỗi vẫn giữ nguyên. Tự dùng khi cần.</p>
+      </div>
+      <button
+        type="button"
+        disabled={busy || full || coins < FREEZE_PRICE}
+        onClick={async () => {
+          setBusy(true);
+          const r = await buyStreakFreeze();
+          setBusy(false);
+          if (r.ok) onBought(r.coins, r.streakFreezes);
+          else onError(r.error);
+        }}
+        className="inline-flex h-11 items-center gap-1.5 rounded-2xl border-2 border-line bg-surface px-4 text-sm font-extrabold shadow-brut-sm disabled:opacity-60"
+      >
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Coins className="h-4 w-4 text-gold" />}
+        {full ? "Đã đủ" : coins < FREEZE_PRICE ? `Cần ${FREEZE_PRICE} xu` : `Mua · ${FREEZE_PRICE} xu`}
+      </button>
     </div>
   );
 }

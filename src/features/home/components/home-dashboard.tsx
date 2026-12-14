@@ -302,6 +302,9 @@ export function HomeDashboard({
           <p className="mt-3 text-sm font-semibold text-ink-soft">
             {user.todayXp > 0 ? personalize("Hôm nay {ten} đã giữ lửa rồi, giỏi quá!", user.displayName) : "Học một bài nhỏ để giữ ngọn lửa hôm nay nhé."}
           </p>
+          <Link href="/shop" className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-bold text-ink-soft hover:text-ink">
+            <span aria-hidden>🧊</span> {user.streakFreezes > 0 ? `${user.streakFreezes} ngày nghỉ phép: lỡ một ngày vẫn giữ chuỗi` : "Hết ngày nghỉ phép, mua thêm ở Cửa hàng"}
+          </Link>
         </section>
       </div>
 
