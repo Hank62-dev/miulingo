@@ -176,25 +176,32 @@ type TabIcon = React.ComponentType<{ className?: string; strokeWidth?: number }>
 /** A tab's icon: pink and lifted a little while its tab is open. */
 function TabOrb({ active, icon: Icon }: { active: boolean; icon: TabIcon }) {
   return (
-    <motion.span className="grid h-7 place-items-center" animate={{ y: active ? -1 : 0, scale: active ? 1.1 : 1 }} transition={TAB_SPRING}>
+    // The open tab's icon rises into the round notch above the bar.
+    <motion.span className="relative z-[1] grid h-7 place-items-center" animate={{ y: active ? -23 : 0, scale: active ? 1.15 : 1 }} transition={TAB_SPRING}>
       <Icon className={cn("h-[22px] w-[22px] transition-colors duration-200", active ? "text-pink" : "text-ink-soft")} strokeWidth={active ? 2.6 : 2.2} />
     </motion.span>
   );
 }
 
-/** The open tab on phones: a soft pink pill around its icon and label that glides between tabs. */
+/**
+ * The open tab on phones: a round notch cut from the page itself, sitting on the bar's top edge,
+ * with the tab's icon inside. Its lower rim continues the bar's outline, so the bar seems to curve
+ * around it. It slides by `left` (not transform): the page background is fixed to the screen and a
+ * transform would break it.
+ */
 function OpenTabBottom({ index, count }: { index: number; count: number }) {
   if (index < 0) return null;
   const w = 100 / count;
   return (
     <motion.span
       aria-hidden
-      className="pointer-events-none absolute top-[5px] h-[50px] rounded-full bg-pink-soft dark:bg-pink/20"
-      style={{ width: `calc(${w}% - 6px)` }}
+      className="page-bg pointer-events-none absolute top-[-29px] h-14 w-14 rounded-full"
       initial={false}
-      animate={{ left: `calc(${index * w}% + 3px)` }}
-      transition={{ type: "spring", stiffness: 520, damping: 38 }}
-    />
+      animate={{ left: `calc(${index * w + w / 2}% - 28px)` }}
+      transition={{ type: "spring", stiffness: 500, damping: 40 }}
+    >
+      <span className="absolute inset-0 rounded-full border-2 border-line [clip-path:inset(50%_0_0_0)]" />
+    </motion.span>
   );
 }
 
@@ -316,7 +323,7 @@ export function MobileNav() {
     <>
       {practiceOpen && <div className="fixed inset-0 z-30 lg:hidden" aria-hidden onClick={() => setPracticeOpen(false)} />}
       <nav
-        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-full border-2 border-line bg-surface-solid/95 px-1 shadow-brut backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg rounded-full border-2 border-line bg-surface-solid px-1 shadow-brut lg:hidden"
         aria-label="Điều hướng chính"
       >
         <ul className="relative flex items-start">
