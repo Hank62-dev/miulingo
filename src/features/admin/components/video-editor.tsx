@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowLeft, ArrowUp, Eye, MessageSquareText, Plus, Save, Wand2, X, MonitorPlay } from "lucide-react";
-import { aiGenerateDialogue, deleteVideo, saveStory, saveYoutube } from "@/features/admin/actions";
+import { ArrowDown, ArrowLeft, ArrowUp, Eye, Languages, MessageSquareText, Plus, Save, Wand2, X, MonitorPlay } from "lucide-react";
+import { aiGenerateDialogue, aiTranslateLines, deleteVideo, saveStory, saveYoutube } from "@/features/admin/actions";
 import { Btn, ConfirmDelete, ComboInput, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { cn } from "@/shared/lib/utils";
 import type { Level } from "@/features/admin/lib/admin";
@@ -81,7 +81,11 @@ function YoutubeForm() {
           confirmLabel: "Thêm video",
         });
         if (!ok) return;
-        exec(() => saveYoutube({ ...f, level: f.level as Level }), "Đã thêm video, phụ đề tiếng Việt do AI dịch", (id) => id && router.push(`/admin/videos/${id}`));
+        exec(
+          () => saveYoutube({ ...f, level: f.level as Level }),
+          (d) => (d?.translated ? "Đã thêm video, phụ đề tiếng Việt do AI dịch" : 'Đã thêm video, nhưng AI chưa dịch được phụ đề. Bấm "AI dịch" trong trang video để thử lại.'),
+          (d) => d && router.push(`/admin/videos/${d.id}`),
+        );
       }}
     >
       <Field label="Link YouTube" className="sm:col-span-2">
@@ -124,9 +128,39 @@ export function StoryEditor({ initial, aiReady, embedded }: { initial: Story; ai
   const { pending, exec } = useAdminAction();
   const confirm = useConfirm();
   const gen = useAdminAction();
+  const tr = useAdminAction();
   const [s, setS] = useState(initial);
   const [brief, setBrief] = useState({ topic: "", lines: 12 });
   const isYoutube = Boolean(initial.youtubeId);
+
+  const untranslated = s.lines.filter((l) => l.en.trim() && !l.vi.trim()).length;
+
+  /** Fills Vietnamese for the lines that have none, or for every line. Nothing is saved until "Lưu". */
+  const translate = async (all: boolean) => {
+    if (all) {
+      const ok = await confirm({
+        title: "Dịch lại tất cả?",
+        description: `AI sẽ viết lại tiếng Việt của cả ${s.lines.length} câu, thay bản dịch đang có. Bạn vẫn xem lại được trước khi bấm Lưu.`,
+        confirmLabel: "Dịch lại",
+      });
+      if (!ok) return;
+    }
+    const picks = s.lines.map((l, i) => ({ i, en: l.en.trim() })).filter((x) => x.en && (all || !s.lines[x.i].vi.trim()));
+    if (!picks.length) return;
+    tr.exec(
+      () => aiTranslateLines(picks.map((x) => x.en)),
+      (d) => `AI đã dịch ${d?.filter(Boolean).length ?? 0} câu. Xem lại rồi bấm Lưu.`,
+      (d) =>
+        d &&
+        setS((x) => {
+          const lines = [...x.lines];
+          picks.forEach((p, k) => {
+            if (d[k]) lines[p.i] = { ...lines[p.i], vi: d[k] };
+          });
+          return { ...x, lines };
+        }),
+    );
+  };
 
   const setLine = (i: number, p: Partial<Line>) => setS((x) => ({ ...x, lines: x.lines.map((l, j) => (j === i ? { ...l, ...p } : l)) }));
   const move = (i: number, d: -1 | 1) =>
@@ -223,11 +257,18 @@ export function StoryEditor({ initial, aiReady, embedded }: { initial: Story; ai
           <h2 className="font-display text-xl font-extrabold">
             Các câu <span className="text-sm font-bold text-muted">{s.lines.length}</span>
           </h2>
-          {!isYoutube && (
-            <Btn size="sm" onClick={() => setS((x) => ({ ...x, lines: [...x.lines, { speaker: x.lines.at(-2)?.speaker ?? "A", en: "", vi: "" }] }))}>
-              <Plus className="h-4 w-4" /> Thêm câu
-            </Btn>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {aiReady && s.lines.length > 0 && (
+              <Btn size="sm" busy={tr.pending} onClick={() => translate(untranslated === 0)}>
+                <Languages className="h-4 w-4 text-pink" /> {untranslated ? `AI dịch ${untranslated} câu còn trống` : "AI dịch lại tất cả"}
+              </Btn>
+            )}
+            {!isYoutube && (
+              <Btn size="sm" onClick={() => setS((x) => ({ ...x, lines: [...x.lines, { speaker: x.lines.at(-2)?.speaker ?? "A", en: "", vi: "" }] }))}>
+                <Plus className="h-4 w-4" /> Thêm câu
+              </Btn>
+            )}
+          </div>
         </div>
         <ol className="mt-2 divide-y-2 divide-line/10 border-y-2 border-line/10">
           {s.lines.map((l, i) => (

@@ -307,9 +307,17 @@ export async function saveYoutube(input: z.input<typeof YoutubeInput>) {
     if (!youtubeId) throw new Error("Link YouTube không hợp lệ.");
     const lines = parseTranscript(d.transcript);
     if (lines.length < 2) throw new Error("Không đọc được phụ đề. Dán dạng có mốc thời gian (0:01 ...) hoặc file .srt/.vtt.");
+    // A failed translation doesn't stop the import: the editor has "AI dịch" to try again.
+    let translated = false;
     if (hasGemini()) {
-      const vi = await translateLines(lines.map((l) => l.en)).catch(() => null);
-      if (vi) lines.forEach((l, i) => (l.vi = vi[i] || l.vi));
+      const vi = await translateLines(lines.map((l) => l.en)).catch((e) => {
+        console.error("[admin] subtitle translation failed", e);
+        return null;
+      });
+      if (vi) {
+        lines.forEach((l, i) => (l.vi = vi[i] || l.vi));
+        translated = lines.some((l) => l.vi);
+      }
     }
     let title = d.title;
     if (!title) {
@@ -337,7 +345,7 @@ export async function saveYoutube(input: z.input<typeof YoutubeInput>) {
     if (error) throw error;
     await audit(supabase, "create", "video", data.id, title || youtubeId);
     refresh("/admin/videos", "/watch");
-    return data.id;
+    return { id: data.id, translated };
   });
 }
 
@@ -366,6 +374,15 @@ export async function aiGenerateDialogue(input: { topic: string; level: string; 
     await requireAdmin();
     const p = z.object({ topic: z.string().trim().min(3).max(200), level: Level, lines: z.number().int().min(4).max(30) }).parse(input);
     return ai(() => generateDialogue(p.topic, p.level, p.lines));
+  });
+}
+
+/** AI translates subtitle lines to Vietnamese; returned to the editor, nothing is saved yet. */
+export async function aiTranslateLines(lines: string[]) {
+  return run(async () => {
+    await requireAdmin();
+    const list = z.array(z.string().trim().min(1).max(400)).min(1).max(400).parse(lines);
+    return ai(() => translateLines(list));
   });
 }
 
