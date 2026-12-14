@@ -286,7 +286,7 @@ export function HomeDashboard({
 
       {/* Modules: the only blocks on the page, because they are things to tap */}
       <section>
-        <SectionTitle title="Hôm nay học gì nè?" />
+        <SectionTitle title="Tự chọn phần để học" />
         <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
           {MODULES.map((m) => (
             <Tilt key={m.href} className="w-[78%] shrink-0 snap-start rounded-[1.6rem] sm:w-auto">

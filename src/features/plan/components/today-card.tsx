@@ -20,7 +20,7 @@ export function TodayCard({ plan, className }: { plan: TodayPlan; className?: st
           {ended ? <PartyPopper className="h-6 w-6" /> : <MapIcon className="h-6 w-6" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-display text-lg font-extrabold">{ended ? "Bạn đã đi hết lộ trình!" : "Hôm nay học gì?"}</span>
+          <span className="block font-display text-lg font-extrabold">{ended ? "Bạn đã đi hết lộ trình!" : "Tạo lộ trình học"}</span>
           <span className="block text-sm font-semibold text-ink-soft">
             {ended ? "Làm lộ trình tiếp theo để Miu xếp bài mới." : "Kể Miu nghe mục tiêu của bạn, Miu xếp bài cho từng ngày."}
           </span>
