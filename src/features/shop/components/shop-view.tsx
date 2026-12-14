@@ -19,7 +19,7 @@ export type ShopItem = {
   name: string;
   description: string | null;
   category: "accessory" | "skin";
-  slot: "head" | "face" | "neck" | null;
+  slot: "head" | "face" | "pet" | null;
   price: number;
   emoji: string | null;
 };
@@ -29,7 +29,7 @@ type Rack = keyof MascotConfig;
 const RACKS: { key: Rack; label: string; empty: string }[] = [
   { key: "head", label: "Đầu", empty: "Để đầu trần" },
   { key: "face", label: "Mặt", empty: "Không đeo gì" },
-  { key: "neck", label: "Cổ", empty: "Để cổ trống" },
+  { key: "pet", label: "Linh vật", empty: "Đi một mình" },
   { key: "skin", label: "Bộ lông", empty: "Lông Hồng" },
 ];
 

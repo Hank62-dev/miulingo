@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { DEFAULT_ART, SKINS } from "@/features/mascot/lib/mascot-data";
+import { ACCESSORY_SLOT, DEFAULT_ART, SKINS } from "@/features/mascot/lib/mascot-data";
+import { CompanionIcon } from "./companions";
 
 // Eye centres of the mascot head, shared so glasses sit exactly on the eyes.
 export const EYE_L = { x: 72, y: 100 };
@@ -213,68 +214,6 @@ export function Accessory({ id, line }: { id: string; line: string }) {
           <path d={starPath(164, 104, 4)} fill="#fff6c8" stroke={line} strokeWidth="1.4" />
         </g>
       );
-    // ---- Neck ----
-    case "scarf":
-      return (
-        <g transform="translate(0 9)">
-          <path d="M120 160 C 122 176, 120 190, 124 204 L 142 198 C 138 184, 140 170, 138 156 Z" fill="#ff6f9f" {...s} />
-          {[126, 132, 138].map((x) => (
-            <path key={x} d={`M${x} ${202 - (x - 126) * 0.35} l 1 7`} stroke={line} strokeWidth="2.5" strokeLinecap="round" />
-          ))}
-          <path d="M46 138 C 70 160, 130 162, 156 138 L 160 156 C 132 182, 68 180, 42 156 Z" fill="#ff8fbf" {...s} />
-          {[60, 80, 100, 120, 140].map((x) => (
-            <path key={x} d={`M${x} ${150 + (x === 60 || x === 140 ? 0 : 5)} q 3 6 0 12`} stroke="#ff5c9a" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          ))}
-          <path d="M60 146 C 74 154, 90 157, 104 157" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.5" />
-        </g>
-      );
-    case "bowtie":
-      return (
-        <g transform="translate(97 164) rotate(4) scale(1.15)">
-          <path d="M-4 -3 C -14 -16, -30 -14, -30 0 C -30 14, -14 16, -4 3 Z" fill="#2b1d33" {...s} />
-          <path d="M4 -3 C 14 -16, 30 -14, 30 0 C 30 14, 14 16, 4 3 Z" fill="#2b1d33" {...s} />
-          <path d="M-24 -6 C -20 -9, -14 -9, -10 -6" stroke="#ff8fbf" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          <path d="M24 -6 C 20 -9, 14 -9, 10 -6" stroke="#ff8fbf" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          <rect x="-7" y="-8" width="14" height="16" rx="5" fill="#45304f" {...s} />
-        </g>
-      );
-    case "pearls": {
-      // Pearls hung along a curve under the collar, with a heart pendant.
-      const pts = Array.from({ length: 13 }, (_, i) => {
-        const t = i / 12;
-        return [(1 - t) ** 2 * 52 + 2 * (1 - t) * t * 98 + t * t * 150, (1 - t) ** 2 * 146 + 2 * (1 - t) * t * 196 + t * t * 146];
-      });
-      return (
-        <g>
-          {pts.map(([x, y], i) => (
-            <g key={i}>
-              <circle cx={x} cy={y} r="5" fill="#fffaf2" stroke={line} strokeWidth="1.8" />
-              <circle cx={x - 1.5} cy={y - 1.5} r="1.6" fill="#fff" />
-            </g>
-          ))}
-          <path d={heartPath(100, 178, 1.3)} fill="#ff4d8d" {...s} strokeWidth={2.2} />
-        </g>
-      );
-    }
-    case "lei": {
-      const pts = Array.from({ length: 9 }, (_, i) => {
-        const t = i / 8;
-        return [(1 - t) ** 2 * 50 + 2 * (1 - t) * t * 98 + t * t * 152, (1 - t) ** 2 * 140 + 2 * (1 - t) * t * 180 + t * t * 140];
-      });
-      const colors = ["#ff8fbf", "#ffd23f", "#ffffff"];
-      return (
-        <g transform="translate(0 9)">
-          {pts.map(([x, y], i) => (
-            <g key={i} transform={`translate(${x} ${y}) rotate(${i * 23})`}>
-              {[0, 72, 144, 216, 288].map((a) => (
-                <ellipse key={a} cx="0" cy="-6.5" rx="5.5" ry="7" transform={`rotate(${a})`} fill={colors[i % 3]} stroke={line} strokeWidth="2" />
-              ))}
-              <circle r="3.2" fill={i % 3 === 1 ? "#ff8a00" : GOLD} stroke={line} strokeWidth="1.5" />
-            </g>
-          ))}
-        </g>
-      );
-    }
     // ---- Seasonal accessories (worn automatically during holidays) ----
     case "santa":
       return (
@@ -372,10 +311,6 @@ const ICON_BOX: Record<string, string> = {
   starshades: "40 68 120 64",
   monocle: "96 70 64 106",
   cheekhearts: "32 96 136 40",
-  scarf: "36 136 130 88",
-  bowtie: "58 140 78 50",
-  pearls: "40 134 122 64",
-  lei: "36 132 130 72",
   santa: "36 -10 140 84",
   witch: "24 -32 152 74",
   mai: "100 10 74 58",
@@ -413,6 +348,7 @@ export function ItemIcon({ id, category, size = 56 }: { id: string; category: "a
       </svg>
     );
   }
+  if (ACCESSORY_SLOT[id] === "pet") return <CompanionIcon id={id} size={size} />;
   return (
     <svg viewBox={ICON_BOX[id] ?? "0 0 200 220"} width={size} height={size} aria-hidden style={{ overflow: "visible" }}>
       <Accessory id={id} line="#4a2340" />

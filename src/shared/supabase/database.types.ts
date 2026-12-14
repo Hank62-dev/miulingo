@@ -513,7 +513,7 @@ export type Database = {
       record_answers: { Args: { p_answers: Json }; Returns: number };
       buy_items: { Args: { p_item_ids: string[] }; Returns: Json };
       consume_ai_quota: { Args: { p_daily_limit?: number }; Returns: number };
-      save_outfit: { Args: { p_skin: string; p_head: string; p_face: string; p_neck: string }; Returns: Json };
+      save_outfit: { Args: { p_skin: string; p_head: string; p_face: string; p_pet: string }; Returns: Json };
       home_summary: { Args: never; Returns: Json };
       admin_lock: { Args: never; Returns: undefined };
       admin_unlock: { Args: { passcode: string }; Returns: string | null };

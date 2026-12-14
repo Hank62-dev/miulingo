@@ -1,18 +1,18 @@
 export type MascotMood = "idle" | "wave" | "happy" | "sad" | "listening" | "thinking" | "talking";
 
-/** Miu wears one fur and up to one accessory in each slot, so pieces combine into an outfit. */
-export const ACCESSORY_SLOTS = ["head", "face", "neck"] as const;
+/** Miu wears one fur and up to one accessory in each slot, and can bring one companion (pet). */
+export const ACCESSORY_SLOTS = ["head", "face", "pet"] as const;
 export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number];
 export type MascotConfig = { skin: string } & Record<AccessorySlot, string>;
 
-export const NO_OUTFIT: MascotConfig = { skin: "default", head: "none", face: "none", neck: "none" };
+export const NO_OUTFIT: MascotConfig = { skin: "default", head: "none", face: "none", pet: "none" };
 
 /** Which slot each accessory is worn in (shop items and the seasonal ones). */
 export const ACCESSORY_SLOT: Record<string, AccessorySlot> = {
   bow: "head", flower: "head", cap: "head", headphones: "head", crown: "head", beret: "head", party: "head", halo: "head", starclip: "head",
   santa: "head", witch: "head", mai: "head", wreath: "head", hearts: "head",
   glasses: "face", sunglasses: "face", starshades: "face", monocle: "face", cheekhearts: "face",
-  scarf: "neck", bowtie: "neck", pearls: "neck", lei: "neck",
+  chick: "pet", bunny: "pet", penguin: "pet", starling: "pet", dragon: "pet",
 };
 
 export type Skin = {
@@ -106,7 +106,7 @@ export function parseMascotConfig(value: unknown): MascotConfig {
     skin: typeof v.skin === "string" ? v.skin : "default",
     head: str(v.head, "head"),
     face: str(v.face, "face"),
-    neck: str(v.neck, "neck"),
+    pet: str(v.pet, "pet"),
   };
   // Older saves kept a single `accessory`: move it into its slot.
   if (typeof v.accessory === "string" && ACCESSORY_SLOT[v.accessory] && config[ACCESSORY_SLOT[v.accessory]] === "none") {

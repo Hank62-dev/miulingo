@@ -24,12 +24,12 @@ export async function buyItems(ids: string[]): Promise<{ ok: true; coins: number
   return { ok: true, coins: d.coins, ownedItems: d.owned_items };
 }
 
-/** Puts on a whole outfit (fur plus one piece per slot). */
+/** Puts on a whole outfit (fur, one piece per slot and a companion). */
 export async function saveOutfit(outfit: MascotConfig): Promise<{ ok: true; mascot: MascotConfig } | { ok: false; error: string }> {
-  const parts = [outfit.skin, outfit.head, outfit.face, outfit.neck];
+  const parts = [outfit.skin, outfit.head, outfit.face, outfit.pet];
   if (!parts.every((p) => ItemId.safeParse(p).success)) return { ok: false, error: "Bộ đồ không hợp lệ." };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("save_outfit", { p_skin: outfit.skin, p_head: outfit.head, p_face: outfit.face, p_neck: outfit.neck });
+  const { data, error } = await supabase.rpc("save_outfit", { p_skin: outfit.skin, p_head: outfit.head, p_face: outfit.face, p_pet: outfit.pet });
   if (error) return { ok: false, error: "Chưa lưu được bộ đồ, thử lại nhé." };
   revalidatePath("/", "layout");
   return { ok: true, mascot: parseMascotConfig(data) };

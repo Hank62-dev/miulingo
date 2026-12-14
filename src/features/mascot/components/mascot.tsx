@@ -5,6 +5,7 @@ import { AnimatePresence, motion, type Transition } from "framer-motion";
 import { cn } from "@/shared/lib/utils";
 import { ACCESSORY_SLOT, DEFAULT_ART, NO_OUTFIT, SKINS, type MascotArt, type MascotConfig, type MascotMood } from "@/features/mascot/lib/mascot-data";
 import { Accessory, EYE_L, EYE_R } from "./accessories";
+import { Companion } from "./companions";
 import { useSeason } from "@/features/seasons/components/season";
 
 type Props = {
@@ -78,9 +79,10 @@ export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message,
   // Fur with its own illustration needs no recolouring filter.
   const furFilter = skin.art ? undefined : skin.filter;
   const season = useSeason();
-  const worn = { head: config.head, face: config.face, neck: config.neck };
+  const worn = { head: config.head, face: config.face };
   // Nothing on? Put on the holiday piece; headphones go on while Miu listens.
-  if (worn.head === "none" && worn.face === "none" && worn.neck === "none" && seasonal && season) worn[ACCESSORY_SLOT[season.accessory] ?? "head"] = season.accessory;
+  const seasonSlot = season ? ACCESSORY_SLOT[season.accessory] : undefined;
+  if (worn.head === "none" && worn.face === "none" && seasonal && season) worn[seasonSlot === "face" ? "face" : "head"] = season.accessory;
   if (mood === "listening" && worn.head === "none") worn.head = "headphones";
   const height = size * 1.1;
 
@@ -117,6 +119,8 @@ export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message,
         transition={mood === "happy" ? transitionFor(mood) : { duration: 0.3 }}
       />}
 
+      <Companion id={config.pet} mood={mood} size={size} />
+
       <motion.div
         className="relative h-full"
         style={{ aspectRatio: `${art.w} / ${art.h}`, originX: 0.5, originY: 1 }}
@@ -138,8 +142,7 @@ export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message,
         />
         <svg viewBox={`0 0 ${art.w} ${art.h}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
           <g transform={accessoryTransform(art)}>
-            {/* neck under head pieces, glasses on top */}
-            <Accessory id={worn.neck} line={LINE} />
+            {/* glasses go over head pieces */}
             <Accessory id={worn.head} line={LINE} />
             <Accessory id={worn.face} line={LINE} />
           </g>
