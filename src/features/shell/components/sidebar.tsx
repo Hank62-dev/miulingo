@@ -193,7 +193,7 @@ function OpenTabBottom({ index, count }: { index: number; count: number }) {
   return (
     <motion.span
       aria-hidden
-      className="page-bg pointer-events-none absolute top-0 h-[58px] rounded-b-2xl shadow-[0_5px_10px_-7px_rgb(0_0_0/0.3)]"
+      className="page-bg pointer-events-none absolute top-0 h-[56px] rounded-b-[22px] shadow-[0_5px_10px_-7px_rgb(0_0_0/0.3)]"
       style={{ width: `calc(${w}% - 8px)` }}
       initial={false}
       animate={{ left: `calc(${index * w}% + 4px)` }}
@@ -201,7 +201,6 @@ function OpenTabBottom({ index, count }: { index: number; count: number }) {
     >
       <span className="page-bg tab-corner-bottom absolute -left-4 top-0 h-4 w-4" />
       <span className="page-bg tab-corner-bottom-right absolute -right-4 top-0 h-4 w-4" />
-      <span className="absolute bottom-1 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-pink" />
     </motion.span>
   );
 }
