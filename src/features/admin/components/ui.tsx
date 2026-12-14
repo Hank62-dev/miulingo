@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useId, useRef, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CircleAlert, CircleCheck, Loader2, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, CircleCheck, Loader2, Plus, Trash2, X } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 
@@ -41,6 +41,139 @@ export function Select({ options, ...props }: React.SelectHTMLAttributes<HTMLSel
         );
       })}
     </select>
+  );
+}
+
+/** Lowercase, without Vietnamese accents, for matching what is typed against the list. */
+const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
+
+/**
+ * A text box with a dropdown of known choices (topics, categories): ▾ or ↓ opens the whole list,
+ * typing narrows it, and a value that isn't in the list is still allowed, as a new choice.
+ */
+export function ComboInput({
+  value,
+  onChange,
+  options,
+  required,
+  placeholder,
+  newLabel = "Dùng mục mới",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: readonly string[];
+  required?: boolean;
+  placeholder?: string;
+  newLabel?: string;
+}) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  // Opened with ▾ (or with a value already from the list): show everything, not just matches.
+  const [showAll, setShowAll] = useState(false);
+  const [active, setActive] = useState(-1);
+
+  const choices = [...new Set(options.filter(Boolean))];
+  const q = fold(value);
+  const list = showAll || !q ? choices : choices.filter((o) => fold(o).includes(q));
+  const isNew = Boolean(value.trim()) && !choices.some((o) => fold(o) === q);
+
+  const show = (all: boolean) => {
+    setShowAll(all);
+    setActive(Math.max(0, (all ? choices : list).findIndex((o) => fold(o) === q)));
+    setOpen(true);
+  };
+  const pick = (v: string) => {
+    onChange(v);
+    setOpen(false);
+    input.current?.focus();
+  };
+
+  return (
+    <div className="relative">
+      <input
+        ref={input}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-autocomplete="list"
+        aria-activedescendant={open && active >= 0 ? `${id}-${active}` : undefined}
+        autoComplete="off"
+        required={required}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setShowAll(false);
+          setActive(0);
+          setOpen(true);
+        }}
+        onFocus={() => show(true)}
+        onClick={() => !open && show(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!open) return show(true);
+            const step = e.key === "ArrowDown" ? 1 : -1;
+            setActive((i) => (list.length ? (i + step + list.length) % list.length : -1));
+          } else if (e.key === "Enter" && open && list[active]) {
+            e.preventDefault();
+            pick(list[active]);
+          } else if (e.key === "Escape" && open) {
+            e.preventDefault();
+            setOpen(false);
+          }
+        }}
+        className={cn(inputClass, "pr-10")}
+      />
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label={open ? "Đóng danh sách" : "Mở danh sách"}
+        // Keep focus in the box, so the list doesn't close and reopen.
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => (open ? setOpen(false) : (input.current?.focus(), show(true)))}
+        className="absolute inset-y-0 right-0 grid w-10 place-items-center text-ink-soft hover:text-ink"
+      >
+        <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (list.length > 0 || isNew) && (
+        <ul
+          id={`${id}-list`}
+          role="listbox"
+          onMouseDown={(e) => e.preventDefault()}
+          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border-2 border-line bg-surface-solid p-1 shadow-brut-sm"
+        >
+          {list.map((o, i) => {
+            const selected = fold(o) === q;
+            return (
+              <li
+                key={o}
+                id={`${id}-${i}`}
+                role="option"
+                aria-selected={selected}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(o)}
+                className={cn(
+                  "flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-[15px] font-semibold",
+                  i === active && "bg-pink-faint",
+                  selected && "text-pink",
+                )}
+              >
+                {o}
+                {selected && <Check className="h-4 w-4 shrink-0" aria-hidden />}
+              </li>
+            );
+          })}
+          {isNew && (
+            <li className="flex items-center gap-2 border-t-2 border-dashed border-line/30 px-3 py-2 text-sm font-bold text-ink-soft" aria-hidden>
+              <Plus className="h-4 w-4 text-pink" /> {newLabel}: “{value.trim()}”
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
   );
 }
 

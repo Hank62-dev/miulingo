@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowUp, Eye, MessageSquareText, Plus, Save, Wand2, X, MonitorPlay } from "lucide-react";
 import { aiGenerateDialogue, deleteVideo, saveStory, saveYoutube } from "@/features/admin/actions";
-import { Btn, ConfirmDelete, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
+import { Btn, ConfirmDelete, ComboInput, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { cn } from "@/shared/lib/utils";
 import type { Level } from "@/features/admin/lib/admin";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
@@ -95,7 +95,7 @@ function YoutubeForm() {
           <Select value={f.level} onChange={(e) => setF({ ...f, level: e.target.value })} options={["Beginner", "Intermediate", "Advanced"]} />
         </Field>
         <Field label="Chủ đề">
-          <Input list="video-cats" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} />
+          <ComboInput value={f.category} onChange={(v) => setF({ ...f, category: v })} options={CATEGORIES} newLabel="Tạo chủ đề mới" />
         </Field>
       </div>
       <Field
@@ -105,11 +105,6 @@ function YoutubeForm() {
       >
         <Textarea required value={f.transcript} onChange={(e) => setF({ ...f, transcript: e.target.value })} className="min-h-56 font-mono text-sm" placeholder={"0:00\nHello and welcome to the show.\n0:04\nToday we are talking about..."} />
       </Field>
-      <datalist id="video-cats">
-        {CATEGORIES.map((c) => (
-          <option key={c} value={c} />
-        ))}
-      </datalist>
       <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
         <Toggle checked={f.is_public} onChange={(v) => setF({ ...f, is_public: v })} label={f.is_public ? "Hiện ngay cho học viên" : "Lưu nháp"} />
         <Btn tone="pink" busy={pending}>
@@ -207,12 +202,7 @@ export function StoryEditor({ initial, aiReady, embedded }: { initial: Story; ai
           <Input value={s.title} onChange={(e) => setS({ ...s, title: e.target.value })} />
         </Field>
         <Field label="Chủ đề">
-          <Input list="story-cats" value={s.category} onChange={(e) => setS({ ...s, category: e.target.value })} />
-          <datalist id="story-cats">
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c} />
-            ))}
-          </datalist>
+          <ComboInput value={s.category} onChange={(v) => setS({ ...s, category: v })} options={CATEGORIES} newLabel="Tạo chủ đề mới" />
         </Field>
         <Field label="Trình độ">
           <Select value={s.level} onChange={(e) => setS({ ...s, level: e.target.value })} options={["Beginner", "Intermediate", "Advanced"]} />

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, PenLine, Save, Wand2 } from "lucide-react";
 import { aiGenerateLesson, deleteLesson, saveLesson } from "@/features/admin/actions";
-import { Btn, ConfirmDelete, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
+import { Btn, ConfirmDelete, ComboInput, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { LessonMarkdown } from "@/features/lessons/components/markdown";
 import { cn } from "@/shared/lib/utils";
 import type { Level } from "@/features/admin/lib/admin";
@@ -64,12 +64,7 @@ export function LessonEditor({ initial, aiReady, topics }: { initial: L; aiReady
           <Input value={l.title} onChange={(e) => setL({ ...l, title: e.target.value })} />
         </Field>
         <Field label="Chủ đề">
-          <Input list="lesson-topics" value={l.topic} onChange={(e) => setL({ ...l, topic: e.target.value })} />
-          <datalist id="lesson-topics">
-            {[...new Set([...topics, ...TOPICS])].map((t) => (
-              <option key={t} value={t} />
-            ))}
-          </datalist>
+          <ComboInput value={l.topic} onChange={(v) => setL({ ...l, topic: v })} options={[...topics, ...TOPICS]} newLabel="Tạo chủ đề mới" />
         </Field>
         <Field label="Trình độ">
           <Select value={l.level} onChange={(e) => setL({ ...l, level: e.target.value })} options={["Beginner", "Intermediate", "Advanced"]} />

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { FileText, ImageIcon, Loader2, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
 import { aiGenerateDeck, importGroups } from "@/features/admin/actions";
-import { AdminHeader, Btn, EmptyState, Field, Input, LEVEL_VI, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
+import { AdminHeader, Btn, EmptyState, ComboInput, Field, Input, LEVEL_VI, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { cn } from "@/shared/lib/utils";
 import type { Level } from "@/features/admin/lib/admin";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
@@ -233,7 +233,7 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
                   {d.targetDeckId === null ? (
                     <>
                       <Field label="Thư viện">
-                        <Input value={d.topic} onChange={(e) => patch(d.key, { topic: e.target.value })} />
+                        <ComboInput value={d.topic} onChange={(v) => patch(d.key, { topic: v })} options={decks.map((x) => x.topic)} newLabel="Tạo thư viện mới" />
                       </Field>
                       <Field label="Trình độ">
                         <Select value={d.level} onChange={(e) => patch(d.key, { level: e.target.value })} options={["Beginner", "Intermediate", "Advanced"]} />

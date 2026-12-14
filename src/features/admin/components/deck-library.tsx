@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, FileUp, Plus, Search, Sparkles } from "lucide-react";
 import { saveDeck } from "@/features/admin/actions";
-import { AdminHeader, Btn, EmptyState, Field, Input, LEVEL_VI, Select, StatusDot, Toggle, useAdminAction } from "./ui";
+import { AdminHeader, Btn, EmptyState, ComboInput, Field, Input, LEVEL_VI, Select, StatusDot, Toggle, useAdminAction } from "./ui";
 import { cn } from "@/shared/lib/utils";
 import type { Level } from "@/features/admin/lib/admin";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
@@ -129,12 +129,7 @@ function NewDeck({ topics, onDone }: { topics: string[]; onDone: () => void }) {
           <Input required autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Ví dụ: Ở nhà hàng" />
         </Field>
         <Field label="Thư viện">
-          <Input list="topic-list" required value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} />
-          <datalist id="topic-list">
-            {[...new Set([...topics, ...TOPIC_SUGGESTIONS])].map((t) => (
-              <option key={t} value={t} />
-            ))}
-          </datalist>
+          <ComboInput required value={f.topic} onChange={(v) => setF({ ...f, topic: v })} options={[...topics, ...TOPIC_SUGGESTIONS]} newLabel="Tạo thư viện mới" />
         </Field>
         <Field label="Trình độ">
           <Select value={f.level} onChange={(e) => setF({ ...f, level: e.target.value })} options={["Beginner", "Intermediate", "Advanced"]} />

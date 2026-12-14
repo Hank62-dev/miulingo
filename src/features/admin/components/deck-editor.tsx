@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ClipboardPaste, Eye, Plus, Save, Sparkles, X } from "lucide-react";
 import { aiCompleteWords, deleteDeck, deleteWord, saveDeck, saveWords } from "@/features/admin/actions";
-import { Btn, ConfirmDelete, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
+import { Btn, ConfirmDelete, ComboInput, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { TOPIC_SUGGESTIONS } from "./deck-library";
 import { cn } from "@/shared/lib/utils";
 import type { Level } from "@/features/admin/lib/admin";
@@ -152,12 +152,12 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
           <Input value={meta.title} onChange={(e) => (setMeta({ ...meta, title: e.target.value }), setDirty(true))} />
         </Field>
         <Field label="Thư viện / chủ đề">
-          <Input list="deck-topics" value={meta.topic} onChange={(e) => (setMeta({ ...meta, topic: e.target.value }), setDirty(true))} />
-          <datalist id="deck-topics">
-            {[...new Set([...topics, ...TOPIC_SUGGESTIONS])].map((t) => (
-              <option key={t} value={t} />
-            ))}
-          </datalist>
+          <ComboInput
+            value={meta.topic}
+            onChange={(v) => (setMeta({ ...meta, topic: v }), setDirty(true))}
+            options={[...topics, ...TOPIC_SUGGESTIONS]}
+            newLabel="Tạo thư viện mới"
+          />
         </Field>
         <Field label="Trình độ">
           <Select value={meta.level} onChange={(e) => (setMeta({ ...meta, level: e.target.value }), setDirty(true))} options={["Beginner", "Intermediate", "Advanced"]} />
