@@ -5,7 +5,7 @@ import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useState } from "react";
-import { BookOpen, Clapperboard, Home, LayoutGrid, LogOut, Map as MapIcon, MessageCircleHeart, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
+import { BookOpen, Headphones, Home, LayoutGrid, LogOut, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
 import { NAV_ITEMS } from "./nav-items";
 import { Logo } from "./logo";
@@ -218,18 +218,18 @@ function TabItem({ href, label, icon, active }: { href: string; label: string; i
 }
 
 const MORE_ITEMS = [
-  { href: "/lo-trinh", label: "Lộ trình", icon: MapIcon, tint: "bg-[#efe6ff] dark:bg-[#2a2440]" },
   { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-pink-faint" },
   { href: "/leaderboard", label: "Bảng xếp hạng", icon: Trophy, tint: "bg-gold-soft" },
   { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-surface-2" },
   { href: "/learn/notebook", label: "Sổ tay", icon: NotebookPen, tint: "bg-success-soft" },
 ];
 
+// The plan decides what to do today, so it sits in the thumb's reach; Nghe and Nói share "Luyện".
 const TABS = [
-  { href: "/home", label: "Trang chủ", icon: Home },
-  { href: "/learn", label: "Học", icon: BookOpen },
-  { href: "/watch", label: "Nghe", icon: Clapperboard },
-  { href: "/speak", label: "Nói", icon: MessageCircleHeart },
+  { href: "/home", label: "Trang chủ", icon: Home, match: ["/home"] },
+  { href: "/lo-trinh", label: "Lộ trình", icon: MapIcon, match: ["/lo-trinh"] },
+  { href: "/learn", label: "Học", icon: BookOpen, match: ["/learn"] },
+  { href: "/watch", label: "Luyện", icon: Headphones, match: ["/watch", "/speak"] },
 ];
 
 export function MobileNav() {
@@ -250,8 +250,8 @@ export function MobileNav() {
       >
         <ul className="mx-auto flex max-w-lg items-end px-1">
           {TABS.map((t) => {
-            const active = !open && !moreActive && (pathname === t.href || pathname.startsWith(t.href + "/"));
-            return <TabItem key={t.href} {...t} active={active} />;
+            const active = !open && !moreActive && t.match.some((m) => pathname === m || pathname.startsWith(m + "/"));
+            return <TabItem key={t.href} href={t.href} label={t.label} icon={t.icon} active={active} />;
           })}
           <li className="flex-1">
             <button

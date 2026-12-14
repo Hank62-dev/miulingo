@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, PenLine, RotateCcw, Sparkles, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, PenLine, Play, RotateCcw, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import { RankIcon } from "@/shared/ui/icons";
 import { Tilt } from "@/shared/ui/tilt";
 import { SeasonCard } from "@/features/seasons/components/season";
@@ -17,6 +17,7 @@ import { levelProgress, rankForLevel } from "@/features/progress/lib/level";
 import { cn } from "@/shared/lib/utils";
 import { personalize } from "@/shared/lib/call-name";
 import { TodayCard } from "@/features/plan/components/today-card";
+import { taskHref } from "@/features/plan/lib/tasks";
 import type { TodayPlan } from "@/features/plan/lib/plan-data";
 
 type Day = { date: string; weekday: string; xp: number };
@@ -85,6 +86,9 @@ export function HomeDashboard({
   const rank = rankForLevel(lp.level);
 
   const planLeft = plan.state === "active" ? plan.tasks.filter((t) => !t.done_at).length : 0;
+  // One obvious next step: the plan's next open task, else due reviews, else a new lesson.
+  const next = plan.state === "active" ? [...plan.tasks, ...plan.behind].find((t) => !t.done_at) ?? null : null;
+  const planToday = plan.state === "active" && (plan.tasks.length > 0 || plan.behind.length > 0);
   const tip = personalize(
     plan.state === "active" && plan.reviewWeek
       ? `Tuần ${plan.reviewWeek} xong rồi, xem lại cùng Miu nha {ten}!`
@@ -151,7 +155,9 @@ export function HomeDashboard({
             {/* Daily goal as a thin meter instead of a boxed stat */}
             <div className="mt-4 max-w-md">
               <div className="flex items-baseline justify-between text-sm font-bold">
-                <span className="text-ink-soft">{goalDone ? "Đã đạt mục tiêu hôm nay" : `Còn ${xpLeft} XP tới mục tiêu`}</span>
+                <span className="text-ink-soft">
+                  {goalDone ? "Đã đạt mục tiêu hôm nay" : xpLeft <= 35 ? `Còn ${xpLeft} XP, khoảng một bài nữa là xong!` : `Còn ${xpLeft} XP tới mục tiêu`}
+                </span>
                 <span className="tabular">
                   {user.todayXp}/{user.dailyGoalXp}
                 </span>
@@ -196,12 +202,20 @@ export function HomeDashboard({
           </button>
         </div>
 
-        <div className="relative mt-6 flex flex-col gap-3 sm:flex-row">
+        <div className="relative mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <Link
-            href={dueCount > 0 ? "/learn/review" : "/learn"}
-            className="key-3d inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-pink px-7 font-display text-lg font-extrabold text-white sm:w-auto"
+            href={next ? taskHref(next) : dueCount > 0 ? "/learn/review" : "/learn"}
+            className="key-3d inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-pink px-7 py-2 font-display text-lg font-extrabold text-white sm:w-auto"
           >
-            {dueCount > 0 ? (
+            {next ? (
+              <>
+                <Play className="h-5 w-5 shrink-0 fill-current" strokeWidth={2.5} />
+                <span className="min-w-0 text-left leading-tight">
+                  <span className="block truncate">Tiếp tục: {next.title}</span>
+                  <span className="block text-sm font-bold text-white/85">khoảng {next.minutes} phút</span>
+                </span>
+              </>
+            ) : dueCount > 0 ? (
               <>
                 <RotateCcw className="h-5 w-5" strokeWidth={2.75} /> Ôn {dueCount} từ đến hạn
               </>
@@ -213,7 +227,7 @@ export function HomeDashboard({
           </Link>
           <Link
             href="/speak"
-            className="key-3d inline-flex h-14 items-center justify-center gap-2 rounded-2xl bg-surface px-6 font-display font-extrabold"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-4 font-display font-extrabold text-ink-soft hover:bg-surface/70 hover:text-ink"
           >
             <MessageCircleHeart className="h-5 w-5 text-pink" strokeWidth={2.5} /> Nói chuyện với Miu
           </Link>
@@ -224,6 +238,10 @@ export function HomeDashboard({
 
       <div className="grid gap-9 lg:grid-cols-5 lg:gap-10">
         {/* Daily quests: a plain list, rows separated by hairlines */}
+        {/* With a plan, its list for today is the one to-do list; the daily quests only show without one. */}
+        {planToday ? (
+          <TodayCard plan={plan} className="lg:col-span-3" />
+        ) : (
         <section className="lg:col-span-3">
           <SectionTitle title="Nhiệm vụ hôm nay" aside={`${doneQuests}/${quests.length} xong`} />
           <ul className="mt-2 divide-y-2 divide-line/10">
@@ -256,6 +274,7 @@ export function HomeDashboard({
             })}
           </ul>
         </section>
+        )}
 
         {/* Week streak: seven flames in a row, no box */}
         <section className="lg:col-span-2">
@@ -286,8 +305,8 @@ export function HomeDashboard({
         </section>
       </div>
 
-      {/* The plan's tasks for today, full width under the daily quests */}
-      <TodayCard plan={plan} />
+      {/* No plan for today: invite to make one (or show the plan's rest day / ending). */}
+      {!planToday && <TodayCard plan={plan} />}
 
       {/* Modules: the only blocks on the page, because they are things to tap */}
       <section>
