@@ -1,10 +1,39 @@
 # 🐾 MiuLingo
 
-Web học tiếng Anh theo phong cách game: mini-game từ vựng, video phụ đề song ngữ và luyện nói 1-1 với AI (Gemini), đồng hành cùng mèo Miu.
+Web học tiếng Anh kiểu game, đi cùng mèo hồng Miu. Có mini-game từ vựng, bài học, video phụ đề song ngữ, luyện nói 1-1 với AI và một lộ trình học do AI xếp riêng cho từng ngày.
 
-**Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Zustand · TanStack Query · Supabase (Postgres, Auth, RLS) · Google Gemini API
+**Bản đang chạy:** https://miulingo.vercel.app
+
+App được làm cho một người học dùng, nên quota AI miễn phí của Gemini là đủ.
+
+## Có gì trong app
+
+| Phần | Đường dẫn | Nội dung |
+| --- | --- | --- |
+| Trang chủ | `/home` | Nhiệm vụ ngày, chuỗi ngày học, thẻ "Hôm nay học gì" theo lộ trình, lời nhắc của Miu |
+| Lộ trình | `/lo-trinh` | Nhập mục tiêu, số phút mỗi ngày, ngày học và độ dài (2, 4 hoặc 8 tuần). AI phân tích trình độ rồi xếp bài cho từng ngày. Bài bị lỡ tự dời sang ngày sau. Cuối tuần Miu nhận xét và xếp lại tuần kế tiếp |
+| Từ vựng | `/learn` | Các bộ từ với 5 chế độ chơi: Smart Flashcard (ôn theo SM-2), Ghép cặp Siêu tốc, Bắn tỉa Âm thanh, Vua Điền khuyết, Nghe chép chính tả. Có ôn tập và sổ tay từ |
+| Bài học | `/learn/lessons` | Bài ngữ pháp và mẫu câu viết bằng Markdown |
+| Xem & nghe | `/watch` | Hội thoại và video YouTube có phụ đề song ngữ, lọc theo loại rồi theo cấp độ. Bấm vào từ để tra nghĩa, chép chính tả từng đoạn. Có thể tự thêm video kèm phụ đề |
+| Luyện nói AI | `/speak` | Nhập vai theo tình huống: ghi âm rồi Gemini nghe, chấm điểm, sửa lỗi và gợi ý cách nói tự nhiên hơn. Lỗi sai được gom vào sổ `/speak/loi-sai` để luyện lại |
+| Cửa hàng | `/shop` | Dùng xu mua phụ kiện và bộ lông cho Miu |
+| Xếp hạng, hồ sơ | `/leaderboard`, `/profile` | XP 7 ngày, thống kê, lịch hoạt động 12 tuần |
+| Quản trị | `/admin` | Soạn bộ từ, bài học, video và tình huống nói (có AI soạn nháp), nhập dữ liệu, nhật ký thao tác. Khoá bằng mã riêng |
+
+Giao diện có nhiều theme (theme nào cũng có màu hồng), chế độ sáng/tối, trang trí theo mùa, và chạy được như app trên điện thoại (PWA).
+
+## Công nghệ
+
+- **Web:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion
+- **State:** Zustand, TanStack Query
+- **Dữ liệu:** Supabase (Postgres, Auth, Row Level Security)
+- **AI:** Google Gemini qua `@google/genai`, có model dự phòng khi model chính lỗi hoặc quá tải
+- **Test:** Vitest
+- **Triển khai:** Vercel
 
 ## Chạy dự án
+
+Dùng pnpm (không dùng npm).
 
 ```bash
 pnpm install
@@ -20,6 +49,7 @@ Mở http://localhost:3000.
 | `pnpm build` | Build production |
 | `pnpm lint` | ESLint |
 | `pnpm test` | Unit test (Vitest) |
+| `pnpm exec tsc --noEmit` | Kiểm tra kiểu |
 | `node scripts/cutout.mjs in.png out.webp 256` | Tách nền trắng cho ảnh minh hoạ |
 
 ### Biến môi trường
@@ -27,53 +57,36 @@ Mở http://localhost:3000.
 | Biến | Ghi chú |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL project Supabase |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (an toàn ở client nhờ RLS) |
-| `GEMINI_API_KEY` | **Chỉ ở server.** Tạo tại https://aistudio.google.com/apikey |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key, dùng ở client được vì đã có RLS |
+| `NEXT_PUBLIC_SITE_URL` | Địa chỉ gốc dự phòng cho link đăng nhập khi không đọc được host |
+| `GEMINI_API_KEY` | **Chỉ để ở server.** Tạo tại https://aistudio.google.com/apikey |
 | `GEMINI_MODEL` | Mặc định `gemini-3.5-flash` |
-| `GEMINI_FALLBACK_MODEL` | Model dự phòng khi model chính chậm/lỗi, mặc định `gemini-3.5-flash-lite` |
-| `AI_DAILY_LIMIT` | Số lượt gọi AI mỗi người mỗi ngày |
+| `GEMINI_FALLBACK_MODEL` | Model dự phòng, mặc định `gemini-3.5-flash-lite` |
+| `AI_DAILY_LIMIT` | Số lượt gọi AI mỗi người mỗi ngày, mặc định 60 |
+
+Không có `GEMINI_API_KEY` thì app vẫn chạy, chỉ tắt các phần cần AI.
 
 ## Cơ sở dữ liệu
 
-Schema nằm trong `supabase/migrations/`. Toàn bộ bảng bật Row Level Security. XP, xu, streak và mua đồ chỉ thay đổi qua các hàm `security definer` (`record_activity`, `buy_item`, `equip_item`, `consume_ai_quota`), nên client không thể tự cộng điểm.
+Schema nằm trong `supabase/migrations/`, dữ liệu mẫu trong `supabase/seed/`. Mọi bảng đều bật Row Level Security, mỗi người chỉ đọc và sửa được dữ liệu của mình.
 
-**Tài khoản demo (chỉ dùng để thử nghiệm):** `demo@pinklingo.dev` / `pinklingo123`
+XP, xu, chuỗi ngày và mua đồ chỉ thay đổi qua các hàm `security definer` (`record_activity`, `buy_item`, `equip_item`, `consume_ai_quota`), nên client không tự cộng điểm được.
+
+**Tài khoản demo (chỉ để thử):** `demo@pinklingo.dev` / `pinklingo123`
 
 ## Cấu trúc
 
-Code chia theo tính năng (feature-based). Xem chi tiết trong [ARCHITECTURE.md](ARCHITECTURE.md).
+Code chia theo tính năng. Chi tiết trong [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ```
 src/
-├── app/        Chỉ có route của Next.js: page, layout, loading, route handler (mỏng)
-├── features/   Mỗi tính năng một thư mục: speak, vocab, watch, shop, mascot, admin...
-└── shared/     Dùng chung, không biết gì về tính năng: ui, supabase, ai, lib
+├── app/        Route của Next.js: page, layout, loading, route handler (mỏng)
+├── features/   Mỗi tính năng một thư mục: plan, vocab, lessons, watch, speak, shop, admin...
+└── shared/     Dùng chung (ui, supabase, ai, lib), không import từ features
 ```
-
-## Lộ trình
-
-- [x] Sprint 1 — Nền tảng, xác thực, theme Hồng/Trắng/Đen, mascot 2D
-- [x] Sprint 2 — Từ vựng SM-2 & 4 chế độ học
-- [x] Sprint 3 — Video phụ đề song ngữ, tra từ, chép chính tả
-- [x] Sprint 4 — Luyện nói AI với Gemini
 
 ## Hình ảnh
 
-- `public/images/vocab-art/` — tranh minh hoạ phong cách game tạo bằng Canva AI, đã tách nền.
-- `public/images/vocab/` — ảnh tạm [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft) cho các từ chưa có tranh riêng.
-- Mascot Miu được vẽ bằng SVG trong `src/features/mascot/`.
-
-## Xem & Nghe (Sprint 3)
-
-- 5 bài hội thoại nguyên bản (`supabase/seed/stories.json` → `03_stories.sql`) đọc bằng giọng máy của trình duyệt, mỗi nhân vật một giọng.
-- Người học có thể thêm video YouTube riêng kèm phụ đề dán vào (SRT, VTT hoặc bản chép lời của YouTube). Nếu có `GEMINI_API_KEY`, phụ đề được tự dịch sang tiếng Việt.
-- Bấm vào từ bất kỳ để tra nghĩa (`/api/dictionary`: từ vựng của app → Free Dictionary API → Gemini theo ngữ cảnh / MyMemory), lưu vào sổ tay.
-- Phím tắt: Space phát/dừng, ←/→ đổi câu, R nghe lại, L lặp câu, S đổi phụ đề.
-- Chép chính tả theo từng đoạn 8 câu, chấm theo từ (căn chỉnh LCS).
-
-## Luyện nói AI, cửa hàng, xếp hạng (Sprint 4)
-
-- 6 tình huống nhập vai (`src/features/speak/lib/scenarios.ts`). Ghi âm bằng MediaRecorder → `/api/speak` → Gemini nghe trực tiếp file âm thanh, trả JSON gồm câu trả lời, bản dịch, điểm, lỗi sai, cách nói tự nhiên hơn và mẹo phát âm.
-- Nút gợi ý trả về 3 câu mẫu; có thể gõ thay vì nói. Mỗi lượt gọi AI trừ quota ngày (`AI_DAILY_LIMIT`, hàm `consume_ai_quota`).
-- Cửa hàng phụ kiện / bộ lông cho Miu (`supabase/seed/04_shop.sql`), mua và trang bị qua RPC `buy_item` / `equip_item`.
-- Bảng xếp hạng XP 7 ngày, hồ sơ với thống kê, lịch hoạt động 12 tuần, đổi tên và mục tiêu ngày.
+- `public/images/vocab-art/`: tranh minh hoạ phong cách game tạo bằng Canva AI, đã tách nền.
+- `public/images/vocab/`: ảnh tạm [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft) cho các từ chưa có tranh riêng.
+- `public/images/mascot/`: ảnh mèo Miu.
