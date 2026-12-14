@@ -114,7 +114,7 @@ export function MistakeBook({ initial }: { initial: Mistake[] }) {
         </Button>
       </section>
 
-      {todo.length > 0 && <MistakeList items={todo} onToggle={toggleLearned} onRemove={remove} />}
+      {todo.length > 0 && <MistakeList items={todo} onToggle={toggleLearned} onRemove={remove} onPractise={(m) => setRound([m])} />}
 
       {learned.length > 0 && (
         <section>
@@ -128,7 +128,18 @@ export function MistakeBook({ initial }: { initial: Mistake[] }) {
   );
 }
 
-function MistakeList({ items, onToggle, onRemove }: { items: Mistake[]; onToggle: (m: Mistake) => void; onRemove: (m: Mistake) => void }) {
+function MistakeList({
+  items,
+  onToggle,
+  onRemove,
+  onPractise,
+}: {
+  items: Mistake[];
+  onToggle: (m: Mistake) => void;
+  onRemove: (m: Mistake) => void;
+  /** Practise just this one sentence. */
+  onPractise?: (m: Mistake) => void;
+}) {
   return (
     <ul className="mt-2 divide-y-2 divide-line/10">
       {items.map((m) => (
@@ -144,18 +155,23 @@ function MistakeList({ items, onToggle, onRemove }: { items: Mistake[]; onToggle
               {m.scenario_title ?? "Luyện nói"} · {new Date(m.created_at).toLocaleDateString("vi-VN")}
               {!m.mastered && m.practised > 0 && ` · đúng ${m.practised}/2`}
             </p>
+            {onPractise && (
+              <button type="button" onClick={() => onPractise(m)} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-xl bg-pink-faint px-3 text-sm font-extrabold text-pink hover:bg-pink-soft">
+                <Dumbbell className="h-4 w-4" /> Luyện lại câu này
+              </button>
+            )}
           </div>
           <SpeakButton text={fixedSentence(m)} size="sm" />
           <button
             type="button"
             onClick={() => onToggle(m)}
-            className={cn("grid h-9 w-9 place-items-center rounded-xl", m.mastered ? "bg-success text-white" : "bg-surface-2 text-ink-soft")}
+            className={cn("grid h-11 w-11 place-items-center rounded-xl", m.mastered ? "bg-success text-white" : "bg-surface-2 text-ink-soft")}
             aria-label={m.mastered ? "Đánh dấu cần luyện lại" : "Đánh dấu đã nhớ"}
             title={m.mastered ? "Luyện lại" : "Đã nhớ"}
           >
             {m.mastered ? <RotateCcw className="h-4 w-4" /> : <Check className="h-4 w-4" strokeWidth={3} />}
           </button>
-          <button type="button" onClick={() => onRemove(m)} className="grid h-9 w-9 place-items-center rounded-xl text-muted hover:bg-danger-soft hover:text-danger" aria-label="Xoá lỗi này">
+          <button type="button" onClick={() => onRemove(m)} className="grid h-11 w-11 place-items-center rounded-xl text-muted hover:bg-danger-soft hover:text-danger" aria-label="Xoá lỗi này">
             <Trash2 className="h-4 w-4" />
           </button>
         </li>

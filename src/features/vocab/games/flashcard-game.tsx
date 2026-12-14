@@ -8,6 +8,7 @@ import { SpeakButton } from "@/shared/components/speak-button";
 import { saveReview } from "@/features/vocab/actions";
 import { previewLabel, type Rating } from "@/features/vocab/lib/sm2";
 import { POS_VI, vocabImage, type ReviewCard } from "@/features/vocab/lib/vocab";
+import { normalizeSpelling } from "@/features/vocab/lib/spelling";
 import { speak } from "@/shared/lib/speech";
 import { sfx } from "@/shared/lib/sfx";
 import { useUserStore } from "@/features/profile/store/useUserStore";
@@ -34,15 +35,32 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
 
   const card = queue[index];
   const uniqueTotal = cards.length;
+  // Every third card asks to type the word from its meaning first: recalling it beats recognising it.
+  const typeCard = index % 3 === 2;
+  const [typed, setTyped] = useState("");
+  const [typedOk, setTypedOk] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (card && !done) void speak(card.word, { audioUrl: card.audio_url });
-  }, [card, done]);
+    // A typing card would give the answer away by speaking it; it speaks once checked.
+    if (card && !done && !typeCard) void speak(card.word, { audioUrl: card.audio_url });
+  }, [card, done, typeCard]);
 
   const flip = useCallback(() => {
+    if (typeCard && typedOk === null) return;
     sfx.flip();
     setFlipped((f) => !f);
-  }, []);
+  }, [typeCard, typedOk]);
+
+  const checkTyped = (giveUp = false) => {
+    if (!card || typedOk !== null) return;
+    const ok = !giveUp && normalizeSpelling(typed) === normalizeSpelling(card.word);
+    setTypedOk(ok);
+    if (ok) sfx.correct();
+    else sfx.wrong();
+    void speak(card.word, { audioUrl: card.audio_url });
+    sfx.flip();
+    setFlipped(true);
+  };
 
   const rate = useCallback(
     (rating: Rating) => {
@@ -63,6 +81,8 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
         if (rating !== "hard") say("happy", PRAISE[Math.floor(Math.random() * PRAISE.length)], 1400);
       }
       setFlipped(false);
+      setTyped("");
+      setTypedOk(null);
       if (index + 1 >= nextQueue.length) {
         setDone(true);
         const score = remembered + (rating !== "again" && !requeued.has(card.id) ? 1 : 0);
@@ -119,6 +139,8 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
           setRequeued(new Set());
           setRemembered(0);
           setFlipped(false);
+          setTyped("");
+          setTypedOk(null);
           setDone(false);
           reset();
         }}
@@ -158,7 +180,41 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
               tabIndex={0}
               aria-label={flipped ? "Mặt sau thẻ, bấm để lật lại" : "Mặt trước thẻ, bấm để lật"}
             >
-              {/* Front */}
+              {/* Front: the word, or on a typing card its meaning and a box to type it */}
+              {typeCard ? (
+                <div className="card absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center [backface-visibility:hidden]" onClick={(e) => e.stopPropagation()}>
+                  <span className="absolute left-4 top-4 chip bg-pink-faint text-pink">Gõ từ</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={vocabImage(card)} alt="" className="h-24 w-24 sm:h-28 sm:w-28" />
+                  <p className="text-sm font-bold italic text-ink-soft">{card.part_of_speech ? POS_VI[card.part_of_speech] ?? card.part_of_speech : ""}</p>
+                  <p className="font-display text-3xl font-extrabold text-pink">{card.meaning_vi}</p>
+                  <form
+                    className="mt-2 flex w-full max-w-sm gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (typed.trim()) checkTyped();
+                    }}
+                  >
+                    <input
+                      autoFocus
+                      value={typed}
+                      onChange={(e) => setTyped(e.target.value)}
+                      placeholder="Từ tiếng Anh là…"
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      aria-label="Gõ từ tiếng Anh"
+                      className="h-12 min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 text-center font-display text-lg font-bold outline-none focus:shadow-brut-pink"
+                    />
+                    <button type="submit" disabled={!typed.trim()} className="h-12 rounded-2xl border-2 border-line bg-pink px-4 font-display font-extrabold text-white disabled:opacity-50">
+                      Kiểm tra
+                    </button>
+                  </form>
+                  <button type="button" onClick={() => checkTyped(true)} className="text-sm font-bold text-ink-soft underline-offset-2 hover:underline">
+                    Chịu, lật thẻ xem
+                  </button>
+                </div>
+              ) : (
               <div className="card absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 [backface-visibility:hidden]">
                 <span className="absolute left-4 top-4 chip bg-surface-2">Mặt trước</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -170,10 +226,16 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
                 </div>
                 <p className="absolute bottom-4 text-xs font-bold text-muted">Chạm hoặc nhấn Space để lật</p>
               </div>
+              )}
 
               {/* Back */}
               <div className="card absolute inset-0 flex flex-col items-center justify-center gap-3 bg-pink-faint p-6 text-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
                 <span className="absolute left-4 top-4 chip bg-surface">Mặt sau</span>
+                {typedOk !== null && (
+                  <span className={cn("absolute right-4 top-4 chip text-white", typedOk ? "bg-success" : "bg-danger")}>
+                    {typedOk ? "Gõ đúng!" : typed.trim() ? `Bạn gõ: ${typed.trim()}` : "Chưa nhớ ra"}
+                  </span>
+                )}
                 <p className="text-sm font-bold italic text-ink-soft">{card.part_of_speech ? POS_VI[card.part_of_speech] ?? card.part_of_speech : ""}</p>
                 <p className="font-display text-3xl font-extrabold text-pink sm:text-4xl">{card.meaning_vi}</p>
                 <p className="font-display text-lg font-bold">{card.word}</p>
@@ -204,6 +266,7 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
                   className={cn(
                     "flex h-[72px] flex-col items-center justify-center rounded-2xl border-2 border-line font-display font-extrabold shadow-brut transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
                     r.cls,
+                    typedOk === false && r.id === "again" && "ring-4 ring-danger/40",
                   )}
                 >
                   <span className="text-lg">{r.label}</span>
@@ -211,7 +274,7 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
                 </button>
               ))}
             </motion.div>
-          ) : (
+          ) : typeCard && typedOk === null ? null : (
             <motion.button
               key="flip"
               initial={{ opacity: 0, y: 10 }}

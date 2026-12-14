@@ -41,7 +41,7 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
   const [maxCombo, setMaxCombo] = useState(0);
   const [done, setDone] = useState(false);
   const say = useUserStore((s) => s.say);
-  const { result, finish, reset, mark } = useGameFinish("mix", refId);
+  const { result, finish, reset, mark, missed } = useGameFinish("mix", refId);
   const scoreRef = useRef(0);
 
   const current = segments[seg];
@@ -86,6 +86,7 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
   if (done) {
     return (
       <GameResult
+        missed={missed}
         score={score}
         total={total}
         result={result}

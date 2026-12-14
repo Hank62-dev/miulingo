@@ -29,7 +29,7 @@ export function DictationGame({ words, exitHref, refId }: { words: Vocab[]; exit
   const [maxCombo, setMaxCombo] = useState(0);
   const [done, setDone] = useState(false);
   const say = useUserStore((s) => s.say);
-  const { result, finish, reset, mark } = useGameFinish("dictation", refId);
+  const { result, finish, reset, mark, missed } = useGameFinish("dictation", refId);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const scoreRef = useRef(0);
@@ -95,6 +95,7 @@ export function DictationGame({ words, exitHref, refId }: { words: Vocab[]; exit
   if (done || questions.length === 0) {
     return (
       <GameResult
+        missed={missed}
         score={score}
         total={Math.max(questions.length, 1)}
         result={result}

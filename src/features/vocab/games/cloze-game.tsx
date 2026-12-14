@@ -52,7 +52,7 @@ export function ClozeGame({ words, exitHref, refId }: { words: Vocab[]; exitHref
   const [tileOrder, setTileOrder] = useState(0);
   const [done, setDone] = useState(false);
   const say = useUserStore((s) => s.say);
-  const { result, finish, reset, mark } = useGameFinish("context_cloze", refId);
+  const { result, finish, reset, mark, missed } = useGameFinish("context_cloze", refId);
   const inputRef = useRef<HTMLInputElement>(null);
   const scoreRef = useRef(0);
 
@@ -156,6 +156,7 @@ export function ClozeGame({ words, exitHref, refId }: { words: Vocab[]; exitHref
   if (done || questions.length === 0) {
     return (
       <GameResult
+        missed={missed}
         score={score}
         total={Math.max(questions.length, 1)}
         result={result}

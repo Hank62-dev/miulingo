@@ -37,7 +37,7 @@ export function AudioSniperGame({ words, exitHref, refId }: { words: Vocab[]; ex
   const [maxCombo, setMaxCombo] = useState(0);
   const [done, setDone] = useState(false);
   const say = useUserStore((s) => s.say);
-  const { result, finish, reset, mark } = useGameFinish("audio_sniper", refId);
+  const { result, finish, reset, mark, missed } = useGameFinish("audio_sniper", refId);
   const scoreRef = useRef(0);
 
   const q = questions[qi];
@@ -114,6 +114,7 @@ export function AudioSniperGame({ words, exitHref, refId }: { words: Vocab[]; ex
   if (done) {
     return (
       <GameResult
+        missed={missed}
         score={score}
         total={questions.length}
         result={result}

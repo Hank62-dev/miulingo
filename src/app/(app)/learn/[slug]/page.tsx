@@ -16,10 +16,19 @@ export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): 
   return { title: deck?.title ?? "Bộ từ vựng" };
 }
 
+// Each word says where it stands, in words as well as colour.
 const STATUS = {
-  mastered: { label: "Thuộc lòng", cls: "bg-success-soft" },
+  new: { label: "Mới", cls: "bg-surface-2 text-ink-soft" },
   learning: { label: "Đang học", cls: "bg-gold-soft" },
-} as Record<string, { label: string; cls: string }>;
+  mastered: { label: "Đã thuộc", cls: "bg-success-soft" },
+  weak: { label: "Hay quên", cls: "bg-danger-soft" },
+} as const;
+
+function wordStatus(p: { status: string; lapses: number } | undefined): keyof typeof STATUS {
+  if (!p) return "new";
+  if (p.lapses >= 2 && p.status !== "mastered") return "weak";
+  return p.status === "mastered" ? "mastered" : "learning";
+}
 
 export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
   const { slug } = await params;
@@ -30,10 +39,10 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
   const playable = !weak || deck.words.length >= WEAK_MIN;
   const { data: progress } = await supabase
     .from("user_vocab_progress")
-    .select("vocab_id, status")
+    .select("vocab_id, status, lapses")
     .eq("user_id", user!.id)
     .in("vocab_id", deck.words.map((w) => w.id));
-  const status = new Map((progress ?? []).map((p) => [p.vocab_id, p.status]));
+  const status = new Map((progress ?? []).map((p) => [p.vocab_id, p]));
 
   return (
     <div className="space-y-8">
@@ -76,7 +85,9 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
             <ModeIcon id="mix" className="h-7 w-7" />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-lg font-extrabold leading-tight sm:text-xl">Kết hợp cả 5 game</h3>
+            <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-extrabold leading-tight sm:text-xl">
+              Kết hợp cả 5 game <span className="chip bg-pink text-xs text-white">Gợi ý</span>
+            </h3>
             <p className="mt-1 text-sm text-ink-soft">Cứ 2–3 câu lại đổi game. Một từ được nhìn, nghe, ghép, xếp chữ và gõ lại, nên nhớ lâu hơn.</p>
           </div>
           <div className="flex items-center gap-3">
@@ -124,7 +135,7 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
         </h2>
         <ul className="grid gap-3 md:grid-cols-2">
           {deck.words.map((w) => {
-            const s = STATUS[status.get(w.id) ?? ""];
+            const s = STATUS[wordStatus(status.get(w.id))];
             const lapses = "lapses" in w ? (w.lapses as number) : 0;
             return (
               <li key={w.id} className="card-flat flex items-center gap-4 p-3 pr-4">
@@ -147,7 +158,7 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
                 {weak ? (
                   <span className="chip bg-danger-soft">Sai {lapses} lần</span>
                 ) : (
-                  s && <span className={cn("chip hidden sm:inline-flex", s.cls)}>{s.label}</span>
+                  <span className={cn("chip shrink-0", s.cls)}>{s.label}</span>
                 )}
                 <SpeakButton text={w.word} audioUrl={w.audio_url} size="sm" />
               </li>

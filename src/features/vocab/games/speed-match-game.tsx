@@ -52,7 +52,7 @@ export function SpeedMatchGame({ words, exitHref, refId }: { words: Vocab[]; exi
   const [done, setDone] = useState(false);
   const [elapsed, resetElapsed] = useElapsed(!done);
   const say = useUserStore((s) => s.say);
-  const { result, finish, reset, mark } = useGameFinish("speed_match", refId);
+  const { result, finish, reset, mark, missed: missedWords } = useGameFinish("speed_match", refId);
 
   const round = rounds[roundIdx];
 
@@ -101,6 +101,7 @@ export function SpeedMatchGame({ words, exitHref, refId }: { words: Vocab[]; exi
   if (done) {
     return (
       <GameResult
+        missed={missedWords}
         score={total - missed.size}
         total={total}
         result={result}

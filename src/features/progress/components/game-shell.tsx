@@ -52,6 +52,8 @@ export function useGameFinish(activity: ActivityInput["activity"], refId?: strin
   const record = useRecordActivity();
   const sent = useRef(false);
   const [result, setResult] = useState<ActivityResult | null | "pending">(null);
+  // Words missed this round (they go to "Từ yếu"), shown on the result screen.
+  const [missed, setMissed] = useState(0);
   // Per word: was it ever missed this round? A single miss is enough to count it.
   const answers = useRef(new Map<string, boolean>());
 
@@ -67,6 +69,7 @@ export function useGameFinish(activity: ActivityInput["activity"], refId?: strin
       sent.current = true;
       setResult("pending");
       const list = [...answers.current].map(([id, ok]) => ({ id, ok }));
+      setMissed(list.filter((a) => !a.ok).length);
       if (list.length) void recordAnswers(list);
       const r = await record({ activity, score, total, refId });
       setResult(r);
@@ -78,9 +81,10 @@ export function useGameFinish(activity: ActivityInput["activity"], refId?: strin
     sent.current = false;
     answers.current = new Map();
     setResult(null);
+    setMissed(0);
   }, []);
 
-  return { result, finish, reset, mark };
+  return { result, finish, reset, mark, missed };
 }
 
 export function GameResult({
@@ -91,6 +95,7 @@ export function GameResult({
   onReplay,
   backHref,
   title,
+  missed = 0,
 }: {
   score: number;
   total: number;
@@ -99,6 +104,8 @@ export function GameResult({
   onReplay: () => void;
   backHref: string;
   title?: string;
+  /** Words missed this round: the screen ends on a way to practise them. */
+  missed?: number;
 }) {
   const user = useUser();
   const mascot = user?.mascot;
@@ -171,6 +178,22 @@ export function GameResult({
       </div>
       {result && result !== "pending" && result.xp_earned === 0 && (
         <p className="mt-2 text-xs font-semibold text-muted">Chơi lại quá nhanh hoặc đã đạt giới hạn XP hôm nay nên lượt này không cộng điểm.</p>
+      )}
+
+      {/* End on the next small step, not on the score (people remember how a session ends). */}
+      {missed > 0 ? (
+        <Link
+          href="/learn/tu-yeu"
+          className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-dashed border-pink/60 bg-pink-faint p-3 text-left hover:border-pink dark:bg-white/[0.04]"
+        >
+          <RotateCcw className="h-5 w-5 shrink-0 text-pink" />
+          <span className="min-w-0 flex-1 text-sm font-semibold text-ink-soft">
+            <b className="text-ink">{missed} từ chưa chắc</b> đã vào mục Từ yếu. Ôn lại ngay khi còn nhớ nhé.
+          </span>
+          <span className="shrink-0 text-sm font-extrabold text-pink">Ôn ngay</span>
+        </Link>
+      ) : (
+        score > 0 && <p className="mt-5 text-sm font-bold text-success">Không sai từ nào, trí nhớ của bạn đang rất tốt!</p>
       )}
 
       <div className="mt-6 grid grid-cols-2 gap-3">

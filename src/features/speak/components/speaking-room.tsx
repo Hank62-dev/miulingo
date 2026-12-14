@@ -34,6 +34,7 @@ function scoreTone(s: number) {
 export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiReady: boolean }) {
   const mascot = useUser()?.mascot;
   const [status, setStatus] = useState<Status>("intro");
+  const micAsk = useMicNotYetAllowed();
   const [messages, setMessages] = useState<ChatTurn[]>([{ role: "ai", en: scenario.opening.en, vi: scenario.opening.vi }]);
   const [missionDone, setMissionDone] = useState<number[]>([]);
   const [hints, setHints] = useState<Hint[] | null>(null);
@@ -473,9 +474,18 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
         )}
 
         {status === "intro" ? (
-          <Button size="lg" className="w-full" onClick={begin}>
-            <Volume2 className="h-5 w-5" /> Bắt đầu hội thoại
-          </Button>
+          <>
+            {/* Say why the browser will ask for the mic before it does, so the prompt is not a surprise. */}
+            {micAsk && (
+              <p className="mb-2 flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm font-semibold text-ink-soft">
+                <Mic className="mt-0.5 h-4 w-4 shrink-0 text-pink" />
+                Lần đầu bấm micro, trình duyệt sẽ hỏi quyền dùng micro: chọn &quot;Cho phép&quot; để Miu nghe bạn nói. Không tiện nói thì bạn gõ cũng được.
+              </p>
+            )}
+            <Button size="lg" className="w-full" onClick={begin}>
+              <Volume2 className="h-5 w-5" /> Bắt đầu hội thoại
+            </Button>
+          </>
         ) : typing ? (
           <form
             className="flex min-w-0 gap-2"
@@ -675,4 +685,20 @@ function UserBubble({ turn, pending }: { turn: ChatTurn; pending: boolean }) {
       )}
     </motion.div>
   );
+}
+
+/** True while the browser has not been given the mic yet (it will ask on first use). */
+function useMicNotYetAllowed() {
+  const [ask, setAsk] = useState(false);
+  useEffect(() => {
+    let live = true;
+    navigator.permissions
+      ?.query({ name: "microphone" as PermissionName })
+      .then((p) => live && setAsk(p.state === "prompt"))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return ask;
 }
