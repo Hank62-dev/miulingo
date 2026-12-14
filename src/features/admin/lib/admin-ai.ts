@@ -168,6 +168,57 @@ Each line: speaker, en, vi (natural Vietnamese translation). Title and descripti
   };
 }
 
+export type ScenarioDraft = {
+  title: string;
+  emoji: string;
+  role: string;
+  setting: string;
+  mission: string[];
+  opening_en: string;
+  opening_vi: string;
+};
+
+/** A role-play for the "Luyện nói AI" tab: who the AI plays, the scene, the learner's goals and the first line. */
+export async function generateScenario(brief: string, level: string, missions: number): Promise<ScenarioDraft> {
+  const r = await generateJson<ScenarioDraft>({
+    system: `You design speaking role-plays for Vietnamese learners of English. An AI will play one person and chat with the learner by voice.
+Return:
+- "title": short Vietnamese name of the situation (2–6 words), e.g. "Gọi đồ ở quán cà phê".
+- "emoji": one emoji for it.
+- "role": in English, who the AI plays: job, place and personality, in one phrase (max 25 words), e.g. "a friendly barista at a busy coffee shop in London".
+- "setting": in English, 1–3 sentences: who the learner is, what is happening, and one small twist that makes them talk more (max 70 words).
+- "mission": ${missions} goals for the learner, in Vietnamese, each a short concrete action they must SAY in the conversation (max 12 words each), in the order they would happen, e.g. "Hỏi giá một ly latte".
+- "opening_en": the AI's first line in character, natural and short (max 25 words), ending with a question that invites the first mission. "opening_vi": its Vietnamese translation.
+Match the level: Beginner = everyday words and short sentences; Intermediate = some detail and opinions; Advanced = negotiation, nuance, idioms.`,
+    contents: `Situation: ${brief}\nLevel: ${level}`,
+    schema: {
+      type: "object",
+      properties: {
+        title: { type: "string" },
+        emoji: { type: "string" },
+        role: { type: "string" },
+        setting: { type: "string" },
+        mission: { type: "array", items: { type: "string" } },
+        opening_en: { type: "string" },
+        opening_vi: { type: "string" },
+      },
+      required: ["title", "emoji", "role", "setting", "mission", "opening_en", "opening_vi"],
+    },
+    temperature: 0.8,
+    timeoutMs: 40_000,
+  });
+  const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+  return {
+    title: cut(r.title, 80),
+    emoji: [...cut(r.emoji, 8)].slice(0, 2).join("") || "💬",
+    role: cut(r.role, 300),
+    setting: cut(r.setting, 500),
+    mission: (Array.isArray(r.mission) ? r.mission : []).map((m) => cut(m, 120)).filter(Boolean).slice(0, 6),
+    opening_en: cut(r.opening_en, 300),
+    opening_vi: cut(r.opening_vi, 300),
+  };
+}
+
 /** A concise lesson in the small Markdown subset the app renders (##, ###, -, 1., **bold**, > note, | tables |). */
 export async function generateLesson(topic: string, level: string) {
   const r = await generateJson<{ title: string; summary: string; body: string }>({

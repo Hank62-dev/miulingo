@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/shared/supabase/server";
 import { ScenarioEditor } from "@/features/admin/components/scenario-editor";
+import { hasGemini } from "@/shared/ai/gemini";
 
 export const metadata = { title: "Sửa tình huống" };
 
@@ -9,11 +10,12 @@ export default async function AdminScenario({ params }: PageProps<"/admin/scenar
   if (id === "new")
     return (
       <ScenarioEditor
+        aiReady={hasGemini()}
         initial={{ id: "", title: "", emoji: "💬", level: "Beginner", role: "", setting: "", mission: [""], opening_en: "", opening_vi: "", is_public: false, position: 0 }}
       />
     );
   const supabase = await createClient();
   const { data } = await supabase.from("scenarios").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
-  return <ScenarioEditor originalId={data.id} initial={data} />;
+  return <ScenarioEditor aiReady={hasGemini()} originalId={data.id} initial={data} />;
 }

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Plus, Save, X } from "lucide-react";
-import { deleteScenario, saveScenario } from "@/features/admin/actions";
+import { ArrowLeft, Plus, Save, Wand2, X } from "lucide-react";
+import { aiGenerateScenario, deleteScenario, saveScenario } from "@/features/admin/actions";
 import { Btn, ConfirmDelete, Field, Input, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { slugifyClient } from "./slug";
 import type { Level } from "@/features/admin/lib/admin";
@@ -12,13 +12,41 @@ import { useConfirm } from "@/shared/ui/confirm-dialog";
 
 type S = { id: string; title: string; emoji: string; level: string; role: string; setting: string; mission: string[]; opening_en: string; opening_vi: string; is_public: boolean; position: number };
 
-export function ScenarioEditor({ initial, originalId }: { initial: S; originalId?: string }) {
+export function ScenarioEditor({ initial, originalId, aiReady }: { initial: S; originalId?: string; aiReady: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const { pending, exec } = useAdminAction();
   const confirm = useConfirm();
   const [s, setS] = useState<S>(initial);
   const [idTouched, setIdTouched] = useState(Boolean(originalId));
+  const gen = useAdminAction();
+  const [brief, setBrief] = useState({ text: "", missions: 4 });
+  const hasContent = Boolean(s.role || s.setting || s.opening_en || s.mission.some((m) => m.trim()));
+
+  async function draft() {
+    if (brief.text.trim().length < 3) return void toast(false, "Mô tả tình huống dài hơn một chút nhé.");
+    if (hasContent) {
+      const ok = await confirm({
+        title: "Thay nội dung bằng bản AI viết?",
+        description: "Tên, vai, bối cảnh, câu mở đầu và nhiệm vụ đang có sẽ được thay. Bạn vẫn chưa lưu gì cho tới khi bấm Lưu.",
+        confirmLabel: "Viết lại",
+      });
+      if (!ok) return;
+    }
+    gen.exec(
+      () => aiGenerateScenario({ brief: brief.text, level: s.level as Level, missions: brief.missions }),
+      "AI đã soạn xong. Đọc lại, sửa nếu cần rồi bấm Lưu.",
+      (d) =>
+        d &&
+        setS((x) => ({
+          ...x,
+          ...d,
+          mission: d.mission.length ? d.mission : x.mission,
+          // A new scenario takes its address from the title, unless it was typed by hand.
+          id: idTouched ? x.id : slugifyClient(d.title),
+        })),
+    );
+  }
 
   return (
     <form
@@ -47,6 +75,33 @@ export function ScenarioEditor({ initial, originalId }: { initial: S; originalId
       <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
         {s.emoji} {s.title || "Tình huống mới"}
       </h1>
+
+      {aiReady && (
+        // Not a nested form: this sits inside the scenario's own form.
+        <div className="grid gap-3 rounded-2xl bg-pink-faint p-4 dark:bg-white/[0.04] sm:grid-cols-[1fr_7rem_auto] sm:items-end">
+          <Field
+            label="Nhờ AI soạn tình huống"
+            hint="Mô tả ngắn, ví dụ: “trả lại món hàng bị lỗi ở cửa hàng điện máy”. Trình độ lấy theo ô Trình độ bên dưới."
+          >
+            <Input
+              value={brief.text}
+              onChange={(e) => setBrief({ ...brief, text: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void draft();
+                }
+              }}
+            />
+          </Field>
+          <Field label="Số nhiệm vụ">
+            <Input type="number" min={1} max={6} value={brief.missions} onChange={(e) => setBrief({ ...brief, missions: Math.min(6, Math.max(1, Number(e.target.value) || 4)) })} />
+          </Field>
+          <Btn type="button" tone="pink" busy={gen.pending} onClick={() => void draft()}>
+            <Wand2 className="h-4 w-4" /> {hasContent ? "Viết lại" : "Soạn"}
+          </Btn>
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Field label="Tên hiển thị" className="lg:col-span-2">

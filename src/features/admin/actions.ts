@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit, requireAdmin, run, slugify, LEVELS } from "@/features/admin/lib/admin";
-import { AiGroup, completeWords, generateDeck, generateDialogue, generateLesson } from "@/features/admin/lib/admin-ai";
+import { AiGroup, completeWords, generateDeck, generateDialogue, generateLesson, generateScenario } from "@/features/admin/lib/admin-ai";
 import { hasGemini, describeGeminiError, translateLines } from "@/shared/ai/gemini";
 import { parseTranscript, youtubeIdFromUrl } from "@/features/watch/lib/subtitles";
 
@@ -349,6 +349,14 @@ export async function aiGenerateDialogue(input: { topic: string; level: string; 
 }
 
 /* ───────────────────────── Speaking scenarios ───────────────────────── */
+
+export async function aiGenerateScenario(input: { brief: string; level: string; missions: number }) {
+  return run(async () => {
+    await requireAdmin();
+    const p = z.object({ brief: z.string().trim().min(3).max(300), level: Level, missions: z.number().int().min(1).max(6) }).parse(input);
+    return ai(() => generateScenario(p.brief, p.level, p.missions));
+  });
+}
 
 const ScenarioInput = z.object({
   originalId: z.string().optional(),
