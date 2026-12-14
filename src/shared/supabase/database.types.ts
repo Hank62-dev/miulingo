@@ -527,6 +527,7 @@ export type Database = {
         Args: { p_activity: string; p_ref_id?: string; p_score?: number; p_total?: number };
         Returns: Json;
       };
+      my_achievements: { Args: Record<string, never>; Returns: Json };
       weekly_leaderboard: {
         Args: { p_limit?: number };
         Returns: {

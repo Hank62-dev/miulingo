@@ -100,15 +100,15 @@ export function LeaderboardHero({ children }: HeroProps) {
       tint="peach"
       eyebrow={
         <>
-          <Trophy className="h-4 w-4" /> Tuần này
+          <Trophy className="h-4 w-4" /> Thành tích
         </>
       }
       title={
         <>
-          Bảng <span className="text-[#ff9f2e]">xếp hạng</span> tuần
+          Bạn so với <span className="text-[#ff9f2e]">chính mình</span>
         </>
       }
-      subtitle="Tổng XP kiếm được trong 7 ngày gần nhất. Học đều mỗi ngày để leo lên bục vinh quang!"
+      subtitle="Tuần này so với tuần trước, và những kỷ lục bạn đã lập. Mỗi tuần chỉ cần hơn tuần trước một chút."
       art={
         <div className="relative hidden h-36 w-36 shrink-0 place-items-center sm:grid" aria-hidden>
           <span className="absolute inset-0 rounded-full border-2 border-line bg-[#ffd98a] shadow-brut" />

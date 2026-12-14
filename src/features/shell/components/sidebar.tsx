@@ -219,7 +219,7 @@ function TabItem({ href, label, icon, active }: { href: string; label: string; i
 
 const MORE_ITEMS = [
   { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-pink-faint" },
-  { href: "/leaderboard", label: "Bảng xếp hạng", icon: Trophy, tint: "bg-gold-soft" },
+  { href: "/leaderboard", label: "Thành tích", icon: Trophy, tint: "bg-gold-soft" },
   { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-surface-2" },
   { href: "/learn/notebook", label: "Sổ tay", icon: NotebookPen, tint: "bg-success-soft" },
 ];

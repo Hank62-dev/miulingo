@@ -75,7 +75,7 @@ export default function Landing() {
             </div>
             <div className="mt-8 flex flex-wrap gap-5 text-sm font-bold text-ink-soft">
               <span className="flex items-center gap-1.5"><Flame className="h-4 w-4 fill-pink text-pink" /> Chuỗi ngày học</span>
-              <span className="flex items-center gap-1.5"><Trophy className="h-4 w-4 text-gold" /> Bảng xếp hạng tuần</span>
+              <span className="flex items-center gap-1.5"><Trophy className="h-4 w-4 text-gold" /> Thành tích từng tuần</span>
               <span className="flex items-center gap-1.5"><ShoppingBag className="h-4 w-4 text-pink" /> Sắm đồ cho Miu</span>
             </div>
           </div>
