@@ -188,7 +188,7 @@ export function HomeDashboard({
             type="button"
             onClick={() => say("happy", tip, 2400)}
             // On wider screens Miu stands tall and reaches down beside the buttons, filling the right side.
-            className="relative -mr-2 shrink-0 max-md:mt-7 md:-mb-32 md:mr-4 md:mt-2 lg:-mb-40"
+            className="relative -mr-2 shrink-0 max-md:mt-14 md:-mb-32 md:mr-4 md:mt-2 lg:-mb-40"
             aria-label="Chạm vào Miu"
           >
             <Mascot

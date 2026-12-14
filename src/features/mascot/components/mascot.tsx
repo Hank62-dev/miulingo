@@ -101,7 +101,7 @@ export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message,
               bubbleSide === "top" && "bottom-[100%] left-1/2 mb-1 -translate-x-1/2",
               bubbleSide === "right" && "left-[88%] top-2 max-md:bottom-[100%] max-md:left-1/2 max-md:top-auto max-md:mb-1 max-md:-translate-x-1/2",
               // On phones Miu stands at the right edge, so the bubble hangs above it and grows leftwards instead of off-screen.
-              bubbleSide === "left" && "right-[88%] top-2 max-md:bottom-[100%] max-md:right-0 max-md:top-auto max-md:mb-1 max-md:max-w-[min(220px,calc(100vw-2.5rem))]",
+              bubbleSide === "left" && "right-[88%] top-2 max-md:bottom-[100%] max-md:right-0 max-md:top-auto max-md:mb-1 max-md:max-w-[min(260px,calc(100vw-2.5rem))] max-md:line-clamp-2",
             )}
             role="status"
           >

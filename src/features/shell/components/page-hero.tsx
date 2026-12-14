@@ -49,7 +49,7 @@ function HeroMascot({ mood, message }: { mood: MascotMood; message?: string }) {
   const storeMood = useUserStore((s) => s.mood);
   const storeMessage = useUserStore((s) => s.message);
   return (
-    <div className="relative -mr-2 flex shrink-0 flex-col items-center max-md:mt-7 md:mr-0">
+    <div className="relative -mr-2 flex shrink-0 flex-col items-center max-md:mt-12 md:mr-0">
       <Mascot
         mood={storeMood !== "idle" ? storeMood : mood}
         config={config}
