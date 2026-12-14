@@ -68,8 +68,17 @@ export function LoginForm({ next, initialError, initialMode }: { next: string; i
         <input type="hidden" name="next" value={next} />
         <AnimatePresence initial={false}>
           {mode === "signup" && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-              <Field label="Tên của bạn" name="name" autoComplete="name" placeholder="Ví dụ: Ngọc Anh" />
+            // The slide needs overflow-hidden, which would clip the input's focus shadow: the inner
+            // padding gives the shadow room and the negative margins keep the layout where it was.
+            <motion.div
+              initial={{ height: 0, opacity: 0, marginTop: 0, marginBottom: 0 }}
+              animate={{ height: "auto", opacity: 1, marginTop: -12, marginBottom: 4 }}
+              exit={{ height: 0, opacity: 0, marginTop: 0, marginBottom: 0 }}
+              className="-mx-3 overflow-hidden"
+            >
+              <div className="p-3">
+                <Field label="Tên của bạn" name="name" autoComplete="name" placeholder="Ví dụ: Ngọc Anh" />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
