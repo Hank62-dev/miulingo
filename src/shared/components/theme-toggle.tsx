@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { Check, SwatchBook, X } from "lucide-react";
 import { SKINS, SKIN_BY_ID, isSkinId, type Skin, type SkinPref } from "@/shared/lib/themes";
 import { cn } from "@/shared/lib/utils";
@@ -98,6 +98,7 @@ function ThemeGallery({ open, onClose }: { open: boolean; onClose: () => void })
     };
   }, [open, onClose]);
 
+  const drag = useDragControls();
   if (typeof document === "undefined") return null;
   return createPortal(
     <AnimatePresence>
@@ -126,10 +127,24 @@ function ThemeGallery({ open, onClose }: { open: boolean; onClose: () => void })
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 40, opacity: 0 }}
             transition={{ type: "spring", stiffness: 420, damping: 36 }}
+            // Like the "Thêm" sheet: pull the handle (or the title) down to close. Only those drag,
+            // so swiping over the themes still scrolls the gallery.
+            drag="y"
+            dragListener={false}
+            dragControls={drag}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.6 }}
+            onDragEnd={(_, info) => (info.offset.y > 80 || info.velocity.y > 500) && onClose()}
             className="w-full rounded-t-[1.75rem] border-2 border-b-0 border-line bg-bg p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-3xl sm:rounded-[1.75rem] sm:border-b-2 sm:p-6"
           >
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-muted/40 sm:hidden" aria-hidden />
-            <div className="flex items-start justify-between gap-3">
+            <div
+              className="-mx-4 -mt-4 mb-1 flex cursor-grab touch-none justify-center pb-2 pt-4 active:cursor-grabbing sm:hidden"
+              onPointerDown={(e) => drag.start(e)}
+              aria-hidden
+            >
+              <span className="h-1.5 w-12 rounded-full bg-muted/40" />
+            </div>
+            <div className="flex touch-none items-start justify-between gap-3 sm:touch-auto" onPointerDown={(e) => !(e.target as Element).closest("button") && drag.start(e)}>
               <div>
                 <h2 id="theme-gallery-title" className="font-display text-xl font-extrabold">
                   Giao diện
