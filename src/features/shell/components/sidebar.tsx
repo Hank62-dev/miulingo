@@ -197,7 +197,7 @@ function TabOrb({ active, icon: Icon }: { active: boolean; icon: TabIcon }) {
 
 function TabLabel({ active, children }: { active: boolean; children: React.ReactNode }) {
   return (
-    <span className={cn("font-display text-[11px] leading-none transition-colors", active ? "font-extrabold text-pink" : "font-bold text-muted")}>{children}</span>
+    <span className={cn("font-display text-xs leading-none transition-colors", active ? "font-extrabold text-pink" : "font-bold text-muted")}>{children}</span>
   );
 }
 

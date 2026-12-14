@@ -22,7 +22,7 @@ export function GameHeader({ exitHref, progress, right }: { exitHref: string; pr
     <div className="mb-6 flex items-center gap-3 sm:gap-4">
       <Link
         href={exitHref}
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface shadow-brut-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+        className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface shadow-brut-sm after:absolute after:-inset-1 after:content-[''] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
         aria-label="Thoát màn chơi"
       >
         <X className="h-5 w-5" />

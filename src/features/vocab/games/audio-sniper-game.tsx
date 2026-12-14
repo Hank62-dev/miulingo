@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Crosshair, Volume2 } from "lucide-react";
+import { Check, Crosshair, Volume2, X } from "lucide-react";
 import { ComboBadge, GameHeader, GameResult, useGameFinish } from "@/features/progress/components/game-shell";
 import { vocabImage, type Vocab } from "@/features/vocab/lib/vocab";
 import { shuffle, cn } from "@/shared/lib/utils";
@@ -231,6 +231,7 @@ export function AudioSniperGame({ words, exitHref, refId }: { words: Vocab[]; ex
                   state === "dim" && "bg-surface opacity-50",
                 )}
               >
+                <ResultMark state={state} />
                 <span className="absolute left-2 top-2 grid h-6 w-6 place-items-center rounded-lg border-2 border-line bg-surface text-xs">{i + 1}</span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={vocabImage(o)} alt="" className="h-16 w-16 sm:h-20 sm:w-20" />
@@ -242,5 +243,16 @@ export function AudioSniperGame({ words, exitHref, refId }: { words: Vocab[]; ex
         </motion.div>
       </AnimatePresence>
     </div>
+  );
+}
+
+/** Right and wrong are told by an icon too, not by colour alone. */
+function ResultMark({ state }: { state: string }) {
+  if (state !== "right" && state !== "wrong") return null;
+  const Icon = state === "right" ? Check : X;
+  return (
+    <span className={cn("absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 border-line text-white", state === "right" ? "bg-success" : "bg-danger")} aria-label={state === "right" ? "Đúng" : "Sai"}>
+      <Icon className="h-3.5 w-3.5" strokeWidth={3.5} />
+    </span>
   );
 }

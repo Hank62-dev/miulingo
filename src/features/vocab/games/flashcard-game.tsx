@@ -207,7 +207,7 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
                   )}
                 >
                   <span className="text-lg">{r.label}</span>
-                  <span className="text-[11px] font-bold opacity-80">{previews[r.id]}</span>
+                  <span className="text-xs font-bold opacity-80">{previews[r.id]}</span>
                 </button>
               ))}
             </motion.div>

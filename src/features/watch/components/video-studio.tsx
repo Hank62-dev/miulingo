@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import YouTube from "react-youtube";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Captions, Headphones, Keyboard, Loader2, PartyPopper, Pause, PenLine, Play, Repeat, Repeat1, SkipBack, SkipForward, Trash2 } from "lucide-react";
@@ -35,6 +35,32 @@ export type StudioVideo = {
 type SubMode = "both" | "en" | "none";
 const SUB_LABEL: Record<SubMode, string> = { both: "Song ngữ", en: "Chỉ tiếng Anh", none: "Ẩn phụ đề" };
 const NEXT_SUB: Record<SubMode, SubMode> = { both: "en", en: "none", none: "both" };
+
+// The subtitle level is remembered on this device, so a learner who moved to English-only stays there.
+const SUBS_KEY = "pl-subs";
+const subsListeners = new Set<() => void>();
+const readSubs = (): SubMode => {
+  try {
+    const v = localStorage.getItem(SUBS_KEY);
+    return v === "en" || v === "none" ? v : "both";
+  } catch {
+    return "both";
+  }
+};
+function useSubMode() {
+  const subs = useSyncExternalStore(
+    (cb) => (subsListeners.add(cb), () => subsListeners.delete(cb)),
+    readSubs,
+    () => "both" as SubMode,
+  );
+  const cycle = useCallback(() => {
+    try {
+      localStorage.setItem(SUBS_KEY, NEXT_SUB[readSubs()]);
+    } catch {}
+    subsListeners.forEach((l) => l());
+  }, []);
+  return [subs, cycle] as const;
+}
 const RATES = [0.5, 0.75, 1, 1.25];
 const SPEAKER_COLORS = ["bg-pink text-white", "bg-ink text-surface-solid", "bg-gold text-obsidian", "bg-success text-white"];
 
@@ -46,7 +72,7 @@ function fmtTime(s: number) {
 export function VideoStudio({ video }: { video: StudioVideo }) {
   const { lines } = video;
   const [tab, setTab] = useState<"watch" | "dictation">("watch");
-  const [subs, setSubs] = useState<SubMode>("both");
+  const [subs, cycleSubs] = useSubMode();
   const [lookup, setLookup] = useState<LookupTarget | null>(null);
   const [done, setDone] = useState(video.completed);
   const { finish } = useGameFinish("video_watch", video.slug);
@@ -92,11 +118,11 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
       else if (k === "arrowright") player.next();
       else if (k === "r") player.repeat();
       else if (k === "l") player.setLoop(!player.loop);
-      else if (k === "s") setSubs((s) => NEXT_SUB[s]);
+      else if (k === "s") cycleSubs();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [player, tab]);
+  }, [player, tab, cycleSubs]);
 
   const current = index >= 0 ? lines[index] : null;
 
@@ -175,7 +201,7 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
               {video.source === "youtube" && (
                 <CaptionBox line={current} subs={subs} onWord={openLookup} activeWord={lookup?.word} />
               )}
-              <Controls player={player} subs={subs} onSubs={() => setSubs((s) => NEXT_SUB[s])} />
+              <Controls player={player} subs={subs} onSubs={cycleSubs} />
               <AnimatePresence>
                 {done && (
                   <motion.div
@@ -454,7 +480,7 @@ function Transcript({
                   onPlay(i);
                 }}
                 className={cn(
-                  "tabular mt-0.5 h-6 shrink-0 rounded-md px-1.5 text-[11px] font-extrabold",
+                  "tabular mt-0.5 h-6 shrink-0 rounded-md px-1.5 text-xs font-extrabold",
                   active && playing ? "bg-pink text-white" : "bg-surface-2 text-ink-soft group-hover:bg-surface",
                 )}
                 aria-label={`Phát câu ${i + 1}`}

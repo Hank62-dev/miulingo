@@ -275,7 +275,7 @@ export function HomeDashboard({
                   >
                     {active && <Flame className="h-5 w-5 fill-white text-white" />}
                   </span>
-                  <span className={cn("text-[11px] font-bold capitalize", today ? "text-pink" : "text-muted")}>{today ? "Nay" : d.weekday}</span>
+                  <span className={cn("text-xs font-bold capitalize", today ? "text-pink" : "text-muted")}>{today ? "Nay" : d.weekday}</span>
                 </div>
               );
             })}

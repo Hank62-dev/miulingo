@@ -32,7 +32,8 @@ export function SpeakButton({
         setPlaying(false);
       }}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-xl border-2 border-line bg-surface shadow-brut-sm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
+        // The ring around it widens the tap area to 44px without changing the look.
+        "relative inline-flex shrink-0 items-center after:absolute after:-inset-1.5 after:content-[''] justify-center rounded-xl border-2 border-line bg-surface shadow-brut-sm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
         playing && "bg-pink text-white",
         dims,
         className,

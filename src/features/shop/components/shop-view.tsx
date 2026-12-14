@@ -213,7 +213,7 @@ export function ShopView({ items }: { items: ShopItem[] }) {
                       {on ? (
                         <ItemIcon id={id} category={r.key === "skin" ? "skin" : "accessory"} size={r.key === "skin" ? 44 : 32} />
                       ) : (
-                        <span className="text-[10px] font-bold text-white/55">{r.label}</span>
+                        <span className="text-xs font-bold text-white/85">{r.label}</span>
                       )}
                     </button>
                     {on && r.key !== "skin" && (

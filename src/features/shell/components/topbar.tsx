@@ -40,7 +40,7 @@ export function Topbar() {
               {lp.level}
             </span>
             <span className="w-24">
-              <span className="block text-[11px] font-bold leading-none text-ink-soft tabular">
+              <span className="block text-xs font-bold leading-none text-ink-soft tabular">
                 {lp.current}/{lp.needed} XP
               </span>
               <span className="mt-1 block h-2 overflow-hidden rounded-full border border-line bg-surface">

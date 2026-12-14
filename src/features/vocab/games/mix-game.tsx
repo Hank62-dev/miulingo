@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Shuffle, SkipForward, Turtle, Volume2 } from "lucide-react";
+import { Check, Shuffle, SkipForward, Turtle, Volume2, X } from "lucide-react";
 import { ComboBadge, GameHeader, GameResult, useGameFinish } from "@/features/progress/components/game-shell";
 import { Button } from "@/shared/ui/button";
 import { SpeakButton } from "@/shared/components/speak-button";
@@ -361,13 +361,14 @@ function SniperStep({ word, options, onDone, mark, say }: StepProps & { word: Vo
               onClick={() => answer(o.id)}
               animate={state === "wrong" ? { x: [0, -8, 8, -6, 6, 0] } : state === "right" ? { scale: [1, 1.06, 1] } : {}}
               className={cn(
-                "flex flex-col items-center gap-2 rounded-2xl border-2 border-line p-4 font-display font-bold shadow-brut",
+                "relative flex flex-col items-center gap-2 rounded-2xl border-2 border-line p-4 font-display font-bold shadow-brut",
                 state === "idle" && "bg-surface hover:bg-pink-faint",
                 state === "right" && "bg-success-soft",
                 state === "wrong" && "bg-danger-soft",
                 state === "dim" && "bg-surface opacity-50",
               )}
             >
+              <ResultMark state={state} />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={vocabImage(o)} alt="" className="h-14 w-14" />
               <span className="text-center leading-tight">{o.meaning_vi}</span>
@@ -692,5 +693,16 @@ function MatchStep({ pairs, onDone, mark, say }: StepProps & { pairs: Vocab[] })
         ))}
       </ul>
     </div>
+  );
+}
+
+/** Right and wrong are told by an icon too, not by colour alone. */
+function ResultMark({ state }: { state: string }) {
+  if (state !== "right" && state !== "wrong") return null;
+  const Icon = state === "right" ? Check : X;
+  return (
+    <span className={cn("absolute right-2 top-2 grid h-6 w-6 place-items-center rounded-full border-2 border-line text-white", state === "right" ? "bg-success" : "bg-danger")} aria-label={state === "right" ? "Đúng" : "Sai"}>
+      <Icon className="h-3.5 w-3.5" strokeWidth={3.5} />
+    </span>
   );
 }
