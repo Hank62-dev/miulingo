@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { z } from "zod";
 import { createClient, getProfile } from "@/shared/supabase/server";
 
 export const LEVELS = ["Beginner", "Intermediate", "Advanced"] as const;
@@ -38,7 +39,7 @@ export async function audit(supabase: Supa, action: "create" | "update" | "delet
 }
 
 /** URL-safe slug from a Vietnamese or English title. */
-export function slugify(input: string) {
+export function slugify(input: string, max = 60) {
   return input
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -46,12 +47,38 @@ export function slugify(input: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+    .slice(0, max)
+    .replace(/-+$/, "");
 }
 
 /** ISO timestamp n days ago. */
 export function daysAgoIso(n: number) {
   return new Date(Date.now() - n * 86_400_000).toISOString();
+}
+
+const FIELD_VI: Record<string, string> = {
+  slug: "Mã (slug)",
+  title: "Tên",
+  description: "Mô tả",
+  summary: "Tóm tắt",
+  body: "Nội dung",
+  topic: "Chủ đề",
+  level: "Trình độ",
+  category: "Danh mục",
+  url: "Link",
+  lines: "Các câu",
+  word: "Từ",
+  meaning_vi: "Nghĩa",
+};
+
+/** The first problem in a form, in plain Vietnamese: "Mã (slug) dài quá, tối đa 60 ký tự." */
+function describeInvalid(e: z.ZodError) {
+  const issue = e.issues[0];
+  const key = [...issue.path].reverse().find((p) => typeof p === "string") as string | undefined;
+  const field = (key && FIELD_VI[key]) ?? key ?? "Dữ liệu";
+  if (issue.code === "too_big") return `${field} dài quá, tối đa ${String(issue.maximum)} ký tự.`;
+  if (issue.code === "too_small") return `${field} ngắn quá, cần ít nhất ${String(issue.minimum)} ký tự.`;
+  return `${field} chưa hợp lệ.`;
 }
 
 export type ActionResult<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; error: string };
@@ -62,6 +89,7 @@ export async function run<T>(fn: () => Promise<T>): Promise<ActionResult<T>> {
     return { ok: true, data: await fn() };
   } catch (e) {
     if (e instanceof AdminError) return { ok: false, error: e.message };
+    if (e instanceof z.ZodError) return { ok: false, error: describeInvalid(e) };
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[admin]", msg);
     if (/duplicate key/i.test(msg)) return { ok: false, error: "Đã tồn tại mục có cùng mã (slug/id). Hãy đổi tên khác." };

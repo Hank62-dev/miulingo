@@ -209,7 +209,8 @@ export async function importGroups(groups: z.input<typeof ImportGroup>[], source
 const StoryInput = z.object({
   id: z.uuid().optional(),
   title: z.string().trim().min(2).max(120),
-  slug: z.string().trim().max(60).optional(),
+  // Older YouTube imports got slugs up to 67 characters; keep accepting them.
+  slug: z.string().trim().max(80).optional(),
   description: opt(300),
   level: Level,
   category: z.string().trim().max(40).default("Đời sống"),
@@ -229,7 +230,7 @@ export async function saveStory(input: z.input<typeof StoryInput>) {
     const subtitles = d.lines.map((l, i) => ({ start: i, end: i + 1, en: l.en, vi: l.vi, ...(l.speaker ? { speaker: l.speaker } : {}) }));
     const row = {
       title: d.title,
-      slug: slugify(d.slug || d.title),
+      slug: d.slug ? slugify(d.slug, 80) : slugify(d.title),
       description: d.description,
       level: d.level,
       category: d.category,
@@ -298,7 +299,8 @@ export async function saveYoutube(input: z.input<typeof YoutubeInput>) {
       .from("videos")
       .insert({
         title: title || `Video ${youtubeId}`,
-        slug: `${slugify(title || "video")}-${youtubeId.slice(0, 6).toLowerCase()}`,
+        // Title part cut to 53 so that with "-" and 6 characters of the id it stays within 60.
+        slug: `${slugify(title || "video", 53)}-${youtubeId.slice(0, 6).toLowerCase()}`,
         youtube_id: youtubeId,
         thumbnail_url: `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`,
         level: d.level,
