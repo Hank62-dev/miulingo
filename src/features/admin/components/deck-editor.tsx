@@ -39,6 +39,8 @@ const toRow = (w: DbWord): Word => ({
   image_url: w.image_url ?? "",
 });
 let seq = 0;
+/** Most words one "AI thêm từ" call writes (the server checks the same limit). */
+const MAX_MORE = 30;
 const stripKey = (w: Word) => ({ id: w.id, word: w.word, phonetic: w.phonetic, part_of_speech: w.part_of_speech, meaning_vi: w.meaning_vi, example_en: w.example_en, example_vi: w.example_vi, image_url: w.image_url });
 const blank = (word = "", meaning_vi = ""): Word => ({ key: `new-${++seq}`, word, meaning_vi, phonetic: "", part_of_speech: "", example_en: "", example_vi: "", image_url: "" });
 
@@ -266,6 +268,20 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
                   {n} từ
                 </button>
               ))}
+              <label className="flex items-center gap-2 text-sm font-bold text-ink-soft">
+                hoặc
+                <Input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={MAX_MORE}
+                  value={more.count || ""}
+                  onChange={(e) => setMore({ ...more, count: Math.min(MAX_MORE, Math.max(0, Math.floor(Number(e.target.value) || 0))) })}
+                  aria-label={`Số từ muốn thêm, từ 1 đến ${MAX_MORE}`}
+                  className="h-9 w-20 py-1 text-center font-extrabold"
+                />
+                từ <span className="font-semibold text-muted">(tối đa {MAX_MORE})</span>
+              </label>
             </div>
             <Input
               value={more.hint}
@@ -277,8 +293,8 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
               <Btn size="sm" tone="ghost" onClick={() => setMore(null)}>
                 Huỷ
               </Btn>
-              <Btn size="sm" tone="pink" onClick={aiAddWords} busy={ai.pending}>
-                <Sparkles className="h-4 w-4" /> Tạo {more.count} từ
+              <Btn size="sm" tone="pink" onClick={aiAddWords} busy={ai.pending} disabled={more.count < 1}>
+                <Sparkles className="h-4 w-4" /> Tạo {more.count || ""} từ
               </Btn>
             </div>
           </div>
