@@ -1,4 +1,3 @@
-import { PracticeSwitch } from "@/features/shell/components/practice-switch";
 import type { Metadata } from "next";
 import { SpeakHero } from "@/features/shell/components/page-heroes";
 import Link from "next/link";
@@ -36,7 +35,6 @@ export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
 
   return (
     <div className="space-y-8">
-      <PracticeSwitch />
       <SpeakHero>
         <HeroPill>
           <Drama className="h-4 w-4 text-[#22b07d]" /> {SCENARIOS.length} tình huống

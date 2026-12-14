@@ -1,4 +1,3 @@
-import { PracticeSwitch } from "@/features/shell/components/practice-switch";
 import type { Metadata } from "next";
 import { WatchHero } from "@/features/shell/components/page-heroes";
 import Image from "next/image";
@@ -50,7 +49,6 @@ export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
 
   return (
     <div className="space-y-8">
-      <PracticeSwitch />
       <WatchHero>
         <HeroPill>
           <Check className="h-4 w-4 text-success" /> Đã xong {completed}/{all.length}
