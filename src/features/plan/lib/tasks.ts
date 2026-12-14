@@ -162,3 +162,19 @@ export function kindsForActivity(activity: string, refId: string | undefined): {
   if (activity === "dictation") return [{ kind: "deck", ref: refId }, { kind: "video", ref: refId }];
   return [{ kind: "deck", ref: refId }];
 }
+
+/** Guesses what kind of content a plain-text gap asks for (plans made before gaps were structured). */
+export function guessGapKind(text: string): GapKind {
+  const t = text.toLowerCase();
+  if (/từ vựng|bộ từ|vocab/.test(t)) return "deck";
+  if (/luyện nói|phỏng vấn|nói chuyện|speaking|tình huống/.test(t)) return "speak";
+  if (/hội thoại|nghe|listening|dialogue/.test(t)) return "dialogue";
+  return "lesson";
+}
+
+/** The plan's gaps as draftable items: the structured ones, or ones inferred from the old plain text. */
+export function gapItemsOf(analysis: Pick<PlanAnalysis, "gaps" | "gapItems">, level: PlanPrefs["level"]): GapItem[] {
+  if (analysis.gapItems?.length) return analysis.gapItems;
+  const lv = level === "Beginner" || level === "Advanced" ? level : "Intermediate";
+  return analysis.gaps.map((text) => ({ text, kind: guessGapKind(text), topic: text, level: lv }));
+}

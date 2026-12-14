@@ -7,7 +7,7 @@ import { describeGeminiError, hasGemini } from "@/shared/ai/gemini";
 import { todayVN } from "@/features/profile/lib/user-stats";
 import { draftPlan, loadCatalog, loadSnapshot, reviewWeek, type WeekStats } from "./lib/plan-ai";
 import { REVIEW_MINUTES, scheduleWeek, topUpWeek } from "./lib/schedule";
-import { addDays, FOCUS, KIND_LABEL, PLAN_MINUTES, PLAN_WEEKS, studyDays, type PlanAnalysis, type PlanPrefs, type WeekReview } from "./lib/tasks";
+import { addDays, FOCUS, gapItemsOf, KIND_LABEL, PLAN_MINUTES, PLAN_WEEKS, studyDays, type PlanAnalysis, type PlanPrefs, type WeekReview } from "./lib/tasks";
 import { completeMatchingTask, getActivePlan, pendingReview } from "./lib/plan-data";
 import { spendAiTurn } from "./lib/quota";
 import { getLatestPlacement } from "./lib/placement-data";
@@ -241,7 +241,7 @@ export async function draftGap(index: number): Promise<Result> {
   const user = await getUser();
   if (!user) return { ok: false, error: "Bạn cần đăng nhập lại." };
   const plan = await getActivePlan(user.id);
-  const gap = plan?.analysis.gapItems?.[index];
+  const gap = plan ? gapItemsOf(plan.analysis, plan.prefs.level)[index] : undefined;
   if (!plan || !gap) return { ok: false, error: "Mục này chưa soạn được, hãy làm lộ trình mới nhé." };
   const supabase = await createClient();
   const { data: existing } = await supabase.from("content_drafts").select("id").eq("plan_id", plan.id).eq("gap_index", index).maybeSingle();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, kindsForActivity, shortDate, studyDays, taskHref } from "./tasks";
+import { addDays, gapItemsOf, kindsForActivity, shortDate, studyDays, taskHref } from "./tasks";
 
 describe("studyDays", () => {
   it("keeps the chosen weekdays, week by week from the start date", () => {
@@ -49,4 +49,16 @@ describe("kindsForActivity", () => {
 it("formats a short Vietnamese date", () => {
   expect(shortDate("2026-12-15")).toBe("T3, 15/12");
   expect(shortDate("2026-12-20")).toBe("CN, 20/12");
+});
+
+describe("gapItemsOf", () => {
+  it("infers draftable items from a plan's plain-text gaps", () => {
+    const items = gapItemsOf({ gaps: ["Bài học chuyên sâu về viết CV bằng tiếng Anh", "Bộ từ vựng ngành IT", "Luyện nói phỏng vấn"] }, "unknown");
+    expect(items.map((i) => i.kind)).toEqual(["lesson", "deck", "speak"]);
+    expect(items[0]).toMatchObject({ topic: "Bài học chuyên sâu về viết CV bằng tiếng Anh", level: "Intermediate" });
+  });
+  it("keeps structured gaps as they are", () => {
+    const g = { text: "x", kind: "dialogue" as const, topic: "x", level: "Advanced" as const };
+    expect(gapItemsOf({ gaps: ["x"], gapItems: [g] }, "Beginner")).toEqual([g]);
+  });
 });

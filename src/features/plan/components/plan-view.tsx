@@ -5,7 +5,7 @@ import { useTransition } from "react";
 import Link from "next/link";
 import { ChevronDown, ClipboardCheck, RefreshCw, Target } from "lucide-react";
 import { archivePlan } from "@/features/plan/actions";
-import { shortDate, type PlanAnalysis, type PlanPrefs, type PlanTask } from "@/features/plan/lib/tasks";
+import { gapItemsOf, shortDate, type PlanAnalysis, type PlanPrefs, type PlanTask } from "@/features/plan/lib/tasks";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { cn } from "@/shared/lib/utils";
 import { TaskRow } from "./task-row";
@@ -116,7 +116,7 @@ export function PlanView({ goal, prefs, analysis, start, end, today, tasks, revi
             </div>
           )}
         </div>
-        {analysis.gaps.length > 0 && <GapDrafts gaps={analysis.gaps} items={analysis.gapItems} drafts={drafts} aiReady={aiReady} />}
+        {analysis.gaps.length > 0 && <GapDrafts gaps={analysis.gaps} items={gapItemsOf(analysis, prefs.level)} drafts={drafts} aiReady={aiReady} />}
       </section>
 
       {/* Week by week */}
