@@ -61,7 +61,6 @@ export function ThemeButton({ className, withLabel }: { className?: string; with
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label="Đổi giao diện"
-        title="Đổi giao diện"
         className={cn(
           "inline-flex h-10 items-center justify-center gap-2 rounded-xl border-2 border-line bg-surface shadow-brut-sm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
           withLabel ? "shrink-0 whitespace-nowrap px-3 text-sm font-bold" : "w-10",

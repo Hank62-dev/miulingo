@@ -137,6 +137,33 @@ h1, h2, h3, h4, .font-display {
 .bg-dots {
   background-image: radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
+  /* Fixed, so the active sidebar tab (.page-bg) shows the very same dots and blends in. */
+  background-attachment: fixed;
+}
+
+/* The page background on its own (colour, skin, season and dots), for things that must look
+   like a window onto the page, such as the active sidebar tab. */
+.page-bg {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px),
+    var(--skin-bg, linear-gradient(transparent, transparent));
+  background-size: 22px 22px, auto;
+  background-attachment: fixed;
+}
+html[data-season] .page-bg {
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px),
+    var(--season-bg),
+    var(--skin-bg, linear-gradient(transparent, transparent));
+  background-size: 22px 22px, auto, auto;
+}
+/* The two inverted corners that join the active tab to the page, as on a browser tab. */
+.tab-corner-top {
+  mask-image: radial-gradient(circle at 0 0, transparent 15.5px, #000 16px);
+}
+.tab-corner-bottom {
+  mask-image: radial-gradient(circle at 0 100%, transparent 15.5px, #000 16px);
 }
 
 .tabular { font-variant-numeric: tabular-nums; }

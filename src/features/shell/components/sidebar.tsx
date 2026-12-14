@@ -41,32 +41,51 @@ function useConfirmSignOut() {
   };
 }
 
+/** Name of a control, shown beside it while the sidebar is collapsed (hover or keyboard focus). */
+function Tip({ label }: { label: string }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute left-full top-1/2 z-50 ml-4 hidden -translate-x-1 -translate-y-1/2 whitespace-nowrap rounded-xl bg-obsidian px-3 py-1.5 font-display text-sm font-bold text-white opacity-0 shadow-lg transition-[opacity,transform] duration-150 group-hover/tip:translate-x-0 group-hover/tip:opacity-100 group-focus-within/tip:translate-x-0 group-focus-within/tip:opacity-100 collapsed:block dark:bg-white dark:text-obsidian"
+    >
+      <span className="absolute -left-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 rounded-[2px] bg-inherit" />
+      <span className="relative">{label}</span>
+    </span>
+  );
+}
+
 export function Sidebar() {
   const pathname = useNavTarget();
   const confirmSignOut = useConfirmSignOut();
   const isAdmin = useUser()?.isAdmin ?? false;
   const muted = useSoundStore((s) => s.muted);
   const toggleMuted = useSoundStore((s) => s.toggleMuted);
+  const items = [...NAV_ITEMS, { href: "/profile", label: "Hồ sơ", icon: User }, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck }] : [])];
 
   return (
-    <aside className="group/side sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r-2 border-line bg-surface px-4 py-6 transition-[width,padding] duration-300 ease-out collapsed:w-[84px] collapsed:px-3 lg:flex">
-      <div className="mb-8 flex items-center gap-2 px-2 collapsed:flex-col collapsed:px-0">
+    <aside className="sticky top-0 z-40 hidden h-dvh w-64 shrink-0 flex-col bg-surface-2 py-6 pl-4 transition-[width,padding] duration-300 ease-out collapsed:w-[84px] collapsed:pl-3 lg:flex">
+      <div className="mb-8 flex items-center gap-2 pl-2 pr-4 collapsed:flex-col collapsed:pl-0 collapsed:pr-3">
         <Link href="/home" aria-label="MiuLingo · Trang chủ" className="min-w-0">
           <Logo className="collapsed:[&>span:last-child]:hidden" />
         </Link>
-        <button
-          type="button"
-          onClick={toggleSidebar}
-          className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface text-ink-soft shadow-brut-sm transition-colors hover:bg-pink-faint hover:text-ink active:translate-x-[2px] active:translate-y-[2px] active:shadow-none collapsed:ml-0"
-          aria-label="Thu gọn / mở rộng thanh bên"
-          title="Thu gọn / mở rộng thanh bên"
-        >
-          <PanelLeftClose className="h-5 w-5 collapsed:hidden" />
-          <PanelLeftOpen className="hidden h-5 w-5 collapsed:block" />
-        </button>
+        <span className="group/tip relative ml-auto collapsed:ml-0">
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-line bg-surface text-ink-soft shadow-brut-sm transition-colors hover:bg-pink-faint hover:text-ink active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            aria-label="Thu gọn / mở rộng thanh bên"
+          >
+            <PanelLeftClose className="h-5 w-5 collapsed:hidden" />
+            <PanelLeftOpen className="hidden h-5 w-5 collapsed:block" />
+          </button>
+          <Tip label="Mở rộng thanh bên" />
+        </span>
       </div>
-      <nav className="flex flex-1 flex-col gap-1.5" aria-label="Điều hướng chính">
-        {[...NAV_ITEMS, { href: "/profile", label: "Hồ sơ", icon: User }, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck }] : [])].map((item) => {
+
+      {/* Tabs run to the sidebar's right edge; the active one takes the page's own background,
+          so it reads as part of the page, like a browser tab. */}
+      <nav className="flex flex-1 flex-col gap-1" aria-label="Điều hướng chính">
+        {items.map((item) => {
           const active = pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;
           return (
@@ -74,44 +93,52 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              title={item.label}
               className={cn(
-                "relative flex h-12 items-center gap-3 rounded-2xl px-4 collapsed:justify-center collapsed:px-0 font-display text-[15px] font-bold transition-colors",
-                active ? "text-ink" : "text-ink-soft hover:bg-pink-faint hover:text-ink",
+                "group/tip relative flex h-12 items-center gap-3 rounded-l-2xl pl-4 font-display text-[15px] font-bold outline-none transition-colors collapsed:justify-center collapsed:pl-0",
+                active ? "text-ink" : "mr-4 rounded-r-2xl text-ink-soft hover:bg-surface/70 hover:text-ink focus-visible:bg-surface/70 collapsed:mr-3",
               )}
             >
               {active && (
                 <motion.span
                   layoutId="nav-active"
-                  className="absolute inset-0 rounded-2xl border-2 border-line bg-pink-soft shadow-brut-sm"
-                  transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                />
+                  aria-hidden
+                  className="page-bg absolute inset-0 rounded-l-2xl"
+                  transition={{ type: "spring", stiffness: 500, damping: 40 }}
+                >
+                  <span className="page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />
+                  <span className="page-bg tab-corner-bottom absolute -bottom-4 right-0 h-4 w-4" />
+                  <span className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-pink" />
+                </motion.span>
               )}
-              <Icon className={cn("relative h-5 w-5", active && "text-pink")} strokeWidth={2.5} />
+              <Icon className={cn("relative h-5 w-5 shrink-0", active && "text-pink")} strokeWidth={2.5} />
               <span className="relative truncate collapsed:sr-only">{item.label}</span>
+              <Tip label={item.label} />
             </Link>
           );
         })}
       </nav>
-      <div className="flex items-center gap-2 px-1 collapsed:flex-col collapsed:px-0">
-        <ThemeButton />
-        <button
-          type="button"
-          onClick={toggleMuted}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-line bg-surface shadow-brut-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-          aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
-          title={muted ? "Bật âm thanh" : "Tắt âm thanh"}
-        >
-          {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-        </button>
-        <form action={signOut} onSubmit={confirmSignOut} className="ml-auto collapsed:ml-0">
+
+      <div className="flex items-center gap-2 pl-1 pr-4 collapsed:flex-col collapsed:pl-0 collapsed:pr-3">
+        <span className="group/tip relative">
+          <ThemeButton />
+          <Tip label="Đổi giao diện" />
+        </span>
+        <span className="group/tip relative">
           <button
-            type="submit"
-            className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-pink-faint hover:text-ink"
-            title="Đăng xuất"
+            type="button"
+            onClick={toggleMuted}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-line bg-surface shadow-brut-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            aria-label={muted ? "Bật âm thanh" : "Tắt âm thanh"}
           >
+            {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          </button>
+          <Tip label={muted ? "Bật âm thanh" : "Tắt âm thanh"} />
+        </span>
+        <form action={signOut} onSubmit={confirmSignOut} className="group/tip relative ml-auto collapsed:ml-0">
+          <button type="submit" className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-bold text-ink-soft hover:bg-surface/70 hover:text-ink">
             <FormPendingIcon icon={LogOut} /> <span className="collapsed:sr-only">Thoát</span>
           </button>
+          <Tip label="Đăng xuất" />
         </form>
       </div>
     </aside>
