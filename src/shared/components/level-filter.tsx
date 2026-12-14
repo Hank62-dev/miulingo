@@ -55,7 +55,9 @@ export function FilterBar({ path, groups }: { path: string; groups: FilterGroup[
   // place (dimmed) instead of vanishing, so the row doesn't change shape under the finger.
   const rows = groups
     .map((g) => (g.tier ? { ...g, options: g.options.filter((o) => o.count > 0 || o.slug === g.active) } : g))
-    .filter((g) => g.options.length > 1 || g.active);
+    // A lower tier always shows what the choice above contains, even a single level, so the
+    // learner sees it; a top group with one choice filters nothing and is left out.
+    .filter((g) => (g.tier ? g.options.length > 0 : g.options.length > 1 || g.active));
   if (!rows.length) return null;
 
   return (
