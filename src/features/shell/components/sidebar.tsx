@@ -54,6 +54,9 @@ function Tip({ label }: { label: string }) {
   );
 }
 
+/** One tab row (h-12) plus the gap between rows (gap-1). */
+const NAV_STEP = 52;
+
 export function Sidebar() {
   const pathname = useNavTarget();
   const confirmSignOut = useConfirmSignOut();
@@ -61,6 +64,7 @@ export function Sidebar() {
   const muted = useSoundStore((s) => s.muted);
   const toggleMuted = useSoundStore((s) => s.toggleMuted);
   const items = [...NAV_ITEMS, { href: "/profile", label: "Hồ sơ", icon: User }, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck }] : [])];
+  const activeIndex = items.findIndex((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
 
   return (
     <aside className="sticky top-0 z-40 hidden h-dvh w-64 shrink-0 flex-col bg-surface-2 py-6 pl-4 transition-[width,padding] duration-300 ease-out collapsed:w-[84px] collapsed:pl-3 lg:flex">
@@ -84,7 +88,21 @@ export function Sidebar() {
 
       {/* Tabs run to the sidebar's right edge; the active one takes the page's own background,
           so it reads as part of the page, like a browser tab. */}
-      <nav className="flex flex-1 flex-col gap-1" aria-label="Điều hướng chính">
+      <nav className="relative flex flex-1 flex-col gap-1" aria-label="Điều hướng chính">
+        {/* One tab background that glides by its top edge, not by transform: a transform would
+            break the page's fixed background on it and flash a stray gradient while moving. */}
+        {activeIndex >= 0 && (
+          <motion.span
+            aria-hidden
+            className="page-bg pointer-events-none absolute inset-x-0 top-0 h-12 rounded-l-2xl"
+            initial={false}
+            animate={{ top: activeIndex * NAV_STEP }}
+            transition={{ type: "spring", stiffness: 500, damping: 40 }}
+          >
+            <span className="page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />
+            <span className="page-bg tab-corner-bottom absolute -bottom-4 right-0 h-4 w-4" />
+          </motion.span>
+        )}
         {items.map((item) => {
           const active = pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;
@@ -98,17 +116,6 @@ export function Sidebar() {
                 active ? "text-ink" : "mr-4 rounded-r-2xl text-ink-soft hover:bg-surface/70 hover:text-ink focus-visible:bg-surface/70 collapsed:mr-3",
               )}
             >
-              {active && (
-                <motion.span
-                  layoutId="nav-active"
-                  aria-hidden
-                  className="page-bg absolute inset-0 rounded-l-2xl"
-                  transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                >
-                  <span className="page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />
-                  <span className="page-bg tab-corner-bottom absolute -bottom-4 right-0 h-4 w-4" />
-                </motion.span>
-              )}
               <Icon className={cn("relative h-5 w-5 shrink-0", active && "text-pink")} strokeWidth={2.5} />
               <span className={cn("relative truncate collapsed:sr-only", active && "font-extrabold")}>{item.label}</span>
               <Tip label={item.label} />
