@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { Map as MapIcon } from "lucide-react";
+import { getUser } from "@/shared/supabase/server";
+import { hasGemini } from "@/shared/ai/gemini";
+import { PageHero } from "@/features/shell/components/page-hero";
+import { todayVN } from "@/features/profile/lib/user-stats";
+import { getActivePlan } from "@/features/plan/lib/plan-data";
+import { PlanForm } from "@/features/plan/components/plan-form";
+import { PlanView } from "@/features/plan/components/plan-view";
+
+export const metadata: Metadata = { title: "Lộ trình" };
+// Drafting a plan is one long AI call.
+export const maxDuration = 60;
+
+export default async function PlanPage() {
+  const user = await getUser();
+  const plan = user ? await getActivePlan(user.id) : null;
+
+  return (
+    <div className="space-y-8">
+      <PageHero
+        tint="lilac"
+        eyebrow={
+          <>
+            <MapIcon className="h-4 w-4" /> Lộ trình học
+          </>
+        }
+        title={plan ? "Lộ trình của bạn" : "Miu xếp lộ trình cho bạn"}
+        subtitle={
+          plan
+            ? "Mỗi ngày vài việc nhỏ, bấm vào là học. Học xong bài nào, Miu tự đánh dấu bài đó."
+            : "Kể Miu nghe bạn muốn gì và rảnh bao lâu. Miu xem bạn đã học những gì rồi chia bài trong app thành từng ngày."
+        }
+        mascot={plan ? "happy" : "wave"}
+        mascotMessage={plan ? "Cố lên nha!" : "Bạn muốn giỏi gì?"}
+      />
+      {plan ? (
+        <PlanView goal={plan.goal} prefs={plan.prefs} analysis={plan.analysis} start={plan.start_date} end={plan.end_date} today={todayVN()} tasks={plan.tasks} />
+      ) : hasGemini() ? (
+        <PlanForm />
+      ) : (
+        <p className="font-semibold text-ink-soft">Miu AI chưa được bật trên máy chủ nên chưa tạo được lộ trình.</p>
+      )}
+    </div>
+  );
+}

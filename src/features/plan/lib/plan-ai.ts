@@ -1,0 +1,232 @@
+import "server-only";
+import { generateJson } from "@/shared/ai/gemini";
+import type { createClient } from "@/shared/supabase/server";
+import { GAME_MODES } from "@/features/vocab/lib/vocab";
+import { levelProgress } from "@/features/progress/lib/level";
+import type { WeekItem } from "./schedule";
+import { FOCUS, type PlanAnalysis, type PlanPrefs } from "./tasks";
+
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/** One piece of content the AI may put in a plan. `key` is what it answers with. */
+export type CatalogEntry = {
+  key: string;
+  kind: WeekItem["kind"];
+  ref: string;
+  title: string;
+  level: string;
+  topic: string;
+  minutes: number;
+  done?: boolean;
+};
+
+const clamp = (n: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(n)));
+
+/** Everything the learner can open: decks, lessons, videos and speaking scenarios. */
+export async function loadCatalog(supabase: Db, userId: string): Promise<CatalogEntry[]> {
+  const [decks, lessons, videos, scenarios, watched, sessions] = await Promise.all([
+    supabase.from("decks").select("slug, title, level, topic, vocabularies(count)").eq("is_public", true).not("slug", "is", null).order("position"),
+    supabase.from("lessons").select("slug, title, level, topic, body").eq("is_public", true).order("position"),
+    supabase.from("videos").select("id, slug, title, level, category, source, duration_seconds, subtitles").eq("is_public", true).not("slug", "is", null),
+    supabase.from("scenarios").select("id, title, level").eq("is_public", true).order("position"),
+    supabase.from("video_progress").select("video_id, completed_at").eq("user_id", userId),
+    supabase.from("ai_sessions").select("scenario_id").eq("user_id", userId),
+  ]);
+  const doneVideos = new Set((watched.data ?? []).filter((w) => w.completed_at).map((w) => w.video_id));
+  const spoken = new Set((sessions.data ?? []).map((s) => s.scenario_id));
+  const out: CatalogEntry[] = [];
+  for (const d of decks.data ?? []) {
+    const words = (d.vocabularies as unknown as { count: number }[])?.[0]?.count ?? 10;
+    out.push({ key: `deck:${d.slug}`, kind: "deck", ref: d.slug!, title: d.title, level: d.level, topic: d.topic, minutes: clamp(words * 0.6, 5, 15) });
+  }
+  for (const l of lessons.data ?? []) {
+    const words = l.body.split(/\s+/).length;
+    out.push({ key: `lesson:${l.slug}`, kind: "lesson", ref: l.slug, title: l.title, level: l.level, topic: l.topic, minutes: clamp(words / 120 + 3, 5, 15) });
+  }
+  for (const v of videos.data ?? []) {
+    const lines = Array.isArray(v.subtitles) ? v.subtitles.length : 30;
+    const minutes = v.duration_seconds ? v.duration_seconds / 60 * 1.6 : lines * 0.25;
+    out.push({
+      key: `video:${v.slug}`,
+      kind: "video",
+      ref: v.slug!,
+      title: v.title,
+      level: v.level ?? "Intermediate",
+      topic: `${v.source === "youtube" ? "YouTube" : "Hội thoại"}${v.category ? ` · ${v.category}` : ""}`,
+      minutes: clamp(minutes, 5, 20),
+      done: doneVideos.has(v.id),
+    });
+  }
+  for (const s of scenarios.data ?? []) {
+    out.push({ key: `speak:${s.id}`, kind: "speak", ref: s.id, title: s.title, level: s.level, topic: "Luyện nói", minutes: 8, done: spoken.has(s.id) });
+  }
+  return out;
+}
+
+export type Snapshot = {
+  wordsLearning: number;
+  wordsMastered: number;
+  weakWords: number;
+  dueNow: number;
+  speakSessions: number;
+  speakAvg: number | null;
+  videosDone: number;
+  streakDays: number;
+  level: number;
+  mistakes: string[];
+};
+
+/** What the learner has done so far, in numbers the AI can read. */
+export async function loadSnapshot(supabase: Db, userId: string): Promise<Snapshot> {
+  const now = new Date().toISOString();
+  const [progress, weak, due, sessions, videos, profile, mistakes] = await Promise.all([
+    supabase.from("user_vocab_progress").select("status").eq("user_id", userId),
+    supabase.from("user_vocab_progress").select("id", { count: "exact", head: true }).eq("user_id", userId).gt("lapses", 0).lt("recent_correct", 3),
+    supabase.from("user_vocab_progress").select("id", { count: "exact", head: true }).eq("user_id", userId).lte("next_review_at", now),
+    supabase.from("ai_sessions").select("overall_score").eq("user_id", userId).order("created_at", { ascending: false }).limit(15),
+    supabase.from("video_progress").select("video_id", { count: "exact", head: true }).eq("user_id", userId).not("completed_at", "is", null),
+    supabase.from("profiles").select("streak_days, xp").eq("id", userId).maybeSingle(),
+    supabase.from("speaking_mistakes").select("wrong, right_text").eq("user_id", userId).eq("mastered", false).order("created_at", { ascending: false }).limit(8),
+  ]);
+  const rows = progress.data ?? [];
+  const scores = (sessions.data ?? []).map((s) => s.overall_score).filter((n): n is number => typeof n === "number");
+  return {
+    wordsLearning: rows.filter((r) => r.status !== "mastered").length,
+    wordsMastered: rows.filter((r) => r.status === "mastered").length,
+    weakWords: weak.count ?? 0,
+    dueNow: due.count ?? 0,
+    speakSessions: (sessions.data ?? []).length,
+    speakAvg: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null,
+    videosDone: videos.count ?? 0,
+    streakDays: profile.data?.streak_days ?? 0,
+    level: levelProgress(profile.data?.xp ?? 0).level,
+    mistakes: (mistakes.data ?? []).map((m) => `${m.wrong} → ${m.right_text}`),
+  };
+}
+
+const MODE_IDS = GAME_MODES.map((m) => m.id);
+const LEVEL_VI: Record<string, string> = { unknown: "chưa rõ (hãy tự đoán từ số liệu)", Beginner: "Cơ bản", Intermediate: "Trung cấp", Advanced: "Nâng cao" };
+
+type AiPlan = {
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  start_level: string;
+  gaps: string[];
+  weeks: { theme: string; goal: string; items: { key: string; mode?: string; note?: string }[] }[];
+};
+
+/**
+ * Asks the AI to read the learner and pick, week by week, which real content to study and in
+ * what order. Days are filled in by `scheduleWeek`, not by the AI.
+ */
+export async function draftPlan(input: {
+  goal: string;
+  prefs: PlanPrefs;
+  catalog: CatalogEntry[];
+  snapshot: Snapshot;
+  /** Minutes per week left for new items once reviews are counted. */
+  weekBudget: number;
+}): Promise<{ analysis: PlanAnalysis; weeks: WeekItem[][] }> {
+  const { goal, prefs, catalog, snapshot: s } = input;
+  const focus = prefs.focus.map((f) => FOCUS.find((x) => x.id === f)?.label).filter(Boolean).join(", ") || "cân bằng mọi kỹ năng";
+  const list = catalog
+    .map((c) => `${c.key} | ${c.title} | ${c.level} | ${c.topic} | ${c.minutes}'${c.done ? " | đã học" : ""}`)
+    .join("\n");
+
+  const r = await generateJson<AiPlan>({
+    system: `You are Miu, a warm English coach for ONE Vietnamese learner. You build a study plan from the content that exists in the app, never anything else.
+Content kinds: deck = vocabulary deck (practised with a game mode), lesson = grammar/usage article, video = listening with subtitles, speak = voice role-play with an AI.
+Deck game modes: flashcard (learn new words first), speed-match, audio-sniper (listening), cloze (spelling in context), dictation (listen and type). A new deck should start with flashcard; later weeks may revisit the same deck with another mode.
+
+Write in Vietnamese, friendly and concrete, addressing the learner as "bạn":
+- "summary": 2–3 sentences: what the goal needs and how the plan gets there.
+- "strengths", "weaknesses": up to 3 short points each, based on the numbers (if the learner is new, say what to watch for instead).
+- "start_level": Beginner, Intermediate or Advanced: where the plan starts.
+- "gaps": up to 3 things the goal needs that the catalogue lacks (empty if none).
+- "weeks": exactly ${prefs.weeks} weeks. Each has "theme" (2–6 words), "goal" (one sentence: what the learner can do by the end of the week) and "items": content keys from the catalogue in the order to study them, with "mode" for decks and an optional "note" (max 12 words, Vietnamese) saying why or what to pay attention to.
+Rules for items:
+- Use only keys from the catalogue, copied exactly.
+- Each week's items must add up to about ${input.weekBudget} minutes (the minutes are in the catalogue); do not exceed it by more than 15%.
+- Follow the focus areas, start at start_level and get harder week by week; prefer content not marked "đã học".
+- Mix kinds within a week so days are varied; finish a week with a speak item when the catalogue has one that fits.`,
+    contents: `Goal: ${goal}
+Time: ${prefs.minutes} minutes a day, ${prefs.weekdays.length} days a week, ${prefs.weeks} weeks.
+Focus: ${focus}. Self-assessed level: ${LEVEL_VI[prefs.level]}.
+Learner so far: ${s.wordsLearning} words learning, ${s.wordsMastered} mastered, ${s.weakWords} weak words, ${s.dueNow} due for review; ${s.speakSessions} speaking sessions${s.speakAvg !== null ? `, average score ${s.speakAvg}/100` : ""}; ${s.videosDone} videos finished; streak ${s.streakDays} days; app level ${s.level}.
+${s.mistakes.length ? `Recent speaking mistakes: ${s.mistakes.join("; ")}` : ""}
+
+Catalogue (key | title | level | topic | minutes):
+${list}`,
+    schema: {
+      type: "object",
+      properties: {
+        summary: { type: "string" },
+        strengths: { type: "array", items: { type: "string" } },
+        weaknesses: { type: "array", items: { type: "string" } },
+        start_level: { type: "string", enum: ["Beginner", "Intermediate", "Advanced"] },
+        gaps: { type: "array", items: { type: "string" } },
+        weeks: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              theme: { type: "string" },
+              goal: { type: "string" },
+              items: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    key: { type: "string", enum: catalog.map((c) => c.key) },
+                    mode: { type: "string", enum: MODE_IDS },
+                    note: { type: "string" },
+                  },
+                  required: ["key"],
+                },
+              },
+            },
+            required: ["theme", "goal", "items"],
+          },
+        },
+      },
+      required: ["summary", "strengths", "weaknesses", "start_level", "gaps", "weeks"],
+    },
+    temperature: 0.6,
+    timeoutMs: 50_000,
+    fallbackTimeoutMs: 40_000,
+  });
+
+  const byKey = new Map(catalog.map((c) => [c.key, c]));
+  const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
+  const list3 = (v: unknown) => (Array.isArray(v) ? v.map((x) => cut(x, 200)).filter(Boolean).slice(0, 3) : []);
+  const aiWeeks = Array.isArray(r.weeks) ? r.weeks.slice(0, prefs.weeks) : [];
+
+  const weeks: WeekItem[][] = [];
+  const themes: PlanAnalysis["weeks"] = [];
+  for (let w = 0; w < prefs.weeks; w++) {
+    const wk = aiWeeks[w];
+    themes.push({ theme: cut(wk?.theme, 60) || `Tuần ${w + 1}`, goal: cut(wk?.goal, 200) });
+    weeks.push(
+      (wk?.items ?? []).flatMap((it) => {
+        const c = byKey.get(it.key);
+        if (!c) return [];
+        const mode = c.kind === "deck" ? (MODE_IDS.includes(it.mode as never) ? it.mode! : "flashcard") : null;
+        const modeLabel = mode ? GAME_MODES.find((m) => m.id === mode)?.title : null;
+        return [{ kind: c.kind, ref: c.ref, mode, title: modeLabel ? `${c.title} · ${modeLabel}` : c.title, note: cut(it.note, 200) || null, minutes: c.minutes }];
+      }),
+    );
+  }
+
+  return {
+    analysis: {
+      summary: cut(r.summary, 600),
+      strengths: list3(r.strengths),
+      weaknesses: list3(r.weaknesses),
+      startLevel: ["Beginner", "Intermediate", "Advanced"].includes(r.start_level) ? r.start_level : "Beginner",
+      gaps: list3(r.gaps),
+      weeks: themes,
+    },
+    weeks,
+  };
+}

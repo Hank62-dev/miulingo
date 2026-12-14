@@ -6,6 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/shared/supabase/server";
 import { LevelBadge } from "@/shared/ui/badge";
 import { LessonMarkdown } from "@/features/lessons/components/markdown";
+import { hasOpenLessonTask } from "@/features/plan/lib/plan-data";
+import { LessonDone } from "@/features/plan/components/lesson-done";
 
 const getLesson = cache(async (slug: string) => {
   const supabase = await createClient();
@@ -20,6 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/learn/lessons/[sl
 export default async function LessonPage({ params }: PageProps<"/learn/lessons/[slug]">) {
   const lesson = await getLesson((await params).slug);
   if (!lesson) notFound();
+  const inPlan = await hasOpenLessonTask(lesson.slug);
   return (
     <article className="mx-auto max-w-2xl">
       <Link href="/learn/lessons" className="inline-flex items-center gap-1 text-sm font-bold text-ink-soft hover:text-pink">
@@ -32,6 +35,7 @@ export default async function LessonPage({ params }: PageProps<"/learn/lessons/[
       <h1 className="mt-2 font-display text-[2rem] font-extrabold leading-tight tracking-tight sm:text-5xl">{lesson.title}</h1>
       {lesson.summary && <p className="mt-3 text-lg font-semibold text-ink-soft">{lesson.summary}</p>}
       <LessonMarkdown source={lesson.body} className="mt-8" />
+      {inPlan && <LessonDone slug={lesson.slug} />}
     </article>
   );
 }

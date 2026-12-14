@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { scheduleWeek, type WeekItem } from "./schedule";
+
+const item = (ref: string, minutes: number): WeekItem => ({ kind: "deck", ref, mode: "flashcard", title: ref, note: null, minutes });
+const days = ["2026-12-14", "2026-12-15", "2026-12-16"];
+
+describe("scheduleWeek", () => {
+  it("fills days in order up to the daily minutes", () => {
+    const tasks = scheduleWeek({ week: 1, days, minutes: 20, items: [item("a", 10), item("b", 10), item("c", 10)], hasWords: false, hasWeakWords: false, first: true });
+    const byDay = (d: string) => tasks.filter((t) => t.day === d).map((t) => t.ref ?? t.kind);
+    // No words yet on the very first day, so no review there.
+    expect(byDay(days[0])).toEqual(["a", "b"]);
+    expect(byDay(days[1])).toEqual(["review", "c"]);
+    expect(byDay(days[2])).toEqual(["review"]);
+  });
+
+  it("never drops an item: overflow goes to the lightest day", () => {
+    const items = [item("a", 15), item("b", 15), item("c", 15), item("d", 15)];
+    const tasks = scheduleWeek({ week: 2, days, minutes: 15, items, hasWords: true, hasWeakWords: false, first: false });
+    expect(tasks.filter((t) => t.kind === "deck")).toHaveLength(4);
+    expect(new Set(tasks.map((t) => t.week))).toEqual(new Set([2]));
+  });
+
+  it("adds one weak-word slot midweek when there are weak words", () => {
+    const tasks = scheduleWeek({ week: 1, days, minutes: 20, items: [], hasWords: true, hasWeakWords: true, first: true });
+    expect(tasks.filter((t) => t.kind === "weak").map((t) => t.day)).toEqual([days[1]]);
+  });
+
+  it("numbers positions within each day", () => {
+    const tasks = scheduleWeek({ week: 1, days: [days[0]], minutes: 30, items: [item("a", 5), item("b", 5)], hasWords: true, hasWeakWords: false, first: true });
+    expect(tasks.map((t) => t.position)).toEqual([0, 1, 2]);
+  });
+
+  it("skips reviews when the day is too short for them", () => {
+    const tasks = scheduleWeek({ week: 1, days, minutes: 10, items: [item("a", 8)], hasWords: true, hasWeakWords: true, first: true });
+    expect(tasks.map((t) => t.kind)).toEqual(["deck"]);
+  });
+});

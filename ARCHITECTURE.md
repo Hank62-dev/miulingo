@@ -43,6 +43,7 @@ Thư mục nào không cần thì không có.
 | `lessons` | Hiển thị bài giảng viết bằng Markdown | `/learn/lessons/**` |
 | `watch` | Xem video phụ đề song ngữ, chép chính tả, tra từ, nhập video | `/watch/**`, `/api/dictionary` |
 | `speak` | Nhập vai nói chuyện với Miu AI, chấm điểm, sổ lỗi sai | `/speak/**`, `/api/speak` |
+| `plan` | Lộ trình học: AI đọc mục tiêu và tình hình học, chọn bài có thật cho từng tuần; `schedule.ts` chia vào từng ngày; tự đánh dấu khi học xong | `/lo-trinh`, thẻ "Hôm nay học gì" ở `/home` |
 | `progress` | XP, cấp độ, chuỗi ngày học, màn hình kết thúc buổi học (`game-shell`) | Mọi trò chơi và buổi học |
 | `mascot` | Mèo Miu: hình vẽ, tâm trạng, phụ kiện | Khắp nơi |
 | `seasons` | Trang trí theo mùa (Noel, Tết...) | Thanh trên cùng, trang chủ |

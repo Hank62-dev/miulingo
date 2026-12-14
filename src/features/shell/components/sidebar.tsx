@@ -5,7 +5,7 @@ import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useState } from "react";
-import { BookOpen, Clapperboard, Home, LayoutGrid, LogOut, MessageCircleHeart, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
+import { BookOpen, Clapperboard, Home, LayoutGrid, LogOut, Map as MapIcon, MessageCircleHeart, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
 import { NAV_ITEMS } from "./nav-items";
 import { Logo } from "./logo";
@@ -174,6 +174,7 @@ function TabItem({ href, label, icon, active }: { href: string; label: string; i
 }
 
 const MORE_ITEMS = [
+  { href: "/lo-trinh", label: "Lộ trình", icon: MapIcon, tint: "bg-[#efe6ff] dark:bg-[#2a2440]" },
   { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-pink-faint" },
   { href: "/leaderboard", label: "Bảng xếp hạng", icon: Trophy, tint: "bg-gold-soft" },
   { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-surface-2" },

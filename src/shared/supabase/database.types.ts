@@ -273,6 +273,64 @@ export type Database = {
         },
         [FK<"speaking_mistakes_user_id_fkey", "user_id", "profiles">, FK<"speaking_mistakes_session_id_fkey", "session_id", "ai_sessions">]
       >;
+      learning_plans: Table<
+        {
+          analysis: Json;
+          created_at: string;
+          end_date: string;
+          goal: string;
+          id: string;
+          prefs: Json;
+          start_date: string;
+          status: string;
+          user_id: string;
+        },
+        {
+          analysis?: Json;
+          created_at?: string;
+          end_date: string;
+          goal: string;
+          id?: string;
+          prefs?: Json;
+          start_date: string;
+          status?: string;
+          user_id?: string;
+        },
+        [FK<"learning_plans_user_id_fkey", "user_id", "profiles">]
+      >;
+      plan_tasks: Table<
+        {
+          day: string;
+          done_at: string | null;
+          id: string;
+          kind: string;
+          minutes: number;
+          mode: string | null;
+          note: string | null;
+          plan_id: string;
+          position: number;
+          ref: string | null;
+          title: string;
+          user_id: string;
+          week: number;
+        },
+        {
+          day: string;
+          done_at?: string | null;
+          id?: string;
+          kind: string;
+          minutes: number;
+          mode?: string | null;
+          note?: string | null;
+          plan_id: string;
+          position?: number;
+          ref?: string | null;
+          title: string;
+          user_id?: string;
+          week: number;
+        },
+        [FK<"plan_tasks_user_id_fkey", "user_id", "profiles">, FK<"plan_tasks_plan_id_fkey", "plan_id", "learning_plans">]
+      >;
       user_vocab_progress: Table<
         {
           ease_factor: number;

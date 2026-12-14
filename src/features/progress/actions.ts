@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/shared/supabase/server";
+import { completeMatchingTask } from "@/features/plan/lib/plan-data";
 
 const ActivitySchema = z.object({
   activity: z.enum(["flashcard", "speed_match", "audio_sniper", "context_cloze", "video_watch", "dictation", "ai_session"]),
@@ -37,6 +38,8 @@ export async function recordActivity(input: ActivityInput): Promise<{ ok: true; 
     p_ref_id: parsed.data.refId,
   });
   if (error) return { ok: false, error: error.message };
+  // Tick off the matching task in the learner's plan, if any. A failure here must not cost the reward.
+  await completeMatchingTask(supabase, parsed.data.activity, parsed.data.refId).catch((e) => console.error("[plan] tick failed", e));
   // XP, streak, quests and the leaderboard show on many tabs: drop every cached page.
   revalidatePath("/", "layout");
   return { ok: true, data: data as unknown as ActivityResult };
