@@ -43,10 +43,9 @@ export function FilterBar({ path, groups }: { path: string; groups: FilterGroup[
     return s ? `${path}?${s}` : path;
   };
 
-  const rows = groups
-    .map((g) => ({ ...g, options: g.options.filter((o) => o.count > 0 || o.slug === g.active) }))
-    // A group with a single choice filters nothing.
-    .filter((g) => g.options.length > 1 || g.active);
+  // A group with a single choice filters nothing. Choices with nothing in them right now stay in
+  // place (dimmed) instead of vanishing, so the row doesn't change shape under the finger.
+  const rows = groups.filter((g) => g.options.length > 1);
   if (!rows.length) return null;
 
   return (
@@ -59,6 +58,13 @@ export function FilterBar({ path, groups }: { path: string; groups: FilterGroup[
             <div className="inline-flex max-w-full overflow-x-auto rounded-2xl border-2 border-line bg-surface p-1 shadow-brut-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {items.map((o) => {
                 const on = g.active === o.slug;
+                if (!on && o.count === 0)
+                  return (
+                    <span key={o.label} aria-disabled="true" className="inline-flex h-9 shrink-0 cursor-default items-center gap-1.5 rounded-xl px-3.5 font-display text-sm font-extrabold text-muted/60 sm:px-4">
+                      {o.label}
+                      <span className="tabular text-xs">0</span>
+                    </span>
+                  );
                 return (
                   <Link
                     key={o.label}
@@ -82,6 +88,13 @@ export function FilterBar({ path, groups }: { path: string; groups: FilterGroup[
           <nav key={g.param} aria-label={g.label} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
             {items.map((o) => {
               const on = g.active === o.slug;
+              if (!on && o.count === 0)
+                return (
+                  <span key={o.label} aria-disabled="true" className="inline-flex h-9 shrink-0 cursor-default items-center gap-1.5 rounded-full border-2 border-dashed border-line/15 px-3.5 font-display text-sm font-extrabold text-muted/60">
+                    {o.label}
+                    <span className="tabular text-xs">0</span>
+                  </span>
+                );
               return (
                 <Link
                   key={o.label}
