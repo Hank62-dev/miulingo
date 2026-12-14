@@ -25,27 +25,37 @@ export type FilterGroup = {
   options: { slug: string; label: string; count: number }[];
   /** "tabs": a joined switch, for the main split. "chips": separate pills. */
   look?: "tabs" | "chips";
+  /**
+   * A lower tier, narrowed by the groups above it: only choices that have items show, and
+   * changing a group above clears this one.
+   */
+  tier?: boolean;
 };
 
 /**
- * Filters for a list, one row per group. Each group has its own "all" choice, and choices from
- * different groups combine (Hội thoại + Cơ bản). Plain links, so the list is filtered on the
+ * Filters for a list, one row per group. Each group has its own "all" choice. Groups are tiers, top
+ * to bottom: a "tier" group only offers what is left after the groups above it (Hội thoại → its
+ * levels), and picking above starts it over. Plain links, so the list is filtered on the
  * server and the choice survives a reload or a shared link.
  */
 export function FilterBar({ path, groups }: { path: string; groups: FilterGroup[] }) {
   const href = (param: string, slug: string | null) => {
     const q = new URLSearchParams();
-    for (const g of groups) {
-      const v = g.param === param ? slug : g.active;
+    const changed = groups.findIndex((g) => g.param === param);
+    groups.forEach((g, i) => {
+      // Groups below the one being changed start over if they are tiers of it.
+      const v = i === changed ? slug : i > changed && g.tier ? null : g.active;
       if (v) q.set(g.param, v);
-    }
+    });
     const s = q.toString();
     return s ? `${path}?${s}` : path;
   };
 
   // A group with a single choice filters nothing. Choices with nothing in them right now stay in
   // place (dimmed) instead of vanishing, so the row doesn't change shape under the finger.
-  const rows = groups.filter((g) => g.options.length > 1);
+  const rows = groups
+    .map((g) => (g.tier ? { ...g, options: g.options.filter((o) => o.count > 0 || o.slug === g.active) } : g))
+    .filter((g) => g.options.length > 1 || g.active);
   if (!rows.length) return null;
 
   return (

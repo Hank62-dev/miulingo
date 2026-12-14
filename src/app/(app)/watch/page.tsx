@@ -43,9 +43,8 @@ export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
     (a, b) => Number(!!b.created_by) - Number(!!a.created_by) || (LEVEL_ORDER[a.level ?? ""] ?? 9) - (LEVEL_ORDER[b.level ?? ""] ?? 9),
   );
   const completed = all.filter((v) => byVideo.get(v.id)?.completed_at).length;
-  // Each group counts within the other group's choice, so the numbers match what a tap would show.
+  // Kind first, then the levels within that kind.
   const ofKind = kind ? all.filter((v) => kindOf(v.source) === kind.source) : all;
-  const ofLevel = level ? all.filter((v) => v.level === level) : all;
   const shown = ofKind.filter((v) => !level || v.level === level);
 
   return (
@@ -70,10 +69,11 @@ export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
             label: "Lọc theo loại bài",
             allLabel: "Tất cả",
             active: kind?.slug ?? null,
-            options: KINDS.map((k) => ({ slug: k.slug, label: k.label, count: ofLevel.filter((v) => kindOf(v.source) === k.source).length })),
+            options: KINDS.map((k) => ({ slug: k.slug, label: k.label, count: all.filter((v) => kindOf(v.source) === k.source).length })),
             look: "tabs",
           },
-          levelGroup(level, (l) => ofKind.filter((v) => v.level === l).length),
+          // Levels are the second tier: only those the chosen kind has.
+          { ...levelGroup(level, (l) => ofKind.filter((v) => v.level === l).length), tier: true },
         ]}
       />
 
