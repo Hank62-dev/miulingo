@@ -131,9 +131,6 @@ export function HomeDashboard({
 
   return (
     <div className="space-y-9 md:space-y-10">
-      {/* The plan's tasks for today come first: it is what to do next */}
-      <TodayCard plan={plan} />
-
       {/* Greeting: open layout, Miu peeks in beside the headline */}
       <section className="relative">
         <span className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full md:-right-10 md:-top-16 md:h-[30rem] md:w-[30rem] bg-[radial-gradient(circle,#ffd0e1_0%,transparent_68%)] opacity-80 dark:bg-[radial-gradient(circle,rgba(255,92,154,0.22)_0%,transparent_68%)]" aria-hidden />
@@ -253,6 +250,8 @@ export function HomeDashboard({
               );
             })}
           </ul>
+          {/* The plan's tasks for today, right under the daily quests */}
+          <TodayCard plan={plan} className="mt-5" />
         </section>
 
         {/* Week streak: seven flames in a row, no box */}

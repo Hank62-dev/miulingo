@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, Dumbbell, Mic, RotateCcw, Trash2, X } from "lucide-react";
 import { deleteMistake, practiseMistake, setMistakeLearned } from "@/features/speak/actions";
+import { acceptedAnswers, loose } from "@/features/speak/lib/answers";
 import { Button, buttonClass } from "@/shared/ui/button";
 import { SpeakButton } from "@/shared/components/speak-button";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
@@ -27,15 +28,6 @@ export type Mistake = {
 
 const ROUND = 8;
 
-/** Compares answers loosely: case, spacing and end punctuation don't count. */
-const loose = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[’`]/g, "'")
-    .replace(/[^a-z0-9' ]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
 /** The learner's sentence split around the wrong part, so it can be underlined. */
 function splitSaid(m: Mistake) {
   const said = m.said ?? "";
@@ -44,9 +36,17 @@ function splitSaid(m: Mistake) {
   return { before: said.slice(0, at), part: said.slice(at, at + m.wrong.length), after: said.slice(at + m.wrong.length) };
 }
 
+/** The learner's sentence with the first accepted fix in place, for reading aloud. */
 function fixedSentence(m: Mistake) {
   const s = splitSaid(m);
-  return s ? `${s.before}${m.right_text}${s.after}` : m.right_text;
+  const r = acceptedAnswers(m.right_text)[0] ?? m.right_text;
+  return s ? `${s.before}${r}${s.after}` : r;
+}
+
+/** Each accepted fix on its own, and each put back into the learner's sentence. */
+function accepted(m: Mistake) {
+  const s = splitSaid(m);
+  return acceptedAnswers(m.right_text).flatMap((r) => (s ? [r, `${s.before}${r}${s.after}`] : [r])).map(loose);
 }
 
 export function MistakeBook({ initial }: { initial: Mistake[] }) {
@@ -198,7 +198,7 @@ function Practice({
 
   async function check() {
     if (checked !== null || !typed.trim()) return;
-    const ok = loose(typed) === loose(m.right_text) || loose(typed) === loose(fixedSentence(m));
+    const ok = accepted(m).includes(loose(typed));
     setChecked(ok);
     if (ok) {
       setRight((n) => n + 1);

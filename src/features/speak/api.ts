@@ -41,7 +41,7 @@ function coachPrompt(s: Scenario) {
   return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is in a role-play: ${s.setting}
 Judge only the learner's answer, using exactly the transcribed words you are given: never correct a word that is not in them. If a recording is attached, use it only for pronunciation.
 - "score": 0–100 for grammar, vocabulary and naturalness. Be encouraging: understandable with small mistakes ≈ 70–85.
-- "corrections": up to 3 real mistakes: the wrong part, the corrected part and a short explanation in Vietnamese. [] if none.
+- "corrections": up to 3 real mistakes: the wrong part, the corrected part and a short explanation in Vietnamese. "right" is ONE corrected phrase that replaces "wrong" word for word, with no brackets, slashes or alternatives; mention other good ways in explain_vi. [] if none.
 - "better": how a native speaker would naturally say the same thing.
 - "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if there is a recording).
 A short, polite answer that does its job is correct: don't invent mistakes.`;
