@@ -176,10 +176,28 @@ type TabIcon = React.ComponentType<{ className?: string; strokeWidth?: number }>
 /** A tab's icon: pink and lifted a little while its tab is open. */
 function TabOrb({ active, icon: Icon }: { active: boolean; icon: TabIcon }) {
   return (
-    // The open tab's icon rises above the bar.
+    // The open tab's icon rises into the glass circle above the bar.
     <motion.span className="relative z-[1] grid h-7 place-items-center" animate={{ y: active ? -22 : 0, scale: active ? 1.15 : 1 }} transition={TAB_SPRING}>
       <Icon className={cn("h-[22px] w-[22px] transition-colors duration-200", active ? "text-pink" : "text-ink-soft")} strokeWidth={active ? 2.6 : 2.2} />
     </motion.span>
+  );
+}
+
+/**
+ * The open tab on phones: a see-through glass circle on the bar's top edge, holding the tab's icon.
+ * It glides to whichever tab is open.
+ */
+function OpenTabBottom({ index, count }: { index: number; count: number }) {
+  if (index < 0) return null;
+  const w = 100 / count;
+  return (
+    <motion.span
+      aria-hidden
+      className="pointer-events-none absolute top-[-28px] h-14 w-14 rounded-full bg-white/25 ring-1 ring-white/50 backdrop-blur-md dark:bg-white/10 dark:ring-white/15"
+      initial={false}
+      animate={{ left: `calc(${index * w + w / 2}% - 28px)` }}
+      transition={{ type: "spring", stiffness: 500, damping: 40 }}
+    />
   );
 }
 
@@ -293,6 +311,9 @@ export function MobileNav() {
   const muted = useSoundStore((s) => s.muted);
   const toggleMuted = useSoundStore((s) => s.toggleMuted);
   const moreActive = MORE_ITEMS.some((m) => pathname === m.href || pathname.startsWith(m.href + "/"));
+  // Which tab is open: a menu being opened wins over the page you are on.
+  const pageIndex = TABS.findIndex((t) => t.match.some((m) => pathname === m || pathname.startsWith(m + "/")));
+  const openIndex = open || moreActive ? TABS.length + 1 : practiceOpen || practiceActive ? TABS.length : pageIndex;
 
   return (
     <>
@@ -302,6 +323,7 @@ export function MobileNav() {
         aria-label="Điều hướng chính"
       >
         <ul className="relative flex items-start">
+          <OpenTabBottom index={openIndex} count={TABS.length + 2} />
           {TABS.map((t) => {
             const active = !open && !moreActive && t.match.some((m) => pathname === m || pathname.startsWith(m + "/"));
             return <TabItem key={t.href} href={t.href} label={t.label} icon={t.icon} active={active && !practiceOpen} onTap={() => setPracticeOpen(false)} />;
