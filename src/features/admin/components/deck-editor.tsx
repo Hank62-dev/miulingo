@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ClipboardPaste, Eye, Plus, Save, Sparkles, Wand2, X } from "lucide-react";
 import { aiCompleteWords, aiMoreWords, deleteDeck, deleteWord, saveDeck, saveWords } from "@/features/admin/actions";
@@ -22,6 +22,8 @@ type Word = {
   example_en: string;
   example_vi: string;
   image_url: string;
+  /** Added in this session (by AI or pasted) and not saved yet: shown highlighted for review. */
+  fresh?: boolean;
 };
 type DbWord = { id: string; word: string; phonetic: string | null; part_of_speech: string | null; meaning_vi: string; example_en: string | null; example_vi: string | null; image_url: string | null };
 
@@ -63,6 +65,7 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
   const [dirty, setDirty] = useState(false);
   const [paste, setPaste] = useState<string | null>(null);
   const [more, setMore] = useState<{ count: number; hint: string } | null>(null);
+  const jumpTo = useRef<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
@@ -71,6 +74,13 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
     window.addEventListener("beforeunload", h);
     return () => window.removeEventListener("beforeunload", h);
   }, [dirty]);
+
+  // After new words land at the bottom, bring the first one into view.
+  useEffect(() => {
+    if (!jumpTo.current) return;
+    document.getElementById(`word-${jumpTo.current}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    jumpTo.current = null;
+  }, [rows]);
 
   const update = (key: string, patch: Partial<Word>) => {
     setRows((r) => r.map((w) => (w.key === key ? { ...w, ...patch } : w)));
@@ -96,6 +106,7 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
       (d) => (d ? `Đã lưu: ${d.updated} từ cập nhật, ${d.added} từ mới` : "Đã lưu"),
       () => {
         setDirty(false);
+        setRows((r) => r.map((w) => (w.fresh ? { ...w, fresh: false } : w)));
         router.refresh();
       },
     );
@@ -119,10 +130,9 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
       (d) => `AI đã thêm ${d?.length ?? 0} từ mới vào cuối bảng. Kiểm tra lại rồi bấm Lưu.`,
       (d) => {
         if (!d?.length) return;
-        setRows((r) => [
-          ...r,
-          ...d.map((w) => ({ ...blank(w.word, w.meaning_vi), phonetic: w.phonetic, part_of_speech: w.part_of_speech, example_en: w.example_en, example_vi: w.example_vi })),
-        ]);
+        const added = d.map((w) => ({ ...blank(w.word, w.meaning_vi), phonetic: w.phonetic, part_of_speech: w.part_of_speech, example_en: w.example_en, example_vi: w.example_vi, fresh: true }));
+        setRows((r) => [...r, ...added]);
+        jumpTo.current = added[0].key;
         setMore(null);
         setDirty(true);
       },
@@ -292,8 +302,11 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
                 tone="pink"
                 onClick={() => {
                   const have = new Set(rows.map((w) => w.word.toLowerCase()));
-                  const add = parsePaste(paste).filter((w) => !have.has(w.word.toLowerCase()));
+                  const add = parsePaste(paste)
+                    .filter((w) => !have.has(w.word.toLowerCase()))
+                    .map((w) => ({ ...w, fresh: true }));
                   setRows((r) => [...r, ...add]);
+                  if (add.length) jumpTo.current = add[0].key;
                   setPaste(null);
                   setDirty(true);
                   toast(true, `Đã thêm ${add.length} dòng. Bấm "AI điền thiếu" để có phiên âm và ví dụ.`);
@@ -312,10 +325,25 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
             {rows.map((w, i) => {
               const expanded = open === w.key;
               const missing = !w.word.trim() || !w.meaning_vi.trim();
+              const firstFresh = w.fresh && !rows[i - 1]?.fresh;
+              const freshCount = firstFresh ? rows.slice(i).filter((x) => x.fresh).length : 0;
               return (
-                <li key={w.key} className={cn("py-2", expanded && "bg-pink-faint/60 dark:bg-white/[0.03]")}>
+                <li
+                  key={w.key}
+                  id={`word-${w.key}`}
+                  className={cn(
+                    "scroll-mt-24 py-2",
+                    w.fresh && "relative bg-pink-faint/70 before:absolute before:inset-y-0 before:-left-3 before:w-1 before:rounded-full before:bg-pink dark:bg-pink/[0.07]",
+                    expanded && !w.fresh && "bg-pink-faint/60 dark:bg-white/[0.03]",
+                  )}
+                >
+                  {firstFresh && (
+                    <p className="mb-2 flex items-center gap-2 text-xs font-extrabold text-pink">
+                      <Sparkles className="h-3.5 w-3.5" /> {freshCount} từ mới bên dưới, chưa lưu: xem lại rồi bấm Lưu
+                    </p>
+                  )}
                   <div className="flex items-center gap-2">
-                    <span className="w-6 shrink-0 text-right text-xs font-bold text-muted tabular">{i + 1}</span>
+                    <span className={cn("w-6 shrink-0 text-right text-xs font-bold tabular", w.fresh ? "text-pink" : "text-muted")}>{w.fresh ? "Mới" : i + 1}</span>
                     <Input
                       value={w.word}
                       onChange={(e) => update(w.key, { word: e.target.value })}
@@ -342,6 +370,14 @@ export function DeckEditor({ deck, words: initial, topics }: { deck: Meta; words
                       ⋯
                     </button>
                   </div>
+                  {w.fresh && !expanded && (w.phonetic || w.example_en) && (
+                    <p className="ml-8 mt-1 text-sm font-semibold text-ink-soft">
+                      {w.phonetic && <span className="mr-2 text-muted">{w.phonetic}</span>}
+                      {w.part_of_speech && <span className="mr-2 text-xs font-bold text-muted">{w.part_of_speech}</span>}
+                      {w.example_en}
+                      {w.example_vi && <span className="block text-muted">{w.example_vi}</span>}
+                    </p>
+                  )}
                   {expanded && (
                     <div className="ml-8 mt-2 grid gap-2 pb-2 sm:grid-cols-2">
                       <Field label="Phiên âm">
