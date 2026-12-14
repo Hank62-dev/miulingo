@@ -5,6 +5,7 @@ import { Topbar } from "@/components/layout/topbar";
 import { MascotDock } from "@/components/layout/mascot-dock";
 import { RewardOverlay } from "@/components/layout/reward-overlay";
 import { StoreHydrator } from "@/components/layout/store-hydrator";
+import { AppRefresh } from "@/components/layout/app-refresh";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await getUserStats();
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <MobileNav />
       <MascotDock />
       <RewardOverlay />
+      <AppRefresh />
     </div>
     </StoreHydrator>
   );
