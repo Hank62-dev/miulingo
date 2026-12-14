@@ -11,15 +11,23 @@ import { HeroPill } from "@/features/shell/components/page-hero";
 import { tintAt } from "@/shared/lib/tints";
 import { StoryIcon } from "@/shared/ui/icons";
 import { cn } from "@/shared/lib/utils";
-import { LevelFilter, levelFromParam } from "@/shared/components/level-filter";
+import { FilterBar, LEVELS, levelFromParam } from "@/shared/components/level-filter";
 
 export const metadata: Metadata = { title: "Xem & Nghe" };
+
+/** Dialogues written for the app, or YouTube videos (the admin's and the learner's own). */
+const KINDS = [
+  { slug: "hoi-thoai", label: "Hội thoại", source: "story" },
+  { slug: "youtube", label: "Video YouTube", source: "youtube" },
+] as const;
+const kindOf = (source: string | null) => (source === "youtube" ? "youtube" : "story");
 
 const LEVEL_ORDER: Record<string, number> = { Beginner: 0, Intermediate: 1, Advanced: 2 };
 
 export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
   const [user, supabase, sp] = await Promise.all([getUser(), createClient(), searchParams]);
   const level = levelFromParam(sp["cap-do"]);
+  const kind = KINDS.find((k) => k.slug === sp["loai"]) ?? null;
   const [{ data: videos }, { data: progress }] = await Promise.all([
     supabase
       .from("videos")
@@ -35,9 +43,10 @@ export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
     (a, b) => Number(!!b.created_by) - Number(!!a.created_by) || (LEVEL_ORDER[a.level ?? ""] ?? 9) - (LEVEL_ORDER[b.level ?? ""] ?? 9),
   );
   const completed = all.filter((v) => byVideo.get(v.id)?.completed_at).length;
-  const counts: Record<string, number> = {};
-  for (const v of all) if (v.level) counts[v.level] = (counts[v.level] ?? 0) + 1;
-  const shown = level ? all.filter((v) => v.level === level) : all;
+  // Each group counts within the other group's choice, so the numbers match what a tap would show.
+  const ofKind = kind ? all.filter((v) => kindOf(v.source) === kind.source) : all;
+  const ofLevel = level ? all.filter((v) => v.level === level) : all;
+  const shown = ofKind.filter((v) => !level || v.level === level);
 
   return (
     <div className="space-y-8">
@@ -53,9 +62,23 @@ export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
         </Link>
       </WatchHero>
 
-      <LevelFilter path="/watch" active={level} counts={counts} total={all.length} />
+      <FilterBar
+        path="/watch"
+        total={all.length}
+        groups={[
+          { param: "loai", active: kind?.slug ?? null, options: KINDS.map((k) => ({ slug: k.slug, label: k.label, count: ofLevel.filter((v) => kindOf(v.source) === k.source).length })) },
+          { param: "cap-do", active: LEVELS.find((l) => l.value === level)?.slug ?? null, options: LEVELS.map((l) => ({ slug: l.slug, label: l.label, count: ofKind.filter((v) => v.level === l.value).length })) },
+        ]}
+      />
 
-      {all.length === 0 ? (
+      {all.length > 0 && shown.length === 0 ? (
+        <div className="card p-10 text-center">
+          <p className="font-display text-xl font-extrabold">Chưa có bài nào khớp bộ lọc</p>
+          <Link href="/watch" className="mt-2 inline-block font-bold text-pink hover:underline">
+            Xem tất cả bài
+          </Link>
+        </div>
+      ) : all.length === 0 ? (
         <div className="card p-10 text-center">
           <p className="font-display text-xl font-extrabold">Chưa có bài nghe nào</p>
           <p className="mt-1 text-ink-soft">Thêm một video YouTube kèm phụ đề để bắt đầu.</p>
