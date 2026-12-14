@@ -77,3 +77,24 @@ describe("helpers", () => {
     expect(youtubeIdFromUrl(url)).toBe(id);
   });
 });
+
+describe("YouTube transcript with screen-reader labels", () => {
+  it("drops the spoken time glued to each stamp", () => {
+    const pasted = "5:565 minutes, 56 secondsIn other words, we need to be gritty about getting our kids grittier. Thank you.\n\n6:036 minutes, 3 seconds(Applause)";
+    expect(parseTranscript(pasted).map((l) => [l.start, l.en])).toEqual([
+      [356, "In other words, we need to be gritty about getting our kids grittier. Thank you."],
+      [363, "(Applause)"],
+    ]);
+  });
+
+  it("handles seconds only, a single unit, hours and the Vietnamese labels", () => {
+    expect(parseTranscript("0:077 secondsImagine you're on a cruise")[0].en).toBe("Imagine you're on a cruise");
+    expect(parseTranscript("1:001 minuteHello")[0].en).toBe("Hello");
+    expect(parseTranscript("1:02:031 hour, 2 minutes, 3 secondsHi")[0]).toMatchObject({ start: 3723, en: "Hi" });
+    expect(parseTranscript("5:565 phút, 56 giâyXin chào")[0].en).toBe("Xin chào");
+  });
+
+  it("keeps text that only happens to start with a duration", () => {
+    expect(parseTranscript("0:10 5 minutes later, she came back")[0].en).toBe("5 minutes later, she came back");
+  });
+});

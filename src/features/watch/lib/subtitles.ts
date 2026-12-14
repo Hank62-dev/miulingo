@@ -60,8 +60,9 @@ export function parseTranscript(text: string): SubtitleLine[] {
     const m = row.match(/^((?:\d+:)?\d{1,2}:\d{2})\s*(.*)$/);
     if (m) {
       pending = toSeconds(m[1]);
-      if (m[2]) {
-        lines.push({ start: pending, end: pending + 3, en: decode(m[2]) });
+      const rest = stripSpokenTime(m[2], pending);
+      if (rest) {
+        lines.push({ start: pending, end: pending + 3, en: decode(rest) });
         pending = null;
       }
     } else if (pending !== null) {
@@ -71,6 +72,23 @@ export function parseTranscript(text: string): SubtitleLine[] {
   }
   for (let i = 0; i < lines.length - 1; i++) lines[i].end = Math.max(lines[i].start + 0.5, lines[i + 1].start);
   return lines;
+}
+
+const SPOKEN_UNIT: Record<string, number> = { hour: 3600, hours: 3600, giờ: 3600, minute: 60, minutes: 60, phút: 60, second: 1, seconds: 1, giây: 1 };
+const SPOKEN_TIME = /^(?:\d+\s*(?:hours?|minutes?|seconds?|giờ|phút|giây)(?:,\s*|\s+(?=\d))?)+/i;
+
+/**
+ * Copying YouTube's transcript panel also copies the label read out to screen readers, glued
+ * to the time stamp: "5:56" + "5 minutes, 56 seconds" + "In other words…". Drops that label,
+ * but only when it says the same time as the stamp, so a line that really starts with
+ * "5 minutes" stays intact.
+ */
+export function stripSpokenTime(text: string, seconds: number): string {
+  const m = text.match(SPOKEN_TIME);
+  if (!m) return text;
+  let total = 0;
+  for (const [, n, unit] of m[0].matchAll(/(\d+)\s*([a-zà-ỹ]+)/gi)) total += Number(n) * (SPOKEN_UNIT[unit.toLowerCase()] ?? NaN);
+  return total === seconds ? text.slice(m[0].length).trim() : text;
 }
 
 export type Token = { text: string; word: boolean };
