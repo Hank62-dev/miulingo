@@ -80,7 +80,8 @@ export async function handleDictionaryRequest(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "invalid word" }, { status: 400 });
   const word = parsed.data.word.toLowerCase().replace(/’/g, "'");
   const context = parsed.data.context;
-  const key = `${word}|${hasGemini() ? context ?? "" : ""}`;
+  // The free sources do not depend on the sentence, so one answer per word is cached.
+  const key = word;
   if (cache.has(key)) return NextResponse.json(cache.get(key));
 
   // 1. Our own curated vocabulary.
@@ -96,7 +97,8 @@ export async function handleDictionaryRequest(request: NextRequest) {
   let meaningVi = own?.meaning_vi ?? null;
   let partOfSpeech = own?.part_of_speech ?? free?.partOfSpeech ?? null;
 
-  // 2. Gemini gives a meaning that fits the sentence; 3. a free translator otherwise.
+  // 2. A free translator; 3. Gemini only when the free sources have nothing, so lookups spend no AI quota.
+  meaningVi ??= await translateFallback(word);
   if (!meaningVi && hasGemini()) {
     try {
       const g = await generateJson<{ meaning_vi: string; part_of_speech: string }>({
@@ -113,7 +115,6 @@ export async function handleDictionaryRequest(request: NextRequest) {
       partOfSpeech ??= g.part_of_speech;
     } catch {}
   }
-  meaningVi ??= await translateFallback(word);
 
   const entry: DictionaryEntry = {
     word,
