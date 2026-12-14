@@ -63,8 +63,7 @@ export async function createPlan(input: z.input<typeof PlanInput>): Promise<Resu
   const deckTitle = (ref: string) => catalog.find((c) => c.kind === "deck" && c.ref === ref)?.title ?? ref;
   const tasks = draft.weeks.flatMap((picked, w) => {
     const items = topUpWeek(picked, weekBudget, deckTitle);
-    return
-    scheduleWeek({
+    return scheduleWeek({
       week: w + 1,
       days: days[w],
       minutes: prefs.minutes,
