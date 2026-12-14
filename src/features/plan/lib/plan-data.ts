@@ -188,6 +188,8 @@ export async function completeMatchingTask(supabase: Db, activity: string, refId
     wanted.some((w) => {
       if (w.kind !== t.kind || (w.ref ?? null) !== (t.ref ?? null)) return false;
       if (t.kind !== "deck") return true;
+      // The mixed mode plays every game, so it covers a deck task of any mode.
+      if (activity === "mix") return true;
       return GAME_MODES.find((m) => m.id === t.mode)?.activity === activity;
     }),
   );

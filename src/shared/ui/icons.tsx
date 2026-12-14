@@ -18,6 +18,7 @@ import {
   MessagesSquare,
   PawPrint,
   PenLine,
+  Shuffle,
   Plane,
   Smile,
   Sprout,
@@ -74,6 +75,7 @@ const MODE_ICONS: Record<string, LucideIcon> = {
   "audio-sniper": Crosshair,
   cloze: Crown,
   dictation: PenLine,
+  mix: Shuffle,
 };
 
 function make(map: Record<string, LucideIcon>, fallback: LucideIcon) {

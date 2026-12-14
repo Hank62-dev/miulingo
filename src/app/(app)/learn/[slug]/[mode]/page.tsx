@@ -8,6 +8,7 @@ import { SpeedMatchGame } from "@/features/vocab/games/speed-match-game";
 import { AudioSniperGame } from "@/features/vocab/games/audio-sniper-game";
 import { ClozeGame } from "@/features/vocab/games/cloze-game";
 import { DictationGame } from "@/features/vocab/games/dictation-game";
+import { MixGame } from "@/features/vocab/games/mix-game";
 import { ClientOnly, GameSkeleton } from "@/shared/components/client-only";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[slug]/[mode]">): Promise<Metadata> {
@@ -54,6 +55,8 @@ export default async function GamePage({ params }: PageProps<"/learn/[slug]/[mod
         return <ClozeGame words={words} exitHref={exitHref} refId={refId} />;
       case "dictation":
         return <DictationGame words={words} exitHref={exitHref} refId={refId} />;
+      case "mix":
+        return <MixGame words={words} exitHref={exitHref} refId={refId} />;
     }
   }
 }

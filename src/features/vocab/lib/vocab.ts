@@ -21,14 +21,15 @@ export const POS_VI: Record<string, string> = {
   phrase: "cụm từ",
 };
 
-export type GameMode = "flashcard" | "speed-match" | "audio-sniper" | "cloze" | "dictation";
+export type GameMode = "flashcard" | "speed-match" | "audio-sniper" | "cloze" | "dictation" | "mix";
 
-export const GAME_MODES: { id: GameMode; title: string; desc: string; emoji: string; color: string; activity: "flashcard" | "speed_match" | "audio_sniper" | "context_cloze" | "dictation" }[] = [
+export const GAME_MODES: { id: GameMode; title: string; desc: string; emoji: string; color: string; activity: "flashcard" | "speed_match" | "audio_sniper" | "context_cloze" | "dictation" | "mix" }[] = [
   { id: "flashcard", title: "Smart Flashcard", desc: "Lật thẻ 3D, tự chấm độ nhớ. Miu lên lịch ôn cho bạn.", emoji: "🃏", color: "bg-pink text-white", activity: "flashcard" },
   { id: "speed-match", title: "Ghép cặp Siêu tốc", desc: "Nối từ với nghĩa thật nhanh để ăn combo.", emoji: "⚡", color: "bg-gold-soft text-ink", activity: "speed_match" },
   { id: "audio-sniper", title: "Bắn tỉa Âm thanh", desc: "Nghe và chọn đúng trong 5 giây.", emoji: "🎯", color: "bg-obsidian text-white dark:bg-white dark:text-obsidian", activity: "audio_sniper" },
   { id: "cloze", title: "Vua Điền khuyết", desc: "Xếp chữ cái để hoàn thành câu.", emoji: "👑", color: "bg-pink-soft text-ink", activity: "context_cloze" },
   { id: "dictation", title: "Nghe chép chính tả", desc: "Nghe từ rồi gõ lại cho đúng từng chữ cái.", emoji: "✍️", color: "bg-[#ece4ff] text-[#7a5cf0] dark:bg-[#2a2440] dark:text-[#b7a3ff]", activity: "dictation" },
+  { id: "mix", title: "Kết hợp", desc: "Cả 5 game trong một lượt, cứ 2–3 câu lại đổi game: nhìn, nghe, ghép, xếp chữ, gõ.", emoji: "🔀", color: "bg-pink text-white", activity: "mix" },
 ];
 
 /**

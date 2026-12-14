@@ -67,8 +67,37 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
               : `Mới có ${deck.words.length} từ yếu. Cần ít nhất ${WEAK_MIN} từ để chơi, cứ học tiếp các bộ khác nhé.`}
           </p>
         ) : (
+        <>
+        <Link
+          href={`/learn/${deck.slug}/mix`}
+          className="card group mb-3 flex flex-col gap-4 bg-pink-faint p-4 transition-transform sm:mb-4 sm:flex-row sm:items-center sm:p-5 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brut-lg"
+        >
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border-2 border-line bg-pink text-white shadow-brut-sm" aria-hidden>
+            <ModeIcon id="mix" className="h-7 w-7" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-lg font-extrabold leading-tight sm:text-xl">Kết hợp cả 5 game</h3>
+            <p className="mt-1 text-sm text-ink-soft">Cứ 2–3 câu lại đổi game. Một từ được nhìn, nghe, ghép, xếp chữ và gõ lại, nên nhớ lâu hơn.</p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="flex -space-x-1.5" aria-hidden>
+              {GAME_MODES.filter((m) => m.id !== "mix").map((m, i) => (
+                <span
+                  key={m.id}
+                  className={cn("grid h-8 w-8 place-items-center rounded-xl border-2 border-line transition-transform group-hover:-translate-y-1", m.color)}
+                  style={{ transitionDelay: `${i * 40}ms` }}
+                >
+                  <ModeIcon id={m.id} className="h-4 w-4" />
+                </span>
+              ))}
+            </span>
+            <span className="inline-flex items-center gap-1 font-display text-sm font-bold text-pink">
+              Chơi ngay <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </div>
+        </Link>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-          {GAME_MODES.map((m) => (
+          {GAME_MODES.filter((m) => m.id !== "mix").map((m) => (
             <Link
               key={m.id}
               href={`/learn/${deck.slug}/${m.id}`}
@@ -85,6 +114,7 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
             </Link>
           ))}
         </div>
+        </>
         )}
       </section>
 
