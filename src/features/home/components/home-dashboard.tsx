@@ -250,8 +250,6 @@ export function HomeDashboard({
               );
             })}
           </ul>
-          {/* The plan's tasks for today, right under the daily quests */}
-          <TodayCard plan={plan} className="mt-5" />
         </section>
 
         {/* Week streak: seven flames in a row, no box */}
@@ -282,6 +280,9 @@ export function HomeDashboard({
           </p>
         </section>
       </div>
+
+      {/* The plan's tasks for today, full width under the daily quests */}
+      <TodayCard plan={plan} />
 
       {/* Modules: the only blocks on the page, because they are things to tap */}
       <section>
