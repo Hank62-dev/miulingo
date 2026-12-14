@@ -32,7 +32,14 @@ export function canSpeak() {
 /** Speaks English text with the browser's TTS. Resolves when finished. */
 export function speak(
   text: string,
-  opts: { rate?: number; audioUrl?: string | null; voiceIndex?: number; pitch?: number } = {},
+  opts: {
+    rate?: number;
+    audioUrl?: string | null;
+    voiceIndex?: number;
+    pitch?: number;
+    /** Called with the character index of each word as it is spoken (only some voices report it). */
+    onWord?: (charIndex: number) => void;
+  } = {},
 ) {
   return new Promise<void>((resolve) => {
     if (typeof window === "undefined") return resolve();
@@ -55,6 +62,12 @@ export function speak(
     }
     if (voice) u.voice = voice;
     if (opts.pitch) u.pitch = opts.pitch;
+    if (opts.onWord) {
+      const onWord = opts.onWord;
+      u.onboundary = (e) => {
+        if (e.name === "word" || e.name === undefined) onWord(e.charIndex);
+      };
+    }
     u.onend = () => resolve();
     u.onerror = () => resolve();
     window.speechSynthesis.speak(u);
