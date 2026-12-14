@@ -56,7 +56,7 @@ function HeroMascot({ mood, message }: { mood: MascotMood; message?: string }) {
         size={170}
         message={storeMessage ?? message ?? null}
         bubbleSide="left"
-        className="max-md:!h-[112px] max-md:!w-[100px]"
+        className="max-md:!h-[96px] max-md:!w-[87px]"
       />
       <div className="-mt-5 h-7 w-40 max-md:hidden rounded-[50%] bg-white shadow-[0_5px_0_rgba(0,0,0,0.06)] dark:bg-white/10" aria-hidden />
     </div>

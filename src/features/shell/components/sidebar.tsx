@@ -5,7 +5,7 @@ import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useState } from "react";
-import { BookOpen, Headphones, Home, LayoutGrid, LogOut, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
+import { BookOpen, Clapperboard, Headphones, Home, MessageCircleHeart, LayoutGrid, LogOut, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
 import { NAV_ITEMS } from "./nav-items";
 import { Logo } from "./logo";
@@ -229,14 +229,68 @@ const TABS = [
   { href: "/home", label: "Trang chủ", icon: Home, match: ["/home"] },
   { href: "/lo-trinh", label: "Lộ trình", icon: MapIcon, match: ["/lo-trinh"] },
   { href: "/learn", label: "Học", icon: BookOpen, match: ["/learn"] },
-  { href: "/watch", label: "Luyện", icon: Headphones, match: ["/watch", "/speak"] },
 ];
+
+const PRACTICE = [
+  { href: "/watch", label: "Xem & Nghe", note: "Video, hội thoại, chép chính tả", icon: Clapperboard, tint: "bg-[#e3ecff] text-[#3b6fd8] dark:bg-[#1d2740] dark:text-[#8fb0ff]" },
+  { href: "/speak", label: "Luyện nói", note: "Nói chuyện với Miu theo tình huống", icon: MessageCircleHeart, tint: "bg-success-soft text-[#1c9a6c] dark:text-[#6fe0b0]" },
+];
+
+/** "Luyện" holds both listening and speaking: a tap opens a small menu above the tab to pick one. */
+function PracticeTab({ active, open, onOpen, onClose }: { active: boolean; open: boolean; onOpen: () => void; onClose: () => void }) {
+  return (
+    <li className="relative flex-1">
+      <button
+        type="button"
+        onClick={() => {
+          buzz();
+          if (open) onClose();
+          else onOpen();
+        }}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="flex h-[62px] w-full flex-col items-center justify-end gap-1.5 pb-2 outline-none active:scale-95"
+      >
+        <TabOrb active={active || open} icon={Headphones} />
+        <TabLabel active={active || open}>Luyện</TabLabel>
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="menu"
+            aria-label="Chọn kiểu luyện"
+            initial={{ opacity: 0, y: 12, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 520, damping: 34 }}
+            style={{ originX: 0.8, originY: 1 }}
+            className="absolute bottom-[calc(100%+12px)] right-0 z-50 w-[min(270px,calc(100vw-24px))] space-y-1.5 rounded-3xl border-2 border-line bg-surface-solid p-2 shadow-brut"
+          >
+            {PRACTICE.map((p) => (
+              <Link key={p.href} href={p.href} role="menuitem" onClick={onClose} className="flex items-center gap-3 rounded-2xl p-2 hover:bg-surface-2 active:scale-[0.98]">
+                <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-xl", p.tint)}>
+                  <p.icon className="h-5 w-5" strokeWidth={2.4} />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-display font-extrabold">{p.label}</span>
+                  <span className="block text-xs font-semibold text-ink-soft">{p.note}</span>
+                </span>
+              </Link>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </li>
+  );
+}
 
 export function MobileNav() {
   const pathname = useNavTarget();
   const confirmSignOut = useConfirmSignOut();
   const isAdmin = useUser()?.isAdmin ?? false;
   const [open, setOpen] = useState(false);
+  const [practiceOpen, setPracticeOpen] = useState(false);
+  const practiceActive = ["/watch", "/speak"].some((m) => pathname === m || pathname.startsWith(m + "/"));
   const sheetDrag = useDragControls();
   const muted = useSoundStore((s) => s.muted);
   const toggleMuted = useSoundStore((s) => s.toggleMuted);
@@ -244,6 +298,7 @@ export function MobileNav() {
 
   return (
     <>
+      {practiceOpen && <div className="fixed inset-0 z-30 lg:hidden" aria-hidden onClick={() => setPracticeOpen(false)} />}
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface-solid/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
         aria-label="Điều hướng chính"
@@ -251,13 +306,15 @@ export function MobileNav() {
         <ul className="mx-auto flex max-w-lg items-end px-1">
           {TABS.map((t) => {
             const active = !open && !moreActive && t.match.some((m) => pathname === m || pathname.startsWith(m + "/"));
-            return <TabItem key={t.href} href={t.href} label={t.label} icon={t.icon} active={active} />;
+            return <TabItem key={t.href} href={t.href} label={t.label} icon={t.icon} active={active && !practiceOpen} />;
           })}
+          <PracticeTab active={!open && !moreActive && practiceActive} open={practiceOpen} onOpen={() => setPracticeOpen(true)} onClose={() => setPracticeOpen(false)} />
           <li className="flex-1">
             <button
               type="button"
               onClick={() => {
                 buzz();
+                setPracticeOpen(false);
                 setOpen(true);
               }}
               aria-haspopup="dialog"

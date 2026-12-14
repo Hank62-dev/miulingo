@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MotionConfig } from "framer-motion";
 import { useSoundStore } from "@/shared/store/useSoundStore";
 import { ConfirmProvider } from "@/shared/ui/confirm-dialog";
 import { NavProgress } from "./nav-progress";
@@ -37,11 +36,9 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={client}>
-      <MotionConfig reducedMotion="user">
-        <ConfirmProvider>
-          <NavProgress>{children}</NavProgress>
-        </ConfirmProvider>
-      </MotionConfig>
+      <ConfirmProvider>
+        <NavProgress>{children}</NavProgress>
+      </ConfirmProvider>
     </QueryClientProvider>
   );
 }

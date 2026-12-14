@@ -197,7 +197,7 @@ export function HomeDashboard({
               size={340}
               message={tip}
               bubbleSide="left"
-              className="max-md:!h-[140px] max-md:!w-[127px] md:max-lg:!h-[290px] md:max-lg:!w-[264px]"
+              className="max-md:!h-[112px] max-md:!w-[102px] md:max-lg:!h-[260px] md:max-lg:!w-[236px]"
             />
           </button>
         </div>
@@ -240,7 +240,7 @@ export function HomeDashboard({
         {/* Daily quests: a plain list, rows separated by hairlines */}
         {/* With a plan, its list for today is the one to-do list; the daily quests only show without one. */}
         {planToday ? (
-          <TodayCard plan={plan} className="lg:col-span-3" />
+          <TodayCard plan={plan} className="min-w-0 lg:col-span-3" />
         ) : (
         <section className="lg:col-span-3">
           <SectionTitle title="Nhiệm vụ hôm nay" aside={`${doneQuests}/${quests.length} xong`} />

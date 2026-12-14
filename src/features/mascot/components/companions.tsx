@@ -40,14 +40,22 @@ export function Companion({ id, mood, size }: { id: string; mood: MascotMood; si
   const floats = Boolean(c.floats);
   const m = motionFor(mood, floats);
   // Standing companions reach about 40% of Miu's height; the floating one is a little smaller.
+  // Placed in % of Miu's box, so it shrinks along when a page scales Miu down with CSS on phones.
   const h = size * (floats ? 0.34 : 0.44);
   const w = (h * c.w) / c.h;
+  const box = { w: size, h: size * 1.1 };
+  const pct = (v: number, of: number) => `${(v / of) * 100}%`;
   return (
     <motion.div
       key={`${id}-${mood}`}
       aria-hidden
       className="pointer-events-none absolute z-[1] drop-shadow-[0_3px_0_rgba(0,0,0,0.08)]"
-      style={{ width: w, height: h, originY: 1, ...(floats ? { right: -size * 0.06, top: size * 0.12 } : { right: -size * 0.14, bottom: 0 }) }}
+      style={{
+        width: pct(w, box.w),
+        height: pct(h, box.h),
+        originY: 1,
+        ...(floats ? { right: pct(-size * 0.06, box.w), top: pct(size * 0.12, box.h) } : { right: pct(-size * 0.14, box.w), bottom: 0 }),
+      }}
       initial={{ opacity: 0, scale: 0.4 }}
       animate={{ opacity: 1, scale: 1, ...m.animate }}
       transition={{ opacity: { duration: 0.25 }, scale: { type: "spring", stiffness: 380, damping: 18 }, default: m.transition }}
