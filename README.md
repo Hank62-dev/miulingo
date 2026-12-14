@@ -20,7 +20,7 @@ và một lộ trình học AI xếp riêng cho từng ngày.
 
 <br />
 
-<img src="docs/images/landing.png" alt="Trang giới thiệu MiuLingo" width="860" />
+<img src="docs/images/landing.png" alt="Trang chủ MiuLingo, theme Kẹo bông" width="860" />
 
 </div>
 
@@ -53,6 +53,10 @@ và một lộ trình học AI xếp riêng cho từng ngày.
 | 🎀 **Miu của riêng bạn** | Dùng xu mua phụ kiện và bộ lông cho Miu. Nhiều theme (theme nào cũng có màu hồng), sáng/tối, trang trí theo mùa. |
 | 🛠️ **Trang quản trị** | Soạn bộ từ, bài học, video và tình huống nói, có AI soạn nháp. Nhập dữ liệu hàng loạt và xem nhật ký thao tác. |
 | 📱 **Cài như app** | PWA: thêm vào màn hình chính trên điện thoại, có trang offline. |
+
+<p align="center">
+  <img src="docs/images/landing-mobile.png" alt="MiuLingo trên điện thoại, theme Kẹo bông" width="260" />
+</p>
 
 ## Một ngày học
 
