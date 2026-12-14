@@ -11,7 +11,7 @@ import { HeroPill } from "@/features/shell/components/page-hero";
 import { tintAt } from "@/shared/lib/tints";
 import { StoryIcon } from "@/shared/ui/icons";
 import { cn } from "@/shared/lib/utils";
-import { FilterBar, LEVELS, levelFromParam } from "@/shared/components/level-filter";
+import { FilterBar, levelFromParam, levelGroup } from "@/shared/components/level-filter";
 
 export const metadata: Metadata = { title: "Xem & Nghe" };
 
@@ -64,10 +64,16 @@ export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
 
       <FilterBar
         path="/watch"
-        total={all.length}
         groups={[
-          { param: "loai", active: kind?.slug ?? null, options: KINDS.map((k) => ({ slug: k.slug, label: k.label, count: ofLevel.filter((v) => kindOf(v.source) === k.source).length })) },
-          { param: "cap-do", active: LEVELS.find((l) => l.value === level)?.slug ?? null, options: LEVELS.map((l) => ({ slug: l.slug, label: l.label, count: ofKind.filter((v) => v.level === l.value).length })) },
+          {
+            param: "loai",
+            label: "Lọc theo loại bài",
+            allLabel: "Tất cả",
+            active: kind?.slug ?? null,
+            options: KINDS.map((k) => ({ slug: k.slug, label: k.label, count: ofLevel.filter((v) => kindOf(v.source) === k.source).length })),
+            look: "tabs",
+          },
+          levelGroup(level, (l) => ofKind.filter((v) => v.level === l).length),
         ]}
       />
 

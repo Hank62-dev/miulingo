@@ -16,20 +16,23 @@ export function levelFromParam(param: string | string[] | undefined) {
 export type FilterGroup = {
   /** The address-bar key, e.g. "cap-do". */
   param: string;
+  /** Read out to screen readers: "Loại bài", "Cấp độ". */
+  label: string;
+  /** The choice that clears this group: "Tất cả", "Mọi cấp độ". */
+  allLabel: string;
   /** The slug picked now, or null. */
   active: string | null;
   options: { slug: string; label: string; count: number }[];
+  /** "tabs": a joined switch, for the main split. "chips": separate pills. */
+  look?: "tabs" | "chips";
 };
 
 /**
- * One strip of filter chips: "Tất cả", then each group's choices, groups split by a thin line.
- * Choices from different groups combine (Hội thoại + Cơ bản); tapping a picked chip clears it.
- * Plain links, so the list is filtered on the server and the choice survives a reload or a shared link.
+ * Filters for a list, one row per group. Each group has its own "all" choice, and choices from
+ * different groups combine (Hội thoại + Cơ bản). Plain links, so the list is filtered on the
+ * server and the choice survives a reload or a shared link.
  */
-export function FilterBar({ path, groups, label = "Bộ lọc", total }: { path: string; groups: FilterGroup[]; label?: string; total: number }) {
-  const shown = groups.map((g) => ({ ...g, options: g.options.filter((o) => o.count > 0 || o.slug === g.active) })).filter((g) => g.options.length > 1 || g.active);
-  if (!shown.length) return null;
-
+export function FilterBar({ path, groups }: { path: string; groups: FilterGroup[] }) {
   const href = (param: string, slug: string | null) => {
     const q = new URLSearchParams();
     for (const g of groups) {
@@ -39,50 +42,83 @@ export function FilterBar({ path, groups, label = "Bộ lọc", total }: { path:
     const s = q.toString();
     return s ? `${path}?${s}` : path;
   };
-  const none = groups.every((g) => !g.active);
+
+  const rows = groups
+    .map((g) => ({ ...g, options: g.options.filter((o) => o.count > 0 || o.slug === g.active) }))
+    // A group with a single choice filters nothing.
+    .filter((g) => g.options.length > 1 || g.active);
+  if (!rows.length) return null;
 
   return (
-    <nav aria-label={label} className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
-      <Chip href={path} on={none} label="Tất cả" count={total} />
-      {shown.map((g) => (
-        <span key={g.param} className="flex shrink-0 items-center gap-2">
-          <span className="mx-1 h-6 w-0.5 shrink-0 rounded-full bg-line/15" aria-hidden />
-          {g.options.map((o) => {
-            const on = g.active === o.slug;
-            return <Chip key={o.slug} href={href(g.param, on ? null : o.slug)} on={on} label={o.label} count={o.count} />;
-          })}
-        </span>
-      ))}
-    </nav>
+    <div className="space-y-2.5">
+      {rows.map((g) => {
+        const total = g.options.reduce((s, o) => s + o.count, 0);
+        const items = [{ slug: null as string | null, label: g.allLabel, count: total }, ...g.options];
+        return g.look === "tabs" ? (
+          <nav key={g.param} aria-label={g.label} className="flex">
+            <div className="inline-flex max-w-full overflow-x-auto rounded-2xl border-2 border-line bg-surface p-1 shadow-brut-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {items.map((o) => {
+                const on = g.active === o.slug;
+                return (
+                  <Link
+                    key={o.label}
+                    href={href(g.param, o.slug)}
+                    scroll={false}
+                    replace
+                    aria-current={on ? "page" : undefined}
+                    className={cn(
+                      "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 font-display text-sm font-extrabold transition-colors sm:px-4",
+                      on ? "bg-pink text-white" : "text-ink-soft hover:bg-pink-faint hover:text-ink",
+                    )}
+                  >
+                    {o.label}
+                    <span className={cn("tabular text-xs", on ? "text-white/80" : "text-muted")}>{o.count}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        ) : (
+          <nav key={g.param} aria-label={g.label} className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden">
+            {items.map((o) => {
+              const on = g.active === o.slug;
+              return (
+                <Link
+                  key={o.label}
+                  href={href(g.param, o.slug)}
+                  scroll={false}
+                  replace
+                  aria-current={on ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border-2 px-3.5 font-display text-sm font-extrabold transition-colors active:scale-95",
+                    on ? "border-line bg-ink text-bg" : "border-line/20 bg-surface text-ink-soft hover:border-line/50 hover:text-ink",
+                  )}
+                >
+                  {o.label}
+                  <span className={cn("tabular text-xs", on ? "opacity-70" : "text-muted")}>{o.count}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        );
+      })}
+    </div>
   );
 }
 
-function Chip({ href, on, label, count }: { href: string; on: boolean; label: string; count: number }) {
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      replace
-      aria-current={on ? "page" : undefined}
-      className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border-2 px-4 font-display text-sm font-extrabold transition-colors active:scale-95",
-        on ? "border-line bg-pink text-white" : "border-line/15 bg-surface text-ink-soft hover:border-line/40 hover:text-ink",
-      )}
-    >
-      {label}
-      <span className={cn("tabular text-xs", on ? "text-white/80" : "text-muted")}>{count}</span>
-    </Link>
-  );
+/** The level group, ready for a FilterBar. Counts come from the list after the other filters. */
+export function levelGroup(active: string | null, counts: (level: string) => number, look: FilterGroup["look"] = "chips"): FilterGroup {
+  return {
+    param: "cap-do",
+    label: "Lọc theo cấp độ",
+    allLabel: "Mọi cấp độ",
+    active: LEVELS.find((l) => l.value === active)?.slug ?? null,
+    options: LEVELS.map((l) => ({ slug: l.slug, label: l.label, count: counts(l.value) })),
+    look,
+  };
 }
 
 /** Level chips alone, for pages with a single filter. */
-export function LevelFilter({ path, active, counts, total }: { path: string; active: string | null; counts: Record<string, number>; total: number }) {
-  return (
-    <FilterBar
-      path={path}
-      label="Lọc theo cấp độ"
-      total={total}
-      groups={[{ param: "cap-do", active: LEVELS.find((l) => l.value === active)?.slug ?? null, options: LEVELS.map((l) => ({ slug: l.slug, label: l.label, count: counts[l.value] ?? 0 })) }]}
-    />
-  );
+export function LevelFilter({ path, active, counts }: { path: string; active: string | null; counts: Record<string, number>; total?: number }) {
+  return <FilterBar path={path} groups={[{ ...levelGroup(active, (l) => counts[l] ?? 0, "tabs"), allLabel: "Tất cả" }]} />;
 }
