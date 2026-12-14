@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/server";
-import { safeNext } from "@/lib/utils";
+import { createClient } from "@/shared/supabase/server";
+import { safeNext } from "@/shared/lib/utils";
 
 // Email confirmation links land here with ?token_hash=&type= (or ?code= for PKCE).
 export async function GET(request: NextRequest) {

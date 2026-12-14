@@ -1,5 +1,5 @@
 // Shown at once while this page loads; shaped like the page so nothing jumps when it arrives.
-import { Bone, HeroSkeleton, SkeletonPage } from "@/components/ui/skeleton";
+import { Bone, HeroSkeleton, SkeletonPage } from "@/shared/ui/skeleton";
 
 export default function Loading() {
   return (

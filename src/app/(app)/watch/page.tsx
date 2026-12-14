@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { WatchHero } from "@/components/page-heroes";
+import { WatchHero } from "@/features/shell/components/page-heroes";
 import Image from "next/image";
 import Link from "next/link";
 import { Check, Headphones, MonitorPlay, Plus } from "lucide-react";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { parseSubtitles } from "@/lib/subtitles";
-import { LevelBadge } from "@/components/ui/badge";
-import { ProgressBar } from "@/components/ui/progress-bar";
-import { HeroPill } from "@/components/ui/page-hero";
-import { tintAt } from "@/lib/tints";
-import { StoryIcon } from "@/components/ui/icons";
-import { cn } from "@/lib/utils";
-import { LevelFilter, levelFromParam } from "@/components/level-filter";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { parseSubtitles } from "@/features/watch/lib/subtitles";
+import { LevelBadge } from "@/shared/ui/badge";
+import { ProgressBar } from "@/shared/ui/progress-bar";
+import { HeroPill } from "@/features/shell/components/page-hero";
+import { tintAt } from "@/shared/lib/tints";
+import { StoryIcon } from "@/shared/ui/icons";
+import { cn } from "@/shared/lib/utils";
+import { LevelFilter, levelFromParam } from "@/shared/components/level-filter";
 
 export const metadata: Metadata = { title: "Xem & Nghe" };
 

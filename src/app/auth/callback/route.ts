@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { safeNext } from "@/lib/utils";
+import { createClient } from "@/shared/supabase/server";
+import { safeNext } from "@/shared/lib/utils";
 
 // OAuth (Google) returns here with ?code=
 export async function GET(request: NextRequest) {

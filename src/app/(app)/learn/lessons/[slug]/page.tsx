@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { LevelBadge } from "@/components/ui/badge";
-import { LessonMarkdown } from "@/components/lesson/markdown";
+import { createClient } from "@/shared/supabase/server";
+import { LevelBadge } from "@/shared/ui/badge";
+import { LessonMarkdown } from "@/features/lessons/components/markdown";
 
 const getLesson = cache(async (slug: string) => {
   const supabase = await createClient();

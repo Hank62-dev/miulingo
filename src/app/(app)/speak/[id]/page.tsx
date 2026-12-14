@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getScenario } from "@/lib/scenarios-db";
-import { hasGemini } from "@/lib/gemini";
-import { ClientOnly } from "@/components/client-only";
-import { SpeakingRoom } from "@/components/speak/speaking-room";
-import { SpeakRoomSkeleton } from "@/components/speak/room-skeleton";
+import { getScenario } from "@/features/speak/lib/scenarios-db";
+import { hasGemini } from "@/shared/ai/gemini";
+import { ClientOnly } from "@/shared/components/client-only";
+import { SpeakingRoom } from "@/features/speak/components/speaking-room";
+import { SpeakRoomSkeleton } from "@/features/speak/components/room-skeleton";
 
 export async function generateMetadata({ params }: PageProps<"/speak/[id]">): Promise<Metadata> {
   return { title: (await getScenario((await params).id))?.title ?? "Luyện nói AI" };

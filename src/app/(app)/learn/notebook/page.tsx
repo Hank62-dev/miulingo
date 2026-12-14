@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, NotebookPen } from "lucide-react";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { NotebookList } from "./notebook-list";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { NotebookList } from "@/features/vocab/components/notebook-list";
 
 export const metadata: Metadata = { title: "Sổ tay từ vựng" };
 

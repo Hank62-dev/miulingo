@@ -41,18 +41,13 @@ Schema nằm trong `supabase/migrations/`. Toàn bộ bảng bật Row Level Sec
 
 ## Cấu trúc
 
+Code chia theo tính năng (feature-based). Xem chi tiết trong [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```
 src/
-├── app/
-│   ├── (auth)/login        Đăng nhập / đăng ký
-│   ├── (app)/              Khu vực đã đăng nhập (sidebar + Miu)
-│   │   ├── home  learn  watch  speak  shop  profile  leaderboard
-│   ├── actions/            Server Actions
-│   ├── api/                Route handlers (AI, từ điển)
-│   └── auth/               Callback OAuth & xác nhận email
-├── components/  (ui, layout, mascot, games, video-player)
-├── lib/         (supabase, sm2, sfx, speech, level)
-└── store/       Zustand
+├── app/        Chỉ có route của Next.js: page, layout, loading, route handler (mỏng)
+├── features/   Mỗi tính năng một thư mục: speak, vocab, watch, shop, mascot, admin...
+└── shared/     Dùng chung, không biết gì về tính năng: ui, supabase, ai, lib
 ```
 
 ## Lộ trình
@@ -66,7 +61,7 @@ src/
 
 - `public/images/vocab-art/` — tranh minh hoạ phong cách game tạo bằng Canva AI, đã tách nền.
 - `public/images/vocab/` — ảnh tạm [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft) cho các từ chưa có tranh riêng.
-- Mascot Miu được vẽ bằng SVG trong `src/components/mascot/`.
+- Mascot Miu được vẽ bằng SVG trong `src/features/mascot/`.
 
 ## Xem & Nghe (Sprint 3)
 
@@ -78,7 +73,7 @@ src/
 
 ## Luyện nói AI, cửa hàng, xếp hạng (Sprint 4)
 
-- 6 tình huống nhập vai (`src/lib/scenarios.ts`). Ghi âm bằng MediaRecorder → `/api/speak` → Gemini nghe trực tiếp file âm thanh, trả JSON gồm câu trả lời, bản dịch, điểm, lỗi sai, cách nói tự nhiên hơn và mẹo phát âm.
+- 6 tình huống nhập vai (`src/features/speak/lib/scenarios.ts`). Ghi âm bằng MediaRecorder → `/api/speak` → Gemini nghe trực tiếp file âm thanh, trả JSON gồm câu trả lời, bản dịch, điểm, lỗi sai, cách nói tự nhiên hơn và mẹo phát âm.
 - Nút gợi ý trả về 3 câu mẫu; có thể gõ thay vì nói. Mỗi lượt gọi AI trừ quota ngày (`AI_DAILY_LIMIT`, hàm `consume_ai_quota`).
 - Cửa hàng phụ kiện / bộ lông cho Miu (`supabase/seed/04_shop.sql`), mua và trang bị qua RPC `buy_item` / `equip_item`.
 - Bảng xếp hạng XP 7 ngày, hồ sơ với thống kê, lịch hoạt động 12 tuần, đổi tên và mục tiêu ngày.

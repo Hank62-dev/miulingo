@@ -1,5 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
-import { DeckLibrary } from "@/components/admin/deck-library";
+import { createClient } from "@/shared/supabase/server";
+import { DeckLibrary } from "@/features/admin/components/deck-library";
 
 export const metadata = { title: "Kho từ vựng" };
 

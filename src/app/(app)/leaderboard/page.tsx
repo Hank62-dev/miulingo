@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { LeaderboardHero } from "@/components/page-heroes";
+import { LeaderboardHero } from "@/features/shell/components/page-heroes";
 import { Crown, Flag, Medal, Target, Users } from "lucide-react";
-import { RankIcon } from "@/components/ui/icons";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { rankForLevel } from "@/lib/level";
-import { parseMascotConfig } from "@/components/mascot/mascot-data";
-import { Mascot } from "@/components/mascot/mascot";
-import { cn } from "@/lib/utils";
-import { HeroPill } from "@/components/ui/page-hero";
+import { RankIcon } from "@/shared/ui/icons";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { rankForLevel } from "@/features/progress/lib/level";
+import { parseMascotConfig } from "@/features/mascot/lib/mascot-data";
+import { Mascot } from "@/features/mascot/components/mascot";
+import { cn } from "@/shared/lib/utils";
+import { HeroPill } from "@/features/shell/components/page-hero";
 
 export const metadata: Metadata = { title: "Bảng xếp hạng" };
 

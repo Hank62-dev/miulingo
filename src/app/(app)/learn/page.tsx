@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { LearnHero } from "@/components/page-heroes";
+import { LearnHero } from "@/features/shell/components/page-heroes";
 import Link from "next/link";
 import { ArrowRight, CircleCheck, GraduationCap, Library, NotebookPen, RotateCcw, Target } from "lucide-react";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { nowIso } from "@/lib/data";
-import { DeckShelves, type ShelfDeck } from "@/components/learn/deck-shelves";
-import { HeroPill } from "@/components/ui/page-hero";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { nowIso } from "@/features/profile/lib/user-stats";
+import { DeckShelves, type ShelfDeck } from "@/features/vocab/components/deck-shelves";
+import { HeroPill } from "@/features/shell/components/page-hero";
 
 export const metadata: Metadata = { title: "Từ vựng" };
 

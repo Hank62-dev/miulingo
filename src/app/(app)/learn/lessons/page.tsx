@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { LessonsHero } from "@/components/page-heroes";
+import { LessonsHero } from "@/features/shell/components/page-heroes";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { LevelBadge } from "@/components/ui/badge";
+import { createClient } from "@/shared/supabase/server";
+import { LevelBadge } from "@/shared/ui/badge";
 
 export const metadata: Metadata = { title: "Bài giảng" };
 

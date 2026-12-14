@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { hasGemini } from "@/lib/gemini";
-import { parseSubtitles } from "@/lib/subtitles";
-import { StoryEditor, NewVideo } from "@/components/admin/video-editor";
+import { createClient } from "@/shared/supabase/server";
+import { hasGemini } from "@/shared/ai/gemini";
+import { parseSubtitles } from "@/features/watch/lib/subtitles";
+import { StoryEditor, NewVideo } from "@/features/admin/components/video-editor";
 
 export const metadata = { title: "Bài nghe" };
 

@@ -1,7 +1,7 @@
-import { createClient } from "@/lib/supabase/server";
-import { hasGemini } from "@/lib/gemini";
-import { ImportStudio } from "@/components/admin/import-studio";
-import { ContentPackImport } from "@/components/admin/content-pack";
+import { createClient } from "@/shared/supabase/server";
+import { hasGemini } from "@/shared/ai/gemini";
+import { ImportStudio } from "@/features/admin/components/import-studio";
+import { ContentPackImport } from "@/features/admin/components/content-pack";
 
 export const metadata = { title: "Nhập bằng AI" };
 

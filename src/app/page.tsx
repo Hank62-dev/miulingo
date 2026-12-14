@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clapperboard, Flame, MessageCircleHeart, ShoppingBag, Sparkles, Trophy } from "lucide-react";
-import { Logo } from "@/components/layout/logo";
-import { ThemeButton } from "@/components/theme-toggle";
-import { LandingMascot } from "./landing-mascot";
+import { Logo } from "@/features/shell/components/logo";
+import { ThemeButton } from "@/shared/components/theme-toggle";
+import { LandingMascot } from "@/features/landing/components/landing-mascot";
 
 const FEATURES = [
   {

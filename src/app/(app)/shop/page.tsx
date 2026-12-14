@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { ShopView, type ShopItem } from "@/components/shop/shop-view";
+import { createClient } from "@/shared/supabase/server";
+import { ShopView, type ShopItem } from "@/features/shop/components/shop-view";
 
 export const metadata: Metadata = { title: "Cửa hàng" };
 

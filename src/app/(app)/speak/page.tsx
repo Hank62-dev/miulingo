@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { SpeakHero } from "@/components/page-heroes";
+import { SpeakHero } from "@/features/shell/components/page-heroes";
 import Link from "next/link";
 import { ArrowRight, BookX, Drama, Mic, Trophy } from "lucide-react";
-import { ScenarioIcon } from "@/components/ui/icons";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { hasGemini } from "@/lib/gemini";
-import { listScenarios } from "@/lib/scenarios-db";
-import { LevelBadge } from "@/components/ui/badge";
-import { HeroPill } from "@/components/ui/page-hero";
-import { tintAt } from "@/lib/tints";
-import { cn } from "@/lib/utils";
-import { LevelFilter, levelFromParam } from "@/components/level-filter";
+import { ScenarioIcon } from "@/shared/ui/icons";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { hasGemini } from "@/shared/ai/gemini";
+import { listScenarios } from "@/features/speak/lib/scenarios-db";
+import { LevelBadge } from "@/shared/ui/badge";
+import { HeroPill } from "@/features/shell/components/page-hero";
+import { tintAt } from "@/shared/lib/tints";
+import { cn } from "@/shared/lib/utils";
+import { LevelFilter, levelFromParam } from "@/shared/components/level-filter";
 
 export const metadata: Metadata = { title: "Luyện nói AI" };
 

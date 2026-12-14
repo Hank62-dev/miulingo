@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { parseSubtitles } from "@/lib/subtitles";
-import { ClientOnly } from "@/components/client-only";
-import { VideoStudio } from "@/components/watch/video-studio";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { parseSubtitles } from "@/features/watch/lib/subtitles";
+import { ClientOnly } from "@/shared/components/client-only";
+import { VideoStudio } from "@/features/watch/components/video-studio";
 
 const getVideo = cache(async (slug: string) => {
   const supabase = await createClient();

@@ -1,6 +1,6 @@
 // Shown at once while this page loads; shaped like the page so nothing jumps when it arrives.
-import { LessonsHero } from "@/components/page-heroes";
-import { HeadingSkeleton, ListSkeleton, SkeletonPage } from "@/components/ui/skeleton";
+import { LessonsHero } from "@/features/shell/components/page-heroes";
+import { HeadingSkeleton, ListSkeleton, SkeletonPage } from "@/shared/ui/skeleton";
 
 export default function Loading() {
   return (

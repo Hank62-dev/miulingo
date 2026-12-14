@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
-import { AdminHeader } from "@/components/admin/ui";
-import { AuditList } from "@/components/admin/audit-list";
+import { createClient } from "@/shared/supabase/server";
+import { AdminHeader } from "@/features/admin/components/ui";
+import { AuditList } from "@/features/admin/components/audit-list";
 
 export const metadata = { title: "Nhật ký" };
 

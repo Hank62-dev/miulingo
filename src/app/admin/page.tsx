@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, Clapperboard, FileUp, GraduationCap, Library, MessagesSquare, Sparkles, Users } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { daysAgoIso } from "@/lib/admin";
-import { AdminHeader } from "@/components/admin/ui";
-import { AuditList } from "@/components/admin/audit-list";
+import { createClient } from "@/shared/supabase/server";
+import { daysAgoIso } from "@/features/admin/lib/admin";
+import { AdminHeader } from "@/features/admin/components/ui";
+import { AuditList } from "@/features/admin/components/audit-list";
 
 export const metadata = { title: "Tổng quan" };
 

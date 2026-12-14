@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Plus } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { AdminHeader, EmptyState, LEVEL_VI, StatusDot } from "@/components/admin/ui";
+import { createClient } from "@/shared/supabase/server";
+import { AdminHeader, EmptyState, LEVEL_VI, StatusDot } from "@/features/admin/components/ui";
 
 export const metadata = { title: "Bài giảng" };
 

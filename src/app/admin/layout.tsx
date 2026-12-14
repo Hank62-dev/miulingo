@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isAdmin, isAdminUnlocked } from "@/lib/admin";
-import { AdminLock } from "@/components/admin/admin-lock";
-import { getUserStats } from "@/lib/data";
-import { StoreHydrator } from "@/components/layout/store-hydrator";
-import { AdminNav } from "@/components/admin/admin-nav";
-import { ToastProvider } from "@/components/admin/ui";
+import { isAdmin, isAdminUnlocked } from "@/features/admin/lib/admin";
+import { AdminLock } from "@/features/admin/components/admin-lock";
+import { getUserStats } from "@/features/profile/lib/user-stats";
+import { StoreHydrator } from "@/features/shell/components/store-hydrator";
+import { AdminNav } from "@/features/admin/components/admin-nav";
+import { ToastProvider } from "@/features/admin/components/ui";
 
 export const metadata: Metadata = { title: { template: "%s · Quản trị MiuLingo", default: "Quản trị" }, robots: { index: false } };
 

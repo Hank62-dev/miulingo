@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { DeckEditor } from "@/components/admin/deck-editor";
+import { createClient } from "@/shared/supabase/server";
+import { DeckEditor } from "@/features/admin/components/deck-editor";
 
 export const metadata = { title: "Sửa bộ từ" };
 

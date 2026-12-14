@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, BookX } from "lucide-react";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { MistakeBook } from "./mistake-book";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { MistakeBook } from "@/features/speak/components/mistake-book";
 
 export const metadata: Metadata = { title: "Sổ lỗi sai" };
 

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { getUserStats, lastDaysVN } from "@/lib/data";
-import { levelProgress, rankForLevel } from "@/lib/level";
+import { createClient } from "@/shared/supabase/server";
+import { getUserStats, lastDaysVN } from "@/features/profile/lib/user-stats";
+import { levelProgress, rankForLevel } from "@/features/progress/lib/level";
 import { Award, BookOpen, Clapperboard, Flame, NotebookPen, Shirt, Zap } from "lucide-react";
-import { PageHero } from "@/components/ui/page-hero";
-import { RankIcon } from "@/components/ui/icons";
-import { ProgressBar } from "@/components/ui/progress-bar";
-import { cn } from "@/lib/utils";
-import { SettingsForm } from "./settings-form";
+import { PageHero } from "@/features/shell/components/page-hero";
+import { RankIcon } from "@/shared/ui/icons";
+import { ProgressBar } from "@/shared/ui/progress-bar";
+import { cn } from "@/shared/lib/utils";
+import { SettingsForm } from "@/features/profile/components/settings-form";
 
 export const metadata: Metadata = { title: "Hồ sơ" };
 

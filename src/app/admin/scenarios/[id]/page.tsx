@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { ScenarioEditor } from "@/components/admin/scenario-editor";
+import { createClient } from "@/shared/supabase/server";
+import { ScenarioEditor } from "@/features/admin/components/scenario-editor";
 
 export const metadata = { title: "Sửa tình huống" };
 

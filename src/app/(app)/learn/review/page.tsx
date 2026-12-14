@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { nowIso } from "@/lib/data";
-import { VOCAB_COLUMNS, type ReviewCard, type Vocab } from "@/lib/vocab";
-import { FlashcardGame } from "@/components/games/flashcard-game";
-import { Mascot } from "@/components/mascot/mascot";
-import { buttonClass } from "@/components/ui/button";
-import { ClientOnly, GameSkeleton } from "@/components/client-only";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { nowIso } from "@/features/profile/lib/user-stats";
+import { VOCAB_COLUMNS, type ReviewCard, type Vocab } from "@/features/vocab/lib/vocab";
+import { FlashcardGame } from "@/features/vocab/games/flashcard-game";
+import { Mascot } from "@/features/mascot/components/mascot";
+import { buttonClass } from "@/shared/ui/button";
+import { ClientOnly, GameSkeleton } from "@/shared/components/client-only";
 
 export const metadata: Metadata = { title: "Ôn tập" };
 

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { getDeck, getWeakDeck, WEAK_MIN, WEAK_SLUG } from "@/lib/decks";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { GAME_MODES, type GameMode, type ReviewCard } from "@/lib/vocab";
-import { FlashcardGame } from "@/components/games/flashcard-game";
-import { SpeedMatchGame } from "@/components/games/speed-match-game";
-import { AudioSniperGame } from "@/components/games/audio-sniper-game";
-import { ClozeGame } from "@/components/games/cloze-game";
-import { DictationGame } from "@/components/games/dictation-game";
-import { ClientOnly, GameSkeleton } from "@/components/client-only";
+import { getDeck, getWeakDeck, WEAK_MIN, WEAK_SLUG } from "@/features/vocab/lib/decks";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { GAME_MODES, type GameMode, type ReviewCard } from "@/features/vocab/lib/vocab";
+import { FlashcardGame } from "@/features/vocab/games/flashcard-game";
+import { SpeedMatchGame } from "@/features/vocab/games/speed-match-game";
+import { AudioSniperGame } from "@/features/vocab/games/audio-sniper-game";
+import { ClozeGame } from "@/features/vocab/games/cloze-game";
+import { DictationGame } from "@/features/vocab/games/dictation-game";
+import { ClientOnly, GameSkeleton } from "@/shared/components/client-only";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[slug]/[mode]">): Promise<Metadata> {
   const { slug, mode } = await params;

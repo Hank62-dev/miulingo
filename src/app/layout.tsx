@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import { InlineScript } from "@/components/inline-script";
-import { SeasonLayer } from "@/components/season/season";
-import { ServiceWorkerRegister } from "@/components/sw-register";
-import { seasonScript } from "@/lib/seasons";
-import { installCaptureScript } from "@/lib/pwa";
-import { Providers } from "@/components/providers";
-import { themeScript } from "@/lib/themes";
+import { InlineScript } from "@/shared/components/inline-script";
+import { SeasonLayer } from "@/features/seasons/components/season";
+import { ServiceWorkerRegister } from "@/shared/components/sw-register";
+import { seasonScript } from "@/features/seasons/lib/seasons";
+import { installCaptureScript } from "@/shared/lib/pwa";
+import { Providers } from "@/shared/components/providers";
+import { themeScript } from "@/shared/lib/themes";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "vietnamese"], display: "swap" });

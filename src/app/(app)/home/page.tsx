@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { createClient } from "@/lib/supabase/server";
-import { getUserStats, lastDaysVN } from "@/lib/data";
-import { HomeDashboard } from "./home-dashboard";
+import { createClient } from "@/shared/supabase/server";
+import { getUserStats, lastDaysVN } from "@/features/profile/lib/user-stats";
+import { HomeDashboard } from "@/features/home/components/home-dashboard";
 
 export const metadata: Metadata = { title: "Trang chủ" };
 

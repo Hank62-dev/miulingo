@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Target } from "lucide-react";
-import { DeckIcon, ModeIcon } from "@/components/ui/icons";
-import { getDeck, getWeakDeck, WEAK_MIN, WEAK_SLUG } from "@/lib/decks";
-import { createClient, getUser } from "@/lib/supabase/server";
-import { GAME_MODES, POS_VI } from "@/lib/vocab";
-import { LevelBadge } from "@/components/ui/badge";
-import { SpeakButton } from "@/components/speak-button";
-import { cn } from "@/lib/utils";
+import { DeckIcon, ModeIcon } from "@/shared/ui/icons";
+import { getDeck, getWeakDeck, WEAK_MIN, WEAK_SLUG } from "@/features/vocab/lib/decks";
+import { createClient, getUser } from "@/shared/supabase/server";
+import { GAME_MODES, POS_VI } from "@/features/vocab/lib/vocab";
+import { LevelBadge } from "@/shared/ui/badge";
+import { SpeakButton } from "@/shared/components/speak-button";
+import { cn } from "@/shared/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): Promise<Metadata> {
   const slug = (await params).slug;

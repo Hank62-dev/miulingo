@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LoginForm } from "./login-form";
-import { LoginHero } from "./login-hero";
-import { ThemeButton } from "@/components/theme-toggle";
-import { Logo } from "@/components/layout/logo";
+import { LoginForm } from "@/features/auth/components/login-form";
+import { LoginHero } from "@/features/auth/components/login-hero";
+import { ThemeButton } from "@/shared/components/theme-toggle";
+import { Logo } from "@/features/shell/components/logo";
 
 export const metadata: Metadata = { title: "Đăng nhập" };
 

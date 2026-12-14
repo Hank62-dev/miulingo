@@ -1,6 +1,6 @@
 // Shown at once while this page loads; shaped like the page so nothing jumps when it arrives.
-import { LeaderboardHero } from "@/components/page-heroes";
-import { Bone, ListSkeleton, PillsSkeleton, SkeletonPage } from "@/components/ui/skeleton";
+import { LeaderboardHero } from "@/features/shell/components/page-heroes";
+import { Bone, ListSkeleton, PillsSkeleton, SkeletonPage } from "@/shared/ui/skeleton";
 
 export default function Loading() {
   return (

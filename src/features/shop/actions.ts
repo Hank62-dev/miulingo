@@ -1,0 +1,36 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { createClient } from "@/shared/supabase/server";
+import { parseMascotConfig, type MascotConfig } from "@/features/mascot/lib/mascot-data";
+
+const ItemId = z.string().regex(/^[a-z0-9-]{1,40}$/);
+
+const BUY_ERRORS: Record<string, string> = {
+  "not enough coins": "Bạn chưa đủ xu. Học thêm chút nữa nhé!",
+  "already owned": "Bạn đã có món này rồi.",
+  "item not found": "Món đồ không tồn tại.",
+};
+
+/** Buys every piece at once, or none of them. */
+export async function buyItems(ids: string[]): Promise<{ ok: true; coins: number; ownedItems: string[] } | { ok: false; error: string }> {
+  if (!z.array(ItemId).min(1).max(20).safeParse(ids).success) return { ok: false, error: "Món đồ không hợp lệ." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("buy_items", { p_item_ids: ids });
+  if (error) return { ok: false, error: BUY_ERRORS[error.message] ?? "Không mua được, thử lại nhé." };
+  const d = data as { coins: number; owned_items: string[] };
+  revalidatePath("/", "layout");
+  return { ok: true, coins: d.coins, ownedItems: d.owned_items };
+}
+
+/** Puts on a whole outfit (fur plus one piece per slot). */
+export async function saveOutfit(outfit: MascotConfig): Promise<{ ok: true; mascot: MascotConfig } | { ok: false; error: string }> {
+  const parts = [outfit.skin, outfit.head, outfit.face, outfit.neck];
+  if (!parts.every((p) => ItemId.safeParse(p).success)) return { ok: false, error: "Bộ đồ không hợp lệ." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("save_outfit", { p_skin: outfit.skin, p_head: outfit.head, p_face: outfit.face, p_neck: outfit.neck });
+  if (error) return { ok: false, error: "Chưa lưu được bộ đồ, thử lại nhé." };
+  revalidatePath("/", "layout");
+  return { ok: true, mascot: parseMascotConfig(data) };
+}

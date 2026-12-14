@@ -1,5 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
-import { VideoList } from "@/components/admin/video-list";
+import { createClient } from "@/shared/supabase/server";
+import { VideoList } from "@/features/admin/components/video-list";
 
 export const metadata = { title: "Nghe & Hội thoại" };
 

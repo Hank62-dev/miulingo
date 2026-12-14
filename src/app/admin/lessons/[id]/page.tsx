@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { hasGemini } from "@/lib/gemini";
-import { LessonEditor } from "@/components/admin/lesson-editor";
+import { createClient } from "@/shared/supabase/server";
+import { hasGemini } from "@/shared/ai/gemini";
+import { LessonEditor } from "@/features/admin/components/lesson-editor";
 
 export const metadata = { title: "Sửa bài giảng" };
 

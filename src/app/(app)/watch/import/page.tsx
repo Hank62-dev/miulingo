@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { hasGemini } from "@/lib/gemini";
-import { ImportForm } from "./import-form";
+import { hasGemini } from "@/shared/ai/gemini";
+import { ImportForm } from "@/features/watch/components/import-form";
 
 export const metadata: Metadata = { title: "Thêm video YouTube" };
 
