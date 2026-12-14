@@ -137,26 +137,34 @@ h1, h2, h3, h4, .font-display {
 .bg-dots {
   background-image: radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
-  /* Fixed, so the active sidebar tab (.page-bg) shows the very same dots and blends in. */
-  background-attachment: fixed;
 }
 
-/* The page background on its own (colour, skin, season and dots), for things that must look
-   like a window onto the page, such as the active sidebar tab. */
+/* The app's page area: dots on a layer behind the content that fade out towards the sidebar,
+   so the active sidebar tab joins plain page colour, not a cut through the pattern. */
+.app-canvas {
+  position: relative;
+  isolation: isolate;
+}
+.app-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to right, transparent 0, transparent 24px, #000 96px);
+}
+
+/* The page colour on its own (skin and season included, fixed like the body's), for the active
+   sidebar tab, so it reads as part of the page. */
 .page-bg {
   background-color: var(--bg);
-  background-image:
-    radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px),
-    var(--skin-bg, linear-gradient(transparent, transparent));
-  background-size: 22px 22px, auto;
+  background-image: var(--skin-bg, linear-gradient(transparent, transparent));
   background-attachment: fixed;
 }
 html[data-season] .page-bg {
-  background-image:
-    radial-gradient(color-mix(in srgb, var(--ink) 12%, transparent) 1px, transparent 1px),
-    var(--season-bg),
-    var(--skin-bg, linear-gradient(transparent, transparent));
-  background-size: 22px 22px, auto, auto;
+  background-image: var(--season-bg), var(--skin-bg, linear-gradient(transparent, transparent));
 }
 /* The two inverted corners that join the active tab to the page, as on a browser tab. */
 .tab-corner-top {

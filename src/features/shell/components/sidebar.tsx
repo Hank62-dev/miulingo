@@ -107,11 +107,10 @@ export function Sidebar() {
                 >
                   <span className="page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />
                   <span className="page-bg tab-corner-bottom absolute -bottom-4 right-0 h-4 w-4" />
-                  <span className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-pink" />
                 </motion.span>
               )}
               <Icon className={cn("relative h-5 w-5 shrink-0", active && "text-pink")} strokeWidth={2.5} />
-              <span className="relative truncate collapsed:sr-only">{item.label}</span>
+              <span className={cn("relative truncate collapsed:sr-only", active && "font-extrabold")}>{item.label}</span>
               <Tip label={item.label} />
             </Link>
           );
