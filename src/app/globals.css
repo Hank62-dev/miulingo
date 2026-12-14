@@ -185,6 +185,9 @@ html.dark .nav-rail {
 .tab-corner-bottom {
   mask-image: radial-gradient(circle at 0 100%, transparent 15.5px, #000 16px);
 }
+.tab-corner-bottom-right {
+  mask-image: radial-gradient(circle at 100% 100%, transparent 15.5px, #000 16px);
+}
 
 .tabular { font-variant-numeric: tabular-nums; }
 

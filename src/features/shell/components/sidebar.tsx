@@ -173,25 +173,36 @@ function buzz() {
 
 type TabIcon = React.ComponentType<{ className?: string; strokeWidth?: number }>;
 
-/** The raised pink orb sits on the active tab and glides to whichever tab you tap. */
+/** A tab's icon: pink and lifted a little while its tab is open. */
 function TabOrb({ active, icon: Icon }: { active: boolean; icon: TabIcon }) {
   return (
-    <span className="relative grid h-9 w-full place-items-center">
-      {active && (
-        <motion.span
-          layoutId="tab-orb"
-          className="absolute -top-6 left-1/2 h-[54px] w-[54px] -translate-x-1/2 rounded-full bg-pink shadow-[0_4px_0_var(--pink-strong),0_10px_22px_-8px_var(--pink)]"
-          transition={TAB_SPRING}
-        />
-      )}
-      <motion.span
-        className="relative grid place-items-center"
-        animate={{ y: active ? -15 : 0, scale: active ? 1.12 : 1 }}
-        transition={TAB_SPRING}
-      >
-        <Icon className={cn("h-[22px] w-[22px] transition-colors duration-200", active ? "text-white" : "text-ink-soft")} strokeWidth={active ? 2.6 : 2.2} />
-      </motion.span>
-    </span>
+    <motion.span className="grid h-7 place-items-center" animate={{ y: active ? -1 : 0, scale: active ? 1.1 : 1 }} transition={TAB_SPRING}>
+      <Icon className={cn("h-[22px] w-[22px] transition-colors duration-200", active ? "text-pink" : "text-ink-soft")} strokeWidth={active ? 2.6 : 2.2} />
+    </motion.span>
+  );
+}
+
+/**
+ * The phone version of the side rail's open tab: the open tab is cut from the page itself and hangs
+ * down into the bar, its top corners curving out into the page. It slides by `left` (not transform),
+ * since the page background is fixed to the screen and a transform would break it.
+ */
+function OpenTabBottom({ index, count }: { index: number; count: number }) {
+  if (index < 0) return null;
+  const w = 100 / count;
+  return (
+    <motion.span
+      aria-hidden
+      className="page-bg pointer-events-none absolute top-0 h-[58px] rounded-b-2xl shadow-[0_5px_10px_-7px_rgb(0_0_0/0.3)]"
+      style={{ width: `calc(${w}% - 8px)` }}
+      initial={false}
+      animate={{ left: `calc(${index * w}% + 4px)` }}
+      transition={{ type: "spring", stiffness: 500, damping: 40 }}
+    >
+      <span className="page-bg tab-corner-bottom absolute -left-4 top-0 h-4 w-4" />
+      <span className="page-bg tab-corner-bottom-right absolute -right-4 top-0 h-4 w-4" />
+      <span className="absolute bottom-1 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-pink" />
+    </motion.span>
   );
 }
 
@@ -211,7 +222,7 @@ function TabItem({ href, label, icon, active, onTap }: { href: string; label: st
           onTap?.();
         }}
         aria-current={active ? "page" : undefined}
-        className="flex h-[62px] flex-col items-center justify-end gap-1.5 pb-2 outline-none active:scale-95"
+        className="relative flex h-[62px] flex-col items-center justify-start gap-1 pt-2.5 outline-none"
       >
         <TabOrb active={active} icon={icon} />
         <TabLabel active={active}>{label}</TabLabel>
@@ -252,7 +263,7 @@ function PracticeTab({ active, open, onOpen, onClose }: { active: boolean; open:
         }}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex h-[62px] w-full flex-col items-center justify-end gap-1.5 pb-2 outline-none active:scale-95"
+        className="relative flex h-[62px] w-full flex-col items-center justify-start gap-1 pt-2.5 outline-none"
       >
         <TabOrb active={active || open} icon={Headphones} />
         <TabLabel active={active || open}>Luyện</TabLabel>
@@ -305,15 +316,19 @@ export function MobileNav() {
   const muted = useSoundStore((s) => s.muted);
   const toggleMuted = useSoundStore((s) => s.toggleMuted);
   const moreActive = MORE_ITEMS.some((m) => pathname === m.href || pathname.startsWith(m.href + "/"));
+  // Which tab is open: a menu being opened wins over the page you are on.
+  const pageIndex = TABS.findIndex((t) => t.match.some((m) => pathname === m || pathname.startsWith(m + "/")));
+  const openIndex = open || moreActive ? TABS.length + 1 : practiceOpen || practiceActive ? TABS.length : pageIndex;
 
   return (
     <>
       {practiceOpen && <div className="fixed inset-0 z-30 lg:hidden" aria-hidden onClick={() => setPracticeOpen(false)} />}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface-solid/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="nav-rail fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="Điều hướng chính"
       >
-        <ul className="mx-auto flex max-w-lg items-end px-1">
+        <ul className="relative mx-auto flex max-w-lg items-start">
+          <OpenTabBottom index={openIndex} count={TABS.length + 2} />
           {TABS.map((t) => {
             const active = !open && !moreActive && t.match.some((m) => pathname === m || pathname.startsWith(m + "/"));
             return <TabItem key={t.href} href={t.href} label={t.label} icon={t.icon} active={active && !practiceOpen} onTap={() => setPracticeOpen(false)} />;
@@ -329,7 +344,7 @@ export function MobileNav() {
               }}
               aria-haspopup="dialog"
               aria-expanded={open}
-              className="flex h-[62px] w-full flex-col items-center justify-end gap-1.5 pb-2 outline-none active:scale-95"
+              className="relative flex h-[62px] w-full flex-col items-center justify-start gap-1 pt-2.5 outline-none"
             >
               <TabOrb active={moreActive || open} icon={LayoutGrid} />
               <TabLabel active={moreActive || open}>Thêm</TabLabel>
