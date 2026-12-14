@@ -6,29 +6,17 @@ import { ChevronDown, Languages, Lightbulb, Loader2, Mic, Volume2 } from "lucide
 import { Mascot } from "@/features/mascot/components/mascot";
 import type { MascotConfig, MascotMood } from "@/features/mascot/lib/mascot-data";
 import type { ChatTurn, TurnFeedback } from "@/features/speak/lib/scenarios";
-import { ScenarioIcon } from "@/shared/ui/icons";
 import { speak } from "@/shared/lib/speech";
 import { cn } from "@/shared/lib/utils";
 
 /** What Miu is saying right now: the text and, when the voice reports it, the word it has reached. */
 export type Speaking = { text: string; char: number; start: number; boundary: boolean };
 
-// A scene per scenario, picked from its id: a soft backdrop that says "somewhere else" without a photo.
-const SCENES = [
-  "from-[#ffe3ee] via-[#fff4e6] to-[#e8f0ff] dark:from-[#3a1a2c] dark:via-[#2a2018] dark:to-[#18223a]",
-  "from-[#e2f5ec] via-[#f4fbe8] to-[#fff1e0] dark:from-[#13302a] dark:via-[#1d2a16] dark:to-[#33240f]",
-  "from-[#e8e6ff] via-[#f6ecff] to-[#ffe6f1] dark:from-[#221f44] dark:via-[#2c1d3c] dark:to-[#3b1a2c]",
-  "from-[#fff3d6] via-[#ffe9e4] to-[#ffe0ec] dark:from-[#3a2c10] dark:via-[#3a1f1a] dark:to-[#3a1628]",
-  "from-[#dff1ff] via-[#eaf6ff] to-[#f1e8ff] dark:from-[#142a3e] dark:via-[#16263a] dark:to-[#271d3e]",
-];
-const sceneFor = (id: string) => SCENES[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % SCENES.length];
-
 /**
  * The video-call view of a speaking session: Miu faces you in a scene, reacts to whose turn it is,
  * and Miu's line runs as a subtitle under it, lighting up word by word as it is spoken.
  */
 export function CallStage({
-  scenarioId,
   mascot,
   mood,
   thinking,
@@ -39,7 +27,6 @@ export function CallStage({
   speaking,
   onReplay,
 }: {
-  scenarioId: string;
   mascot?: MascotConfig;
   mood: MascotMood;
   thinking: boolean;
@@ -52,14 +39,12 @@ export function CallStage({
   onReplay: (text: string) => void;
 }) {
   return (
-    <section
-      aria-label="Cuộc gọi với Miu"
-      className={cn("relative mt-3 flex min-h-[max(380px,calc(100dvh-380px))] flex-col overflow-hidden rounded-[2rem] border-2 border-line bg-gradient-to-br", sceneFor(scenarioId))}
-    >
-      {/* Scenery: the scenario's icon, large and faint, plus a floor line for Miu to stand on */}
-      <ScenarioIcon id={scenarioId} className="pointer-events-none absolute -right-6 -top-6 h-44 w-44 rotate-12 text-ink/[0.06]" aria-hidden />
-      <ScenarioIcon id={scenarioId} className="pointer-events-none absolute -left-8 bottom-24 h-32 w-32 -rotate-12 text-ink/[0.05]" aria-hidden />
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-white/55 to-transparent dark:from-black/25" aria-hidden />
+    // Open layout: no frame, Miu stands right on the page with a soft glow behind it.
+    <section aria-label="Cuộc gọi với Miu" className="relative mt-2 flex min-h-[max(380px,calc(100dvh-380px))] flex-col">
+      <span
+        className="pointer-events-none absolute left-1/2 top-[38%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,var(--pink-soft)_0%,transparent_68%)] opacity-90"
+        aria-hidden
+      />
 
       {/* Miu, with rings that ripple out while it talks and a glow that follows your voice */}
       <div className="relative flex flex-1 items-end justify-center pt-12">

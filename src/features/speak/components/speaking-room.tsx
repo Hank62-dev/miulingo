@@ -499,7 +499,6 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
       {view === "call" ? (
         <div className="flex-1 space-y-4 pb-5">
           <CallStage
-            scenarioId={scenario.id}
             mascot={mascot}
             mood={mood}
             thinking={status === "thinking"}
