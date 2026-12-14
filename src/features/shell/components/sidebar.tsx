@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, Clapperboard, Headphones, Home, MessageCircleHeart, LayoutGrid, LogOut, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
 import { NAV_ITEMS } from "./nav-items";
@@ -201,12 +201,15 @@ function TabLabel({ active, children }: { active: boolean; children: React.React
   );
 }
 
-function TabItem({ href, label, icon, active }: { href: string; label: string; icon: TabIcon; active: boolean }) {
+function TabItem({ href, label, icon, active, onTap }: { href: string; label: string; icon: TabIcon; active: boolean; onTap?: () => void }) {
   return (
     <li className="flex-1">
       <Link
         href={href}
-        onClick={buzz}
+        onClick={() => {
+          buzz();
+          onTap?.();
+        }}
         aria-current={active ? "page" : undefined}
         className="flex h-[62px] flex-col items-center justify-end gap-1.5 pb-2 outline-none active:scale-95"
       >
@@ -290,6 +293,13 @@ export function MobileNav() {
   const isAdmin = useUser()?.isAdmin ?? false;
   const [open, setOpen] = useState(false);
   const [practiceOpen, setPracticeOpen] = useState(false);
+  // Esc closes the Luyện menu too.
+  useEffect(() => {
+    if (!practiceOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPracticeOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [practiceOpen]);
   const practiceActive = ["/watch", "/speak"].some((m) => pathname === m || pathname.startsWith(m + "/"));
   const sheetDrag = useDragControls();
   const muted = useSoundStore((s) => s.muted);
@@ -306,7 +316,7 @@ export function MobileNav() {
         <ul className="mx-auto flex max-w-lg items-end px-1">
           {TABS.map((t) => {
             const active = !open && !moreActive && t.match.some((m) => pathname === m || pathname.startsWith(m + "/"));
-            return <TabItem key={t.href} href={t.href} label={t.label} icon={t.icon} active={active && !practiceOpen} />;
+            return <TabItem key={t.href} href={t.href} label={t.label} icon={t.icon} active={active && !practiceOpen} onTap={() => setPracticeOpen(false)} />;
           })}
           <PracticeTab active={!open && !moreActive && practiceActive} open={practiceOpen} onOpen={() => setPracticeOpen(true)} onClose={() => setPracticeOpen(false)} />
           <li className="flex-1">
