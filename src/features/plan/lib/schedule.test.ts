@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { scheduleWeek, topUpWeek, type WeekItem } from "./schedule";
+import { placeExtras, scheduleWeek, topUpWeek, type WeekItem } from "./schedule";
 
 const item = (ref: string, minutes: number): WeekItem => ({ kind: "deck", ref, mode: "flashcard", title: ref, note: null, minutes });
 const days = ["2026-12-14", "2026-12-15", "2026-12-16"];
@@ -55,5 +55,32 @@ describe("topUpWeek", () => {
   it("does nothing without decks", () => {
     const items = [{ ...item("x", 6), kind: "video" as const, mode: null }];
     expect(topUpWeek(items, 60, (r) => r)).toEqual(items);
+  });
+});
+
+describe("placeExtras", () => {
+  const item = (ref: string, mode: string | null, minutes = 8) => ({ kind: "deck" as const, ref, mode, title: ref, note: null, minutes, group: ref });
+  const upcoming = ["2026-12-15", "2026-12-16", "2026-12-17"];
+  const weekOf = () => 1;
+
+  it("puts each item on the lightest day, after what is already there", () => {
+    const tasks = [
+      { day: "2026-12-15", position: 0, minutes: 20, done_at: null },
+      { day: "2026-12-16", position: 1, minutes: 5, done_at: null },
+      { day: "2026-12-17", position: 0, minutes: 30, done_at: null },
+    ];
+    const [t] = placeExtras({ tasks, upcoming, weekOf, items: [{ ...item("a", null), kind: "lesson", group: "a" }] });
+    expect(t.day).toBe("2026-12-16");
+    expect(t.position).toBe(2);
+  });
+
+  it("keeps a deck's practice after its flashcards", () => {
+    const tasks = [{ day: "2026-12-15", position: 0, minutes: 30, done_at: null }];
+    const out = placeExtras({ tasks, upcoming, weekOf, items: [item("d", "flashcard"), item("d", "speed-match")] });
+    expect(out.map((t) => t.day)).toEqual(["2026-12-16", "2026-12-17"]);
+  });
+
+  it("does nothing when the plan has no days left", () => {
+    expect(placeExtras({ tasks: [], upcoming: [], weekOf, items: [item("d", "flashcard")] })).toEqual([]);
   });
 });

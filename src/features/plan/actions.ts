@@ -9,6 +9,9 @@ import { draftPlan, loadCatalog, loadSnapshot, reviewWeek, type WeekStats } from
 import { REVIEW_MINUTES, scheduleWeek, topUpWeek } from "./lib/schedule";
 import { addDays, FOCUS, KIND_LABEL, PLAN_MINUTES, PLAN_WEEKS, studyDays, type PlanAnalysis, type PlanPrefs, type WeekReview } from "./lib/tasks";
 import { completeMatchingTask, getActivePlan, pendingReview } from "./lib/plan-data";
+import { spendAiTurn } from "./lib/quota";
+import { getLatestPlacement } from "./lib/placement-data";
+import { generateDeck, generateDialogue, generateLesson, generateScenario } from "@/features/admin/lib/admin-ai";
 
 type Result<T = undefined> = { ok: true; data?: T } | { ok: false; error: string };
 
@@ -18,16 +21,8 @@ const PlanInput = z.object({
   weeks: z.number().refine((n) => (PLAN_WEEKS as readonly number[]).includes(n)),
   weekdays: z.array(z.number().int().min(0).max(6)).min(1, "Chọn ít nhất một ngày học trong tuần.").max(7),
   focus: z.array(z.enum(FOCUS.map((f) => f.id) as [PlanPrefs["focus"][number], ...PlanPrefs["focus"]])).max(4),
-  level: z.enum(["unknown", "Beginner", "Intermediate", "Advanced"]),
+  level: z.enum(["unknown", "placement", "Beginner", "Intermediate", "Advanced"]),
 });
-
-/** Counts one AI turn against the learner's daily limit; returns an error message if none are left. */
-async function spendAiTurn(supabase: Awaited<ReturnType<typeof createClient>>) {
-  const limit = Number(process.env.AI_DAILY_LIMIT) || 60;
-  const { error } = await supabase.rpc("consume_ai_quota", { p_daily_limit: limit });
-  if (!error) return null;
-  return error.code === "P0429" ? `Bạn đã dùng hết ${limit} lượt AI hôm nay. Quay lại vào ngày mai nhé!` : "Không kiểm tra được lượt dùng AI.";
-}
 
 function refresh() {
   revalidatePath("/home");
@@ -51,14 +46,19 @@ export async function createPlan(input: z.input<typeof PlanInput>): Promise<Resu
   const start = todayVN();
   const days = studyDays(start, prefs.weeks, prefs.weekdays);
 
-  const [catalog, snapshot] = await Promise.all([loadCatalog(supabase, user.id), loadSnapshot(supabase, user.id)]);
+  const [catalog, snapshot, placement] = await Promise.all([
+    loadCatalog(supabase, user.id),
+    loadSnapshot(supabase, user.id),
+    prefs.level === "placement" ? getLatestPlacement(user.id) : null,
+  ]);
+  if (prefs.level === "placement" && !placement) prefs.level = "unknown";
   if (!catalog.length) return { ok: false, error: "App chưa có bài học nào để xếp lộ trình." };
   const reviewTime = prefs.minutes >= 15 ? REVIEW_MINUTES : 0;
   const weekBudget = Math.max(prefs.minutes - reviewTime, 5) * prefs.weekdays.length;
 
   let draft;
   try {
-    draft = await draftPlan({ goal, prefs, catalog, snapshot, weekBudget });
+    draft = await draftPlan({ goal, prefs, catalog, snapshot, weekBudget, placement });
   } catch (e) {
     console.error("[plan] draft failed", e);
     return { ok: false, error: describeGeminiError(e) };
@@ -228,5 +228,68 @@ export async function reviewPlanWeek(week: number): Promise<Result> {
   const { error } = await supabase.from("learning_plans").update({ analysis: nextAnalysis as never }).eq("id", plan.id);
   if (error) return { ok: false, error: "Không lưu được nhận xét tuần, thử lại nhé." };
   refresh();
+  return { ok: true };
+}
+
+/**
+ * "Để Miu soạn": the AI writes a draft for one thing the plan needs and the app lacks. The draft
+ * waits for an admin; once approved and published it is added to the plan's next study days.
+ */
+export async function draftGap(index: number): Promise<Result> {
+  if (!Number.isInteger(index) || index < 0 || index > 9) return { ok: false, error: "Mục không hợp lệ." };
+  if (!hasGemini()) return { ok: false, error: "Miu AI chưa được bật trên máy chủ." };
+  const user = await getUser();
+  if (!user) return { ok: false, error: "Bạn cần đăng nhập lại." };
+  const plan = await getActivePlan(user.id);
+  const gap = plan?.analysis.gapItems?.[index];
+  if (!plan || !gap) return { ok: false, error: "Mục này chưa soạn được, hãy làm lộ trình mới nhé." };
+  const supabase = await createClient();
+  const { data: existing } = await supabase.from("content_drafts").select("id").eq("plan_id", plan.id).eq("gap_index", index).maybeSingle();
+  if (existing) return { ok: false, error: "Miu đã soạn mục này rồi." };
+  const quotaError = await spendAiTurn(supabase);
+  if (quotaError) return { ok: false, error: quotaError };
+
+  let title: string;
+  let payload: unknown;
+  try {
+    if (gap.kind === "deck") {
+      const { data: known } = await supabase.from("vocabularies").select("word").limit(2000);
+      const [group] = await generateDeck(gap.topic, gap.level, 15, (known ?? []).map((w) => w.word));
+      if (!group) throw new Error("empty deck");
+      title = group.title;
+      payload = group;
+    } else if (gap.kind === "lesson") {
+      const lesson = await generateLesson(gap.topic, gap.level);
+      if (!lesson.body.trim()) throw new Error("empty lesson");
+      title = lesson.title;
+      payload = { ...lesson, topic: "Giao tiếp" };
+    } else if (gap.kind === "speak") {
+      const scenario = await generateScenario(gap.topic, gap.level, 3);
+      if (!scenario.title || !scenario.mission.length) throw new Error("empty scenario");
+      title = scenario.title;
+      payload = scenario;
+    } else {
+      const dialogue = await generateDialogue(gap.topic, gap.level, 10);
+      if (dialogue.lines.length < 2) throw new Error("empty dialogue");
+      title = dialogue.title;
+      payload = { ...dialogue, category: "Đời sống" };
+    }
+  } catch (e) {
+    console.error("[plan] gap draft failed", e);
+    return { ok: false, error: describeGeminiError(e) };
+  }
+
+  const { error } = await supabase.from("content_drafts").insert({
+    plan_id: plan.id,
+    gap_index: index,
+    gap: gap.text,
+    kind: gap.kind,
+    level: gap.level,
+    title: title.slice(0, 120) || gap.text.slice(0, 120),
+    payload: payload as never,
+  });
+  if (error) return { ok: false, error: error.code === "23505" ? "Miu đã soạn mục này rồi." : "Không lưu được bản nháp, thử lại nhé." };
+  refresh();
+  revalidatePath("/admin/drafts");
   return { ok: true };
 }

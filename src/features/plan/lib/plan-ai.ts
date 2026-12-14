@@ -4,7 +4,8 @@ import type { createClient } from "@/shared/supabase/server";
 import { GAME_MODES } from "@/features/vocab/lib/vocab";
 import { levelProgress } from "@/features/progress/lib/level";
 import type { WeekItem } from "./schedule";
-import { FOCUS, type PlanAnalysis, type PlanPrefs } from "./tasks";
+import { FOCUS, GAP_KINDS, type GapItem, type PlanAnalysis, type PlanPrefs } from "./tasks";
+import { appLevel, type PlacementResult } from "./placement";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -105,14 +106,20 @@ export async function loadSnapshot(supabase: Db, userId: string): Promise<Snapsh
 }
 
 const MODE_IDS = GAME_MODES.map((m) => m.id);
-const LEVEL_VI: Record<string, string> = { unknown: "chưa rõ (hãy tự đoán từ số liệu)", Beginner: "Cơ bản", Intermediate: "Trung cấp", Advanced: "Nâng cao" };
+const LEVEL_VI: Record<string, string> = {
+  unknown: "chưa rõ (hãy tự đoán từ số liệu)",
+  placement: "theo bài kiểm tra đầu vào",
+  Beginner: "Cơ bản",
+  Intermediate: "Trung cấp",
+  Advanced: "Nâng cao",
+};
 
 type AiPlan = {
   summary: string;
   strengths: string[];
   weaknesses: string[];
   start_level: string;
-  gaps: string[];
+  gaps: { text: string; kind: string; topic: string; level: string }[];
   weeks: { theme: string; goal: string; items: { key: string; mode?: string; note?: string }[] }[];
 };
 
@@ -127,7 +134,10 @@ export async function draftPlan(input: {
   snapshot: Snapshot;
   /** Minutes per week left for new items once reviews are counted. */
   weekBudget: number;
+  /** The latest placement test, when the learner chose to go by it. */
+  placement?: PlacementResult | null;
 }): Promise<{ analysis: PlanAnalysis; weeks: WeekItem[][] }> {
+  const p = input.placement;
   const { goal, prefs, catalog, snapshot: s } = input;
   const focus = prefs.focus.map((f) => FOCUS.find((x) => x.id === f)?.label).filter(Boolean).join(", ") || "cân bằng mọi kỹ năng";
   const list = catalog
@@ -143,7 +153,7 @@ Write in Vietnamese, friendly and concrete, addressing the learner as "bạn":
 - "summary": 2–3 sentences: what the goal needs and how the plan gets there.
 - "strengths", "weaknesses": up to 3 short points each, based on the numbers (if the learner is new, say what to watch for instead).
 - "start_level": Beginner, Intermediate or Advanced: where the plan starts.
-- "gaps": up to 3 things the goal needs that the catalogue lacks (empty if none).
+- "gaps": up to 3 things the goal needs that the catalogue lacks (empty if none). For each: "text" (Vietnamese, one short line shown to the learner), "kind" (what would fill it: deck = vocabulary deck, lesson = grammar/usage article, speak = speaking role-play, dialogue = listening dialogue), "topic" (English brief, max 20 words, of exactly what to write) and "level".
 - "weeks": exactly ${prefs.weeks} weeks. Each has "theme" (2–6 words), "goal" (one sentence: what the learner can do by the end of the week) and "items": content keys from the catalogue in the order to study them, with "mode" for decks and an optional "note" (max 12 words, Vietnamese) saying why or what to pay attention to.
 Rules for items:
 - Use only keys from the catalogue, copied exactly.
@@ -153,6 +163,7 @@ Rules for items:
     contents: `Goal: ${goal}
 Time: ${prefs.minutes} minutes a day, ${prefs.weekdays.length} days a week, ${prefs.weeks} weeks.
 Focus: ${focus}. Self-assessed level: ${LEVEL_VI[prefs.level]}.
+${p ? `Placement test (${p.created_at.slice(0, 10)}, CEFR): vocabulary ${p.vocab}, grammar ${p.grammar}, listening ${p.listening}${p.speaking ? `, speaking ${p.speaking}` : ""}; overall ${p.overall}. Trust this over the numbers below: start_level should be ${appLevel(p.overall)}, and give the weakest skills more practice.` : ""}
 Learner so far: ${s.wordsLearning} words learning, ${s.wordsMastered} mastered, ${s.weakWords} weak words, ${s.dueNow} due for review; ${s.speakSessions} speaking sessions${s.speakAvg !== null ? `, average score ${s.speakAvg}/100` : ""}; ${s.videosDone} videos finished; streak ${s.streakDays} days; app level ${s.level}.
 ${s.mistakes.length ? `Recent speaking mistakes: ${s.mistakes.join("; ")}` : ""}
 
@@ -165,7 +176,19 @@ ${list}`,
         strengths: { type: "array", items: { type: "string" } },
         weaknesses: { type: "array", items: { type: "string" } },
         start_level: { type: "string", enum: ["Beginner", "Intermediate", "Advanced"] },
-        gaps: { type: "array", items: { type: "string" } },
+        gaps: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              text: { type: "string" },
+              kind: { type: "string", enum: [...GAP_KINDS] },
+              topic: { type: "string" },
+              level: { type: "string", enum: ["Beginner", "Intermediate", "Advanced"] },
+            },
+            required: ["text", "kind", "topic", "level"],
+          },
+        },
         weeks: {
           type: "array",
           items: {
@@ -210,13 +233,23 @@ ${list}`,
     weeks.push(toItems(wk?.items ?? [], byKey));
   }
 
+  const levels = ["Beginner", "Intermediate", "Advanced"];
+  const gapItems: GapItem[] = (Array.isArray(r.gaps) ? r.gaps : []).flatMap((g) => {
+    const text = cut(g?.text, 200);
+    const topic = cut(g?.topic, 200);
+    if (!text || !topic || !GAP_KINDS.includes(g.kind as never)) return [];
+    return [{ text, topic, kind: g.kind as GapItem["kind"], level: (levels.includes(g.level) ? g.level : "Beginner") as GapItem["level"] }];
+  }).slice(0, 3);
+
   return {
     analysis: {
       summary: cut(r.summary, 600),
       strengths: list3(r.strengths),
       weaknesses: list3(r.weaknesses),
-      startLevel: ["Beginner", "Intermediate", "Advanced"].includes(r.start_level) ? r.start_level : "Beginner",
-      gaps: list3(r.gaps),
+      startLevel: p ? appLevel(p.overall) : levels.includes(r.start_level) ? r.start_level : "Beginner",
+      gaps: gapItems.map((g) => g.text),
+      gapItems,
+      ...(p ? { placement: { overall: p.overall, vocab: p.vocab, grammar: p.grammar, listening: p.listening, speaking: p.speaking, at: p.created_at } } : {}),
       weeks: themes,
     },
     weeks,

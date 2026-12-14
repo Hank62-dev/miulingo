@@ -333,6 +333,66 @@ export type Database = {
         },
         [FK<"plan_tasks_user_id_fkey", "user_id", "profiles">, FK<"plan_tasks_plan_id_fkey", "plan_id", "learning_plans">]
       >;
+      placement_results: Table<
+        {
+          created_at: string;
+          details: Json;
+          grammar: string;
+          id: string;
+          listening: string;
+          overall: string;
+          speaking: string | null;
+          user_id: string;
+          vocab: string;
+        },
+        {
+          created_at?: string;
+          details?: Json;
+          grammar: string;
+          id?: string;
+          listening: string;
+          overall: string;
+          speaking?: string | null;
+          user_id?: string;
+          vocab: string;
+        },
+        [FK<"placement_results_user_id_fkey", "user_id", "profiles">]
+      >;
+      content_drafts: Table<
+        {
+          content_ref: string | null;
+          created_at: string;
+          gap: string;
+          gap_index: number;
+          id: string;
+          kind: string;
+          level: string;
+          payload: Json;
+          plan_id: string | null;
+          reviewed_at: string | null;
+          scheduled_at: string | null;
+          status: string;
+          title: string;
+          user_id: string;
+        },
+        {
+          content_ref?: string | null;
+          created_at?: string;
+          gap: string;
+          gap_index: number;
+          id?: string;
+          kind: string;
+          level: string;
+          payload: Json;
+          plan_id?: string | null;
+          reviewed_at?: string | null;
+          scheduled_at?: string | null;
+          status?: string;
+          title: string;
+          user_id?: string;
+        },
+        [FK<"content_drafts_user_id_fkey", "user_id", "profiles">, FK<"content_drafts_plan_id_fkey", "plan_id", "learning_plans">]
+      >;
       user_vocab_progress: Table<
         {
           ease_factor: number;
@@ -459,6 +519,7 @@ export type Database = {
       admin_unlock: { Args: { passcode: string }; Returns: string | null };
       has_admin_role: { Args: never; Returns: boolean };
       is_admin: { Args: never; Returns: boolean };
+      review_content_draft: { Args: { p_id: string; p_status: string; p_ref?: string }; Returns: undefined };
       level_for_xp: { Args: { p_xp: number }; Returns: number };
       record_activity: {
         Args: { p_activity: string; p_ref_id?: string; p_score?: number; p_total?: number };

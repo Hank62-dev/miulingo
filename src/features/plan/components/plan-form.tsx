@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Sparkles, Wand2 } from "lucide-react";
 import { createPlan } from "@/features/plan/actions";
 import { FOCUS, PLAN_MINUTES, PLAN_WEEKS, WEEKDAYS, type Focus, type PlanPrefs } from "@/features/plan/lib/tasks";
 import { Mascot } from "@/features/mascot/components/mascot";
 import { useUser } from "@/features/shell/components/store-hydrator";
+import type { PlacementResult } from "@/features/plan/lib/placement";
 import { cn } from "@/shared/lib/utils";
 
 const GOALS = [
@@ -53,7 +55,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 }
 
 /** "What do you want?": goal, time, focus. The AI does the rest. */
-export function PlanForm({ onCancel }: { onCancel?: () => void }) {
+export function PlanForm({ onCancel, placement }: { onCancel?: () => void; placement?: PlacementResult | null }) {
   const router = useRouter();
   const config = useUser()?.mascot;
   const [goal, setGoal] = useState("");
@@ -61,7 +63,7 @@ export function PlanForm({ onCancel }: { onCancel?: () => void }) {
   const [weekdays, setWeekdays] = useState([1, 2, 3, 4, 5]);
   const [weeks, setWeeks] = useState(4);
   const [focus, setFocus] = useState<Focus[]>([]);
-  const [level, setLevel] = useState<PlanPrefs["level"]>("unknown");
+  const [level, setLevel] = useState<PlanPrefs["level"]>(placement ? "placement" : "unknown");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -154,12 +156,30 @@ export function PlanForm({ onCancel }: { onCancel?: () => void }) {
       </Row>
 
       <Row label="Trình độ hiện tại">
+        {placement && (
+          <Chip on={level === "placement"} onClick={() => setLevel("placement")}>
+            Theo bài kiểm tra ({placement.overall})
+          </Chip>
+        )}
         {LEVELS.map((l) => (
           <Chip key={l.id} on={level === l.id} onClick={() => setLevel(l.id)}>
             {l.label}
           </Chip>
         ))}
       </Row>
+
+      {!placement && (
+        <Link
+          href="/lo-trinh/kiem-tra"
+          className="group flex items-center gap-3 rounded-2xl bg-[#f5f0ff] px-4 py-3 dark:bg-[#26213a]"
+        >
+          <ClipboardCheck className="h-5 w-5 shrink-0 text-[#7a5cf0] dark:text-[#b7a3ff]" />
+          <span className="min-w-0 flex-1 text-sm font-bold">
+            Chưa chắc trình độ? Làm bài kiểm tra 5–7 phút để Miu xếp bài vừa sức hơn.
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-[#7a5cf0] transition-transform group-hover:translate-x-1 dark:text-[#b7a3ff]" />
+        </Link>
+      )}
 
       {error && (
         <p role="alert" className="rounded-2xl bg-danger/10 px-4 py-3 font-bold text-danger">

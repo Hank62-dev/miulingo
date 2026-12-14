@@ -5,7 +5,7 @@ import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { motion } from "framer-motion";
 import { lockAdmin } from "@/features/admin/lock-actions";
-import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
+import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, Inbox, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
 import { Logo } from "@/features/shell/components/logo";
 import { cn } from "@/shared/lib/utils";
 
@@ -16,6 +16,7 @@ export const ADMIN_NAV = [
   { href: "/admin/lessons", label: "Bài giảng", icon: GraduationCap },
   { href: "/admin/videos", label: "Nghe & Hội thoại", icon: Clapperboard },
   { href: "/admin/scenarios", label: "Tình huống nói", icon: MessagesSquare },
+  { href: "/admin/drafts", label: "Bản nháp AI", icon: Inbox },
   { href: "/admin/audit", label: "Nhật ký", icon: History },
 ];
 

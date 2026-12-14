@@ -112,3 +112,39 @@ export function topUpWeek(items: WeekItem[], budget: number, deckTitle: (ref: st
   }
   return out;
 }
+
+/**
+ * Fits extra items (content written for this plan and approved later) into the next few study
+ * days, each on the lightest day. Items of the same `group` (a deck's flashcards, then its
+ * practice game) land on later days than the one before, when the plan has room.
+ */
+export function placeExtras(opts: {
+  tasks: { day: string; position: number; minutes: number; done_at: string | null }[];
+  upcoming: string[];
+  weekOf: (day: string) => number;
+  items: (WeekItem & { group: string })[];
+  /** How many upcoming study days to spread over. */
+  span?: number;
+}): DraftTask[] {
+  const targets = opts.upcoming.slice(0, opts.span ?? 5);
+  if (!targets.length) return [];
+  const load = new Map(targets.map((d) => [d, 0]));
+  const next = new Map(targets.map((d) => [d, 0]));
+  for (const t of opts.tasks) {
+    if (!load.has(t.day)) continue;
+    load.set(t.day, load.get(t.day)! + (t.done_at ? 0 : t.minutes));
+    next.set(t.day, Math.max(next.get(t.day)!, t.position + 1));
+  }
+  const after = new Map<string, number>();
+  const out: DraftTask[] = [];
+  for (const { group, ...it } of opts.items) {
+    const from = Math.min((after.get(group) ?? -1) + 1, targets.length - 1);
+    const pool = targets.slice(from);
+    const day = pool.reduce((best, d) => (load.get(d)! < load.get(best)! ? d : best), pool[0]);
+    out.push({ ...it, day, week: opts.weekOf(day), position: next.get(day)! });
+    load.set(day, load.get(day)! + it.minutes);
+    next.set(day, next.get(day)! + 1);
+    after.set(group, targets.indexOf(day));
+  }
+  return out;
+}

@@ -3,8 +3,10 @@ import { cache } from "react";
 import { createClient } from "@/shared/supabase/server";
 import { todayVN } from "@/features/profile/lib/user-stats";
 import { GAME_MODES } from "@/features/vocab/lib/vocab";
-import { kindsForActivity, type PlanAnalysis, type PlanPrefs, type PlanTask } from "./tasks";
-import { rollOver, upcomingDays, weekToReview } from "./rollover";
+import { kindsForActivity, type GapKind, type PlanAnalysis, type PlanPrefs, type PlanTask } from "./tasks";
+import { rollOver, upcomingDays, weekOf, weekToReview } from "./rollover";
+import { placeExtras, type WeekItem } from "./schedule";
+import { loadCatalog } from "./plan-ai";
 
 type Db = Awaited<ReturnType<typeof createClient>>;
 
@@ -54,8 +56,62 @@ export const getActivePlan = cache(async (userId: string): Promise<Plan | null> 
     tasks = await load();
   }
 
+  // Content written for this plan and approved since: it joins the next study days once public.
+  const upcoming = upcomingDays(plan.start_date, prefs.weeks, prefs.weekdays, today);
+  if (await addApprovedContent(supabase, userId, plan.id, tasks, upcoming, (d) => Math.min(weekOf(plan.start_date, d), prefs.weeks))) tasks = await load();
+
   return { ...plan, prefs, analysis: plan.analysis as unknown as PlanAnalysis, tasks };
 });
+
+const DRAFT_TO_CATALOG: Record<GapKind, string> = { deck: "deck", lesson: "lesson", speak: "speak", dialogue: "video" };
+
+/** Adds approved, published drafts of this plan to its next study days. True if anything was added. */
+async function addApprovedContent(supabase: Db, userId: string, planId: string, tasks: PlanTask[], upcoming: string[], week: (d: string) => number) {
+  if (!upcoming.length) return false;
+  const { data: ready } = await supabase
+    .from("content_drafts")
+    .select("id, kind, content_ref")
+    .eq("plan_id", planId)
+    .eq("status", "approved")
+    .is("scheduled_at", null);
+  if (!ready?.length) return false;
+  // Hidden content is not in the catalogue yet: it waits until an admin publishes it.
+  const catalog = new Map((await loadCatalog(supabase, userId)).map((c) => [c.key, c]));
+  const items: (WeekItem & { group: string })[] = [];
+  const placed: string[] = [];
+  const note = "Miu soạn riêng cho mục tiêu của bạn";
+  for (const d of ready) {
+    const c = catalog.get(`${DRAFT_TO_CATALOG[d.kind as GapKind]}:${d.content_ref}`);
+    if (!c) continue;
+    placed.push(d.id);
+    if (c.kind === "deck") {
+      for (const mode of ["flashcard", "speed-match"] as const) {
+        const label = GAME_MODES.find((m) => m.id === mode)?.title ?? mode;
+        items.push({ kind: "deck", ref: c.ref, mode, title: `${c.title} · ${label}`, note, minutes: c.minutes, group: d.id });
+      }
+    } else {
+      items.push({ kind: c.kind, ref: c.ref, mode: null, title: c.title, note, minutes: c.minutes, group: d.id });
+    }
+  }
+  if (!items.length) return false;
+  const rows = placeExtras({ tasks, upcoming, weekOf: week, items });
+  const { error } = await supabase.from("plan_tasks").insert(rows.map((r) => ({ ...r, plan_id: planId })));
+  if (error) {
+    console.error("[plan] could not add approved content", error.message);
+    return false;
+  }
+  await supabase.from("content_drafts").update({ scheduled_at: new Date().toISOString() }).in("id", placed);
+  return true;
+}
+
+export type DraftStatus = { gapIndex: number; status: "pending" | "approved" | "rejected"; title: string; scheduled: boolean };
+
+/** What became of each gap Miu was asked to write content for. */
+export async function getPlanDrafts(planId: string): Promise<DraftStatus[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("content_drafts").select("gap_index, status, title, scheduled_at").eq("plan_id", planId);
+  return (data ?? []).map((d) => ({ gapIndex: d.gap_index, status: d.status as DraftStatus["status"], title: d.title, scheduled: Boolean(d.scheduled_at) }));
+}
 
 /** The finished week waiting for Miu's look back, if any. */
 export function pendingReview(plan: Plan, today = todayVN()) {

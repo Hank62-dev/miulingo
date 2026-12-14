@@ -2,13 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { ChevronDown, RefreshCw, Target, TriangleAlert } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, ClipboardCheck, RefreshCw, Target } from "lucide-react";
 import { archivePlan } from "@/features/plan/actions";
 import { shortDate, type PlanAnalysis, type PlanPrefs, type PlanTask } from "@/features/plan/lib/tasks";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { cn } from "@/shared/lib/utils";
 import { TaskRow } from "./task-row";
 import { WeekReviewButton, WeekReviewNotes } from "./week-review";
+import { GapDrafts } from "./gap-drafts";
+import type { DraftStatus } from "@/features/plan/lib/plan-data";
 
 type Props = {
   goal: string;
@@ -20,12 +23,14 @@ type Props = {
   tasks: PlanTask[];
   /** A finished week waiting for Miu's look back. */
   reviewWeek: number | null;
+  drafts: DraftStatus[];
+  aiReady: boolean;
 };
 
 const LEVEL_VI: Record<string, string> = { Beginner: "Cơ bản", Intermediate: "Trung cấp", Advanced: "Nâng cao" };
 
 /** The whole plan: Miu's reading of the learner, then week by week, day by day. */
-export function PlanView({ goal, prefs, analysis, start, end, today, tasks, reviewWeek }: Props) {
+export function PlanView({ goal, prefs, analysis, start, end, today, tasks, reviewWeek, drafts, aiReady }: Props) {
   const router = useRouter();
   const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
@@ -86,6 +91,7 @@ export function PlanView({ goal, prefs, analysis, start, end, today, tasks, revi
           <p className="mt-2 font-semibold leading-relaxed text-ink-soft">{analysis.summary}</p>
           <p className="mt-3 text-sm font-bold text-ink-soft">
             Bắt đầu từ: <span className="text-ink">{LEVEL_VI[analysis.startLevel] ?? analysis.startLevel}</span>
+            {analysis.placement && <span> · theo bài kiểm tra ({analysis.placement.overall})</span>}
           </p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
@@ -110,19 +116,7 @@ export function PlanView({ goal, prefs, analysis, start, end, today, tasks, revi
             </div>
           )}
         </div>
-        {analysis.gaps.length > 0 && (
-          <div className="flex gap-3 rounded-2xl bg-[#fff7e8] p-4 dark:bg-[#2e2718] lg:col-span-2">
-            <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#d9822b]" />
-            <div>
-              <p className="font-bold">App chưa có bài cho phần này</p>
-              <ul className="mt-1 list-disc pl-5 text-sm font-semibold text-ink-soft">
-                {analysis.gaps.map((g) => (
-                  <li key={g}>{g}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
+        {analysis.gaps.length > 0 && <GapDrafts gaps={analysis.gaps} items={analysis.gapItems} drafts={drafts} aiReady={aiReady} />}
       </section>
 
       {/* Week by week */}
@@ -176,7 +170,10 @@ export function PlanView({ goal, prefs, analysis, start, end, today, tasks, revi
         </ol>
       </section>
 
-      <div className="border-t-2 border-line/10 pt-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t-2 border-line/10 pt-6">
+        <Link href="/lo-trinh/kiem-tra" className="inline-flex items-center gap-2 font-display font-bold text-ink-soft hover:text-pink">
+          <ClipboardCheck className="h-4 w-4" /> {analysis.placement ? "Kiểm tra lại trình độ" : "Kiểm tra trình độ"}
+        </Link>
         <button
           type="button"
           onClick={restart}

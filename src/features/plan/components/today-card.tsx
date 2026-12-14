@@ -23,7 +23,7 @@ export function TodayCard({ plan, className }: { plan: TodayPlan; className?: st
         <span className="min-w-0 flex-1">
           <span className="block font-display text-lg font-extrabold">{ended ? "Bạn đã đi hết lộ trình!" : "Tạo lộ trình học"}</span>
           <span className="block text-sm font-semibold text-ink-soft">
-            {ended ? "Làm lộ trình tiếp theo để Miu xếp bài mới." : "Kể Miu nghe mục tiêu của bạn, Miu xếp bài cho từng ngày."}
+            {ended ? "Kiểm tra lại trình độ để xem bạn tiến bộ, rồi làm lộ trình tiếp theo." : "Kể Miu nghe mục tiêu của bạn, Miu xếp bài cho từng ngày."}
           </span>
         </span>
         <ArrowRight className="h-5 w-5 shrink-0 text-pink transition-transform group-hover:translate-x-1" />

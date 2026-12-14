@@ -40,8 +40,23 @@ export type PlanPrefs = {
   weekdays: number[];
   weeks: number;
   focus: Focus[];
-  level: "unknown" | "Beginner" | "Intermediate" | "Advanced";
+  /** "placement": go by the latest placement test. */
+  level: "unknown" | "placement" | "Beginner" | "Intermediate" | "Advanced";
 };
+
+/** Content the plan needs that the app lacks, in a form Miu can write a draft from. */
+export const GAP_KINDS = ["deck", "lesson", "speak", "dialogue"] as const;
+export type GapKind = (typeof GAP_KINDS)[number];
+export type GapItem = {
+  /** What is missing, in Vietnamese, as shown to the learner. */
+  text: string;
+  kind: GapKind;
+  /** What to write about, in English, as a brief for the AI. */
+  topic: string;
+  level: "Beginner" | "Intermediate" | "Advanced";
+};
+
+export const GAP_KIND_LABEL: Record<GapKind, string> = { deck: "Bộ từ", lesson: "Bài giảng", speak: "Tình huống nói", dialogue: "Hội thoại nghe" };
 
 export type PlanAnalysis = {
   summary: string;
@@ -51,6 +66,10 @@ export type PlanAnalysis = {
   weeks: { theme: string; goal: string }[];
   /** Things the goal needs that the app doesn't have yet. */
   gaps: string[];
+  /** The same gaps with what to write for each (plans made before round 3 have none). */
+  gapItems?: GapItem[];
+  /** The placement result the plan was built on. */
+  placement?: { overall: string; vocab: string; grammar: string; listening: string; speaking: string | null; at: string };
   /** Miu's look back at each finished week, keyed by week number. */
   reviews?: Record<string, WeekReview>;
 };
