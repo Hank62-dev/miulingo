@@ -6,7 +6,7 @@ import { createClient, getUser } from "@/shared/supabase/server";
 import { describeGeminiError, hasGemini } from "@/shared/ai/gemini";
 import { todayVN } from "@/features/profile/lib/user-stats";
 import { draftPlan, loadCatalog, loadSnapshot } from "./lib/plan-ai";
-import { REVIEW_MINUTES, scheduleWeek } from "./lib/schedule";
+import { REVIEW_MINUTES, scheduleWeek, topUpWeek } from "./lib/schedule";
 import { addDays, FOCUS, PLAN_MINUTES, PLAN_WEEKS, studyDays, type PlanPrefs } from "./lib/tasks";
 import { completeMatchingTask } from "./lib/plan-data";
 
@@ -60,7 +60,10 @@ export async function createPlan(input: z.input<typeof PlanInput>): Promise<Resu
   }
   if (!draft.weeks.some((w) => w.length)) return { ok: false, error: "Miu chưa xếp được bài nào. Thử viết mục tiêu cụ thể hơn nhé." };
 
-  const tasks = draft.weeks.flatMap((items, w) =>
+  const deckTitle = (ref: string) => catalog.find((c) => c.kind === "deck" && c.ref === ref)?.title ?? ref;
+  const tasks = draft.weeks.flatMap((picked, w) => {
+    const items = topUpWeek(picked, weekBudget, deckTitle);
+    return
     scheduleWeek({
       week: w + 1,
       days: days[w],
@@ -69,8 +72,8 @@ export async function createPlan(input: z.input<typeof PlanInput>): Promise<Resu
       hasWords: snapshot.wordsLearning + snapshot.wordsMastered > 0,
       hasWeakWords: snapshot.weakWords > 0,
       first: w === 0,
-    }),
-  );
+    });
+  });
 
   // One plan at a time: the old one is kept, archived, for the record.
   await supabase.from("learning_plans").update({ status: "archived" }).eq("user_id", user.id).eq("status", "active");

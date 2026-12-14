@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { scheduleWeek, type WeekItem } from "./schedule";
+import { scheduleWeek, topUpWeek, type WeekItem } from "./schedule";
 
 const item = (ref: string, minutes: number): WeekItem => ({ kind: "deck", ref, mode: "flashcard", title: ref, note: null, minutes });
 const days = ["2026-12-14", "2026-12-15", "2026-12-16"];
 
 describe("scheduleWeek", () => {
-  it("fills days in order up to the daily minutes", () => {
+  it("spreads items evenly over the week, in order", () => {
     const tasks = scheduleWeek({ week: 1, days, minutes: 20, items: [item("a", 10), item("b", 10), item("c", 10)], hasWords: false, hasWeakWords: false, first: true });
     const byDay = (d: string) => tasks.filter((t) => t.day === d).map((t) => t.ref ?? t.kind);
     // No words yet on the very first day, so no review there.
-    expect(byDay(days[0])).toEqual(["a", "b"]);
-    expect(byDay(days[1])).toEqual(["review", "c"]);
-    expect(byDay(days[2])).toEqual(["review"]);
+    // Three items over three days: one each, not two on the first day.
+    expect(byDay(days[0])).toEqual(["a"]);
+    expect(byDay(days[1])).toEqual(["review", "b"]);
+    expect(byDay(days[2])).toEqual(["review", "c"]);
   });
 
   it("never drops an item: overflow goes to the lightest day", () => {
@@ -34,5 +35,25 @@ describe("scheduleWeek", () => {
   it("skips reviews when the day is too short for them", () => {
     const tasks = scheduleWeek({ week: 1, days, minutes: 10, items: [item("a", 8)], hasWords: true, hasWeakWords: true, first: true });
     expect(tasks.map((t) => t.kind)).toEqual(["deck"]);
+  });
+});
+
+describe("topUpWeek", () => {
+  it("adds practice games of the week's decks until the week is about full", () => {
+    const out = topUpWeek([item("a", 6), { ...item("x", 6), kind: "lesson", mode: null }], 30, (r) => r.toUpperCase());
+    const added = out.slice(2);
+    expect(added.map((t) => t.mode)).toEqual(["speed-match", "audio-sniper", "cloze"]);
+    expect(added[0].title).toBe("A · Ghép cặp Siêu tốc");
+    expect(out.reduce((s, t) => s + t.minutes, 0)).toBeLessThanOrEqual(33);
+  });
+
+  it("leaves a full week alone", () => {
+    const items = [item("a", 10), item("b", 10)];
+    expect(topUpWeek(items, 20, (r) => r)).toEqual(items);
+  });
+
+  it("does nothing without decks", () => {
+    const items = [{ ...item("x", 6), kind: "video" as const, mode: null }];
+    expect(topUpWeek(items, 60, (r) => r)).toEqual(items);
   });
 });

@@ -1,3 +1,4 @@
+import { GAME_MODES } from "@/features/vocab/lib/vocab";
 import type { TaskKind } from "./tasks";
 
 /** One piece of the week's work, as the AI chose it, with its estimated length. */
@@ -63,20 +64,51 @@ export function scheduleWeek(opts: {
     put(mid, { kind: "weak", ref: null, mode: "flashcard", title: "Luyện lại từ yếu", note: null, minutes: WEAK_MINUTES });
   }
 
+  // Spread the items evenly over the week, in order: each day takes about its share.
+  const total = items.reduce((sum, it) => sum + it.minutes, 0);
+  const share = total / days.length;
+  const own = days.map(() => 0);
   let d = 0;
   const left: WeekItem[] = [];
   for (const it of items) {
-    // Move on to the next day once this one is full; a day always takes at least one item.
-    while (d < days.length && load[d] > 0 && load[d] + it.minutes > minutes + 3 && perDay[d].some((t) => t.kind !== "review" && t.kind !== "weak")) d++;
+    // Move on once this day has its share (or is full); a day always takes at least one item.
+    while (d < days.length && own[d] > 0 && (own[d] + it.minutes / 2 > share || load[d] + it.minutes > minutes + 3)) d++;
     if (d >= days.length) {
       left.push(it);
       continue;
     }
     put(d, it);
+    own[d] += it.minutes;
   }
   for (const it of left) {
     const i = load.indexOf(Math.min(...load));
     put(i, it);
   }
   return perDay.flat();
+}
+
+/** Games that practise a deck after its flashcards, in the order they are offered. */
+const PRACTICE = ["speed-match", "audio-sniper", "cloze", "dictation"] as const;
+
+/**
+ * When the AI picks less than the week has room for, adds practice rounds of the decks studied
+ * that week (a different game each time), so every day has enough to do. Never goes past the
+ * budget, never repeats a deck's game within the week.
+ */
+export function topUpWeek(items: WeekItem[], budget: number, deckTitle: (ref: string) => string): WeekItem[] {
+  const out = [...items];
+  let total = out.reduce((sum, it) => sum + it.minutes, 0);
+  const decks = [...new Map(items.filter((it) => it.kind === "deck").map((it) => [it.ref, it.minutes])).entries()];
+  const used = new Set(items.filter((it) => it.kind === "deck").map((it) => `${it.ref}:${it.mode}`));
+  for (const mode of PRACTICE) {
+    for (const [ref, mins] of decks) {
+      if (total >= budget * 0.85) return out;
+      if (used.has(`${ref}:${mode}`) || total + mins > budget * 1.1) continue;
+      used.add(`${ref}:${mode}`);
+      const label = GAME_MODES.find((m) => m.id === mode)?.title ?? mode;
+      out.push({ kind: "deck", ref, mode, title: `${deckTitle(ref)} · ${label}`, note: "Luyện lại từ đã học trong tuần", minutes: mins });
+      total += mins;
+    }
+  }
+  return out;
 }
