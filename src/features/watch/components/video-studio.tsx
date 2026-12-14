@@ -137,7 +137,7 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-2xl font-extrabold sm:text-3xl">{video.title}</h1>
+          <h1 className="line-clamp-2 font-display text-2xl font-extrabold leading-tight sm:text-3xl">{video.title}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
             <LevelBadge level={video.level} />
             <span className="font-semibold">{lines.length} câu</span>
@@ -145,7 +145,7 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
             {video.own && <DeleteButton id={video.id} />}
           </div>
         </div>
-        <div className="flex rounded-2xl border-2 border-line bg-surface p-1 shadow-brut-sm" role="tablist" aria-label="Chế độ học">
+        <div className="flex rounded-2xl border-2 border-line bg-surface p-1 shadow-brut-sm max-sm:w-full" role="tablist" aria-label="Chế độ học">
           {(
             [
               ["watch", "Xem & nghe", Headphones],
@@ -161,7 +161,7 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
                 setTab(key);
               }}
               className={cn(
-                "relative flex h-9 items-center gap-2 rounded-xl px-3 text-sm font-extrabold transition-colors",
+                "relative flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-extrabold transition-colors max-sm:h-10 max-sm:flex-1",
                 tab === key ? "text-white" : "text-ink-soft hover:text-ink",
               )}
             >

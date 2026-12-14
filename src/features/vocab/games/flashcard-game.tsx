@@ -232,7 +232,7 @@ export function FlashcardGame({ cards, exitHref, refId }: { cards: ReviewCard[];
               <div className="card absolute inset-0 flex flex-col items-center justify-center gap-3 bg-pink-faint p-6 text-center [backface-visibility:hidden] [transform:rotateY(180deg)]">
                 <span className="absolute left-4 top-4 chip bg-surface">Mặt sau</span>
                 {typedOk !== null && (
-                  <span className={cn("absolute right-4 top-4 chip text-white", typedOk ? "bg-success" : "bg-danger")}>
+                  <span className={cn("absolute right-4 top-4 chip block max-w-[55%] truncate text-white", typedOk ? "bg-success" : "bg-danger")}>
                     {typedOk ? "Gõ đúng!" : typed.trim() ? `Bạn gõ: ${typed.trim()}` : "Chưa nhớ ra"}
                   </span>
                 )}

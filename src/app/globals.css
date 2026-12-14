@@ -211,6 +211,9 @@ html.dark .nav-rail {
     font-size: 0.75rem;
     font-weight: 700;
     line-height: 1.25rem;
+    /* A chip is a single label ("Trung cấp"): it never breaks onto two lines. */
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 }
 
