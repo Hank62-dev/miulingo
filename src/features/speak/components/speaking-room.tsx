@@ -410,7 +410,13 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     // min-h fills the screen between the top bar and the tab bar, so the controls sit right above it.
     <div className="mx-auto flex min-h-[calc(100dvh-154px)] max-w-3xl min-w-0 flex-col max-lg:-mb-12 lg:-mb-12 lg:min-h-[calc(100dvh-138px)]">
       {/* Sticky header: scenario, Miu and the mission list (hide/show, remembered) */}
-      <header className="sticky top-[66px] z-20 -mx-4 bg-bg/85 px-4 pb-2 pt-1 backdrop-blur-md lg:-mx-8 lg:px-8">
+      <header
+        className={cn(
+          "sticky top-[66px] z-20 -mx-4 px-4 pb-2 pt-1 lg:-mx-8 lg:px-8",
+          // In the call it floats see-through over the page, like the controls; messages need a backing.
+          view === "chat" && "bg-bg/85 backdrop-blur-md",
+        )}
+      >
         <div className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/speak"
