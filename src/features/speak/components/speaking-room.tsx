@@ -5,7 +5,7 @@ import { useUser } from "@/features/shell/components/store-hydrator";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, ChevronDown, Flag, Keyboard, Languages, Lightbulb, Loader2, MessagesSquare, Mic, PartyPopper, PhoneOff, Send, Square, Video, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Flag, Keyboard, Languages, Lightbulb, Loader2, MessagesSquare, Mic, PartyPopper, PhoneOff, RotateCcw, Send, Square, Video, Volume2, X } from "lucide-react";
 import { CallStage, CallTimer, FeedbackBody, type Speaking } from "./call-stage";
 import { ScenarioIcon } from "@/shared/ui/icons";
 import { saveAiSession } from "@/features/speak/actions";
@@ -127,18 +127,30 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   // Bumped on restart, so a late answer from an old conversation is ignored.
   const run = useRef(0);
 
-  async function send(input: { audio?: Blob; text?: string }) {
+  // Missions done before the latest line, put back if that line is said again.
+  const missionsBefore = useRef<number[]>([]);
+
+  /** Sends a line. `redo` replaces the latest exchange instead of adding a new one. */
+  async function send(input: { audio?: Blob; text?: string }, redo = false) {
+    const past = redo ? messages.slice(0, messages.findLastIndex((m) => m.role === "user")) : messages;
+    if (redo) {
+      run.current++; // marks still on their way belong to the replaced line
+      setMissionDone(missionsBefore.current);
+      setFinishedByAi(false);
+    } else {
+      missionsBefore.current = missionDone;
+    }
     setError(null);
     setHints(null);
     setStatus("thinking");
-    const at = messages.length; // where the learner's line goes
+    const at = past.length; // where the learner's line goes
     const placeholder: ChatTurn = { role: "user", en: input.text ?? "" };
-    setMessages((m) => [...m, placeholder]);
+    setMessages((m) => [...m.slice(0, at), placeholder]);
 
     const fd = new FormData();
     fd.set("scenarioId", scenario.id);
     fd.set("mode", "reply");
-    fd.set("history", JSON.stringify(messages.map(({ role, en }) => ({ role, en }))));
+    fd.set("history", JSON.stringify(past.map(({ role, en }) => ({ role, en }))));
     if (input.audio) fd.set("audio", input.audio, "reply.webm");
     if (input.text) fd.set("text", input.text);
 
@@ -228,11 +240,27 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
       recorder.stop();
       return;
     }
+    await record();
+  }
+
+  // Set by "Nói lại" while recording: drop this take and start a fresh one.
+  const again = useRef(false);
+  function retake() {
+    again.current = true;
+    sfx.tick();
+    recorder.cancel();
+  }
+
+  async function record(redo = false) {
     stopSpeaking();
     setError(null);
     setStatus("recording");
     sfx.tick();
-    const blob = await recorder.start();
+    let blob: Blob | null;
+    do {
+      again.current = false;
+      blob = await recorder.start();
+    } while (!blob && again.current);
     if (!blob) {
       setStatus("idle");
       return;
@@ -242,7 +270,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
       setError("Đoạn ghi âm quá ngắn, giữ micro lâu hơn một chút nhé.");
       return;
     }
-    void send({ audio: blob });
+    void send({ audio: blob }, redo);
   }
 
   async function getHints() {
@@ -356,6 +384,9 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   // Your line shows on the call while it is the latest exchange (until Miu's next answer is followed by yours).
   const lastUser = lastUserIndex >= 0 ? messages[lastUserIndex] : null;
   const micLevel = recorder.levels.length ? recorder.levels.reduce((a, b) => a + b, 0) / recorder.levels.length : 0;
+
+  // The latest line can be said again once Miu has answered it.
+  const canRedo = (status === "idle" || status === "ai-speaking") && aiReady && Boolean(lastUser?.en) && lastUserIndex === messages.length - 2;
 
   const hintList = (
     <AnimatePresence>
@@ -606,10 +637,32 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
                   </span>
                 </>
               ) : (
-                statusText
+                <>
+                  {statusText}
+                  {canRedo && (
+                    <button
+                      type="button"
+                      onClick={() => void record(true)}
+                      className="relative inline-flex items-center gap-1 whitespace-nowrap font-extrabold text-pink after:absolute after:-inset-2.5 after:content-['']"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" /> Nói lại câu vừa rồi
+                    </button>
+                  )}
+                </>
               )}
             </div>
             <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+              {status === "recording" ? (
+                <button
+                  type="button"
+                  onClick={retake}
+                  disabled={!recorder.recording}
+                  className="inline-flex h-11 items-center gap-1.5 justify-self-start whitespace-nowrap rounded-full bg-surface px-3.5 text-sm font-extrabold text-ink ring-1 ring-line disabled:opacity-50"
+                  aria-label="Bỏ đoạn này và nói lại từ đầu"
+                >
+                  <RotateCcw className="h-4 w-4" /> Nói lại
+                </button>
+              ) : (
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -623,7 +676,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
                 <button
                   type="button"
                   onClick={getHints}
-                  disabled={hintLoading || status === "thinking" || status === "recording" || !aiReady}
+                  disabled={hintLoading || status === "thinking" || !aiReady}
                   className="grid h-11 w-11 place-items-center rounded-xl bg-surface text-ink-soft ring-1 ring-line hover:text-ink disabled:opacity-50"
                   aria-label="Gợi ý câu trả lời"
                   title="Gợi ý câu trả lời"
@@ -631,6 +684,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
                   {hintLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lightbulb className="h-5 w-5" />}
                 </button>
               </div>
+              )}
               <motion.button
                 type="button"
                 onClick={toggleMic}
@@ -646,11 +700,21 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
                 {status === "recording" ? <Square className="relative h-6 w-6" fill="currentColor" /> : <Mic className="h-7 w-7" />}
               </motion.button>
               <div className="flex justify-end">
-                {view === "call" ? (
+                {status === "recording" ? (
+                  <button
+                    type="button"
+                    onClick={recorder.cancel}
+                    disabled={!recorder.recording}
+                    className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-3.5 text-sm font-extrabold text-ink-soft ring-1 ring-line disabled:opacity-50"
+                    aria-label="Hủy ghi âm, không gửi"
+                  >
+                    <X className="h-4 w-4" /> Hủy
+                  </button>
+                ) : view === "call" ? (
                   <button
                     type="button"
                     onClick={end}
-                    disabled={status === "thinking" || status === "recording"}
+                    disabled={status === "thinking"}
                     className="grid h-12 w-12 place-items-center rounded-full bg-danger text-white disabled:opacity-50"
                     aria-label="Kết thúc cuộc gọi"
                     title="Kết thúc"
@@ -658,7 +722,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
                     <PhoneOff className="h-5 w-5" />
                   </button>
                 ) : (
-                  <Button variant="dark" size="sm" onClick={end} disabled={status === "thinking" || status === "recording"}>
+                  <Button variant="dark" size="sm" onClick={end} disabled={status === "thinking"}>
                     Kết thúc
                   </Button>
                 )}

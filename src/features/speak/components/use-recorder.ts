@@ -25,6 +25,7 @@ export function useRecorder() {
   const raf = useRef(0);
   const chunks = useRef<Blob[]>([]);
   const resolver = useRef<((b: Blob | null) => void) | null>(null);
+  const dropped = useRef(false);
   const autoStop = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -45,6 +46,12 @@ export function useRecorder() {
     if (r && r.state !== "inactive") r.stop();
     else resolver.current?.(null);
   }, []);
+
+  /** Stops and throws the recording away: the promise from start() resolves with null. */
+  const cancel = useCallback(() => {
+    dropped.current = true;
+    stop();
+  }, [stop]);
 
   /** Starts recording; the promise resolves with the audio when stop() is called (or after 30s). */
   const start = useCallback(async (): Promise<Blob | null> => {
@@ -90,6 +97,7 @@ export function useRecorder() {
     const r = new MediaRecorder(s, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 24_000 });
     rec.current = r;
     chunks.current = [];
+    dropped.current = false;
     r.ondataavailable = (e) => e.data.size > 0 && chunks.current.push(e.data);
 
     const done = new Promise<Blob | null>((resolve) => {
@@ -99,7 +107,7 @@ export function useRecorder() {
         setRecording(false);
         setLevels(new Array(BARS).fill(0));
         const blob = new Blob(chunks.current, { type: r.mimeType || mime || "audio/webm" });
-        resolve(blob.size > 0 ? blob : null);
+        resolve(blob.size > 0 && !dropped.current ? blob : null);
       };
     });
 
@@ -112,5 +120,5 @@ export function useRecorder() {
     return done;
   }, [cleanup, stop]);
 
-  return { recording, levels, seconds, error, start, stop };
+  return { recording, levels, seconds, error, start, stop, cancel };
 }
