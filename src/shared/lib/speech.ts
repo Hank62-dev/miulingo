@@ -1,28 +1,60 @@
 "use client";
 
-let cachedVoice: SpeechSynthesisVoice | null | undefined;
+import { isNatural, rankVoices } from "@/shared/lib/voices";
 
-function pickVoice() {
-  if (cachedVoice !== undefined && cachedVoice !== null) return cachedVoice;
-  const voices = window.speechSynthesis.getVoices();
-  cachedVoice =
-    voices.find((v) => v.lang === "en-US" && /Google|Samantha|Aria|Jenny|Natural/i.test(v.name)) ??
-    voices.find((v) => v.lang === "en-US") ??
-    voices.find((v) => v.lang.startsWith("en")) ??
-    null;
-  return cachedVoice;
+// The voice the learner picked, remembered on this device (voices differ between devices).
+const VOICE_KEY = "pl-voice";
+const NO_VOICES: SpeechSynthesisVoice[] = [];
+let ranked = NO_VOICES;
+const listeners = new Set<() => void>();
+
+/** English voices on this device, best first. The same array is returned until the list changes. */
+export function englishVoices() {
+  if (ranked.length === 0 && canSpeak()) {
+    const found = rankVoices(window.speechSynthesis.getVoices());
+    if (found.length > 0) ranked = found;
+  }
+  return ranked;
 }
 
-function englishVoices() {
-  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
-  // Prefer natural-sounding US/UK voices first.
-  return voices.sort((a, b) => Number(/Natural|Google|Neural/i.test(b.name)) - Number(/Natural|Google|Neural/i.test(a.name)));
+export const noVoices = () => NO_VOICES;
+
+export function subscribeVoices(cb: () => void) {
+  listeners.add(cb);
+  return () => void listeners.delete(cb);
+}
+
+/** voiceURI of the voice in use: the learner's pick if this device still has it, else the best one. */
+export function currentVoiceURI() {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(VOICE_KEY);
+  } catch {}
+  const voices = englishVoices();
+  return (voices.find((v) => v.voiceURI === saved) ?? voices[0])?.voiceURI ?? null;
+}
+
+export function chooseVoice(uri: string) {
+  try {
+    localStorage.setItem(VOICE_KEY, uri);
+  } catch {}
+  listeners.forEach((l) => l());
+}
+
+function voiceAt(index = 0) {
+  const voices = englishVoices();
+  const uri = currentVoiceURI();
+  const main = voices.find((v) => v.voiceURI === uri) ?? null;
+  if (!index || voices.length < 2) return main;
+  // Other speakers in a dialogue get the next best voices.
+  const others = voices.filter((v) => v !== main);
+  return others[(index - 1) % others.length];
 }
 
 /** A stable voice + pitch per speaker, so dialogue lines sound like different people. */
 export function voiceForSpeaker(speaker: string | undefined, cast: string[]) {
   const idx = speaker ? Math.max(0, cast.indexOf(speaker)) : 0;
-  return { voiceIndex: idx, pitch: [1, 1.15, 0.9, 1.25][idx % 4] };
+  return { voiceIndex: idx, pitch: [1, 1.1, 0.95, 1.2][idx % 4] };
 }
 
 export function canSpeak() {
@@ -55,13 +87,10 @@ export function speak(
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US";
     u.rate = opts.rate ?? 0.92;
-    let voice = pickVoice();
-    if (opts.voiceIndex) {
-      const list = englishVoices();
-      if (list.length > 1) voice = list[opts.voiceIndex % list.length];
-    }
+    const voice = voiceAt(opts.voiceIndex);
     if (voice) u.voice = voice;
-    if (opts.pitch) u.pitch = opts.pitch;
+    // Older built-in voices sound flat and low, so they are lifted a little.
+    u.pitch = (opts.pitch ?? 1) * (voice && isNatural(voice) ? 1 : 1.12);
     if (opts.onWord) {
       const onWord = opts.onWord;
       u.onboundary = (e) => {
@@ -80,6 +109,7 @@ export function stopSpeaking() {
 
 if (typeof window !== "undefined" && "speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => {
-    cachedVoice = undefined;
+    ranked = NO_VOICES;
+    listeners.forEach((l) => l());
   };
 }

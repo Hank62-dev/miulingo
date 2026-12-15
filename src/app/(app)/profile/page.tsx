@@ -9,6 +9,7 @@ import { RankIcon } from "@/shared/ui/icons";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { cn } from "@/shared/lib/utils";
 import { SettingsForm } from "@/features/profile/components/settings-form";
+import { VoicePicker } from "@/features/profile/components/voice-picker";
 
 export const metadata: Metadata = { title: "Hồ sơ" };
 
@@ -117,7 +118,10 @@ export default async function ProfilePage() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <SettingsForm displayName={stats.displayName} dailyGoal={stats.dailyGoalXp} />
+        <div className="min-w-0 space-y-6">
+          <SettingsForm displayName={stats.displayName} dailyGoal={stats.dailyGoalXp} />
+          <VoicePicker />
+        </div>
         <section className="card p-6">
           <h2 className="font-display text-xl font-extrabold">Luyện nói gần đây</h2>
           {(sessions.data ?? []).length === 0 ? (
