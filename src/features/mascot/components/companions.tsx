@@ -33,7 +33,7 @@ function motionFor(mood: MascotMood, floats: boolean): { animate: Record<string,
   return { animate: { y: [0, -3, 0], rotate: [0, -3, 0] }, transition: { duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: 0.4 } };
 }
 
-/** The companion Miu brings along, placed in the mascot's box and moving with its own rhythm. */
+/** The companion Miu brings along, on the left side of the mascot's box and moving with its own rhythm. */
 export function Companion({ id, mood, size }: { id: string; mood: MascotMood; size: number }) {
   const c = COMPANIONS[id];
   if (!c) return null;
@@ -54,7 +54,7 @@ export function Companion({ id, mood, size }: { id: string; mood: MascotMood; si
         width: pct(w, box.w),
         height: pct(h, box.h),
         originY: 1,
-        ...(floats ? { right: pct(-size * 0.06, box.w), top: pct(size * 0.12, box.h) } : { right: pct(-size * 0.14, box.w), bottom: 0 }),
+        ...(floats ? { left: pct(-size * 0.06, box.w), top: pct(size * 0.12, box.h) } : { left: pct(-size * 0.14, box.w), bottom: 0 }),
       }}
       initial={{ opacity: 0, scale: 0.4 }}
       animate={{ opacity: 1, scale: 1, ...m.animate }}
