@@ -696,3 +696,19 @@ html[data-skin="glass"] .nav-rail {
   background-color: rgb(255 255 255 / 0.3);
   box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.8);
 }
+
+/* The side rail's open tab in Liquid Glass: not cut from the page (both are pale, so it vanished)
+   but a raised pane of clear glass, a little larger than the row, floating over the rail. */
+html[data-skin="glass"] .open-tab {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.4));
+  -webkit-backdrop-filter: blur(14px) saturate(1.8);
+  backdrop-filter: blur(14px) saturate(1.8);
+  right: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  box-shadow: var(--glass-rim), 0 0 0 0.5px rgb(20 20 40 / 0.08), 0 10px 26px -8px rgb(20 20 40 / 0.28);
+  transform: scale(1.05);
+}
+html[data-skin="glass"] .open-tab-corner {
+  display: none;
+}

@@ -67,13 +67,13 @@ export function OpenTab({ index }: { index: number }) {
   return (
     <motion.span
       aria-hidden
-      className="page-bg pointer-events-none absolute inset-x-0 top-0 h-12 rounded-l-2xl shadow-[-3px_3px_10px_-6px_rgb(0_0_0/0.25)]"
+      className="open-tab page-bg pointer-events-none absolute inset-x-0 top-0 h-12 rounded-l-2xl shadow-[-3px_3px_10px_-6px_rgb(0_0_0/0.25)]"
       initial={false}
       animate={{ top: index * NAV_STEP }}
       transition={{ type: "spring", stiffness: 500, damping: 40 }}
     >
-      <span className="page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />
-      <span className="page-bg tab-corner-bottom absolute -bottom-4 right-0 h-4 w-4" />
+      <span className="open-tab-corner page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />
+      <span className="open-tab-corner page-bg tab-corner-bottom absolute -bottom-4 right-0 h-4 w-4" />
       <span className="absolute left-1.5 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-pink" />
     </motion.span>
   );
