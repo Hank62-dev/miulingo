@@ -2,18 +2,19 @@ import { GoogleGenAI, Modality } from "@google/genai";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { spendAiTurn } from "@/features/plan/lib/quota";
-import { LIVE_MAX_MINUTES, LIVE_MODEL, LIVE_SCENARIO, LIVE_VOICE_IDS } from "@/features/speak/lib/live";
+import { LIVE_MAX_MINUTES, LIVE_MODEL, LIVE_VOICE_IDS } from "@/features/speak/lib/live";
 import type { Scenario } from "@/features/speak/lib/scenarios";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
 import { describeGeminiError, hasGemini } from "@/shared/ai/gemini";
 import { createClient, getUser } from "@/shared/supabase/server";
 
-const Body = z.object({ voice: z.enum(LIVE_VOICE_IDS) });
+const Body = z.object({ scenarioId: z.string().max(40), voice: z.enum(LIVE_VOICE_IDS) });
 
 function livePrompt(s: Scenario) {
   return `You are ${s.role}. ${s.setting}
 You are on a voice call in English with a Vietnamese learner (level: ${s.level}). Their missions, in Vietnamese: ${s.mission.join("; ")}.
 Stay in character: warm, lively and natural. Answer in 1–2 short sentences (at most 30 words), with words suited to their level, usually ending with a question. Speak clearly and a little slowly. Always speak English. Never say you are an AI or a teacher.
+They may say their last line again in a better way: then just answer the new version, as if it were the first time.
 If you could not hear or understand them, ask them in character to repeat.
 When told to start the role-play, say exactly: "${s.opening.en}"`;
 }
@@ -26,7 +27,7 @@ export async function handleLiveTokenRequest(request: NextRequest) {
   if (!(await getUser())) return NextResponse.json({ error: "Bạn cần đăng nhập." }, { status: 401 });
   if (!hasGemini()) return NextResponse.json({ error: "Miu AI đang tạm nghỉ, bạn quay lại sau nhé." }, { status: 503 });
   const parsed = Body.safeParse(await request.json().catch(() => null));
-  const scenario = parsed.success ? await getScenario(LIVE_SCENARIO) : null;
+  const scenario = parsed.success ? await getScenario(parsed.data.scenarioId) : null;
   if (!parsed.success || !scenario) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
 
   const spent = await spendAiTurn(await createClient());

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, ChevronDown, Flag, Keyboard, Languages, Lightbulb, Loader2, MessagesSquare, Mic, PartyPopper, PhoneOff, RotateCcw, Send, Square, Video, Volume2, X } from "lucide-react";
-import { CallStage, CallTimer, FeedbackBody, type Speaking } from "./call-stage";
+import { CallStage, CallTimer, FeedbackBody, useTranslation, type Speaking } from "./call-stage";
 import { ScenarioIcon } from "@/shared/ui/icons";
 import { saveAiSession } from "@/features/speak/actions";
 import { Mascot } from "@/features/mascot/components/mascot";
@@ -18,9 +18,25 @@ import { MAX_TURNS, type ChatTurn, type Hint, type Scenario, type TurnFeedback }
 import { speak, stopSpeaking } from "@/shared/lib/speech";
 import { sfx } from "@/shared/lib/sfx";
 import { cn } from "@/shared/lib/utils";
+import { floatToWav, LIVE_IN_RATE, LIVE_VOICES } from "@/features/speak/lib/live";
+import { useLiveCall, type LivePhase } from "./use-live-call";
 import { MAX_RECORD_SECONDS, useRecorder } from "./use-recorder";
 
-type Status = "intro" | "idle" | "recording" | "thinking" | "ai-speaking" | "ended";
+type Status = "intro" | "connecting" | "idle" | "recording" | "thinking" | "ai-speaking" | "ended";
+
+const LIVE_STATUS: Record<LivePhase, Status> = {
+  off: "idle",
+  connecting: "connecting",
+  idle: "idle",
+  recording: "recording",
+  thinking: "thinking",
+  talking: "ai-speaking",
+};
+
+/** How many past lines go along with a request; the server looks at fewer. */
+const HISTORY_SENT = 20;
+const historyOf = (turns: ChatTurn[]) =>
+  JSON.stringify(turns.filter((t) => t.en.trim()).slice(-HISTORY_SENT).map(({ role, en }) => ({ role, en: en.slice(0, 800) })));
 
 const MIC_ERRORS = {
   unsupported: "Trình duyệt này không hỗ trợ ghi âm. Hãy dùng Chrome/Edge hoặc gõ câu trả lời.",
@@ -34,7 +50,26 @@ function scoreTone(s: number) {
 
 export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiReady: boolean }) {
   const mascot = useUser()?.mascot;
-  const [status, setStatus] = useState<Status>("intro");
+  const [ownStatus, setStatus] = useState<Status>("intro");
+  // Miu normally hears and speaks through Gemini Live; "classic" (record, send, read aloud by the
+  // browser) takes over when a Live line cannot be had.
+  const [engine, setEngine] = useState<"live" | "classic">("classic");
+  const live = useLiveCall();
+  const status: Status = engine === "live" && ownStatus !== "intro" && ownStatus !== "ended" ? LIVE_STATUS[live.phase] : ownStatus;
+  const [voice, setVoice] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem("pl-live-voice");
+      return LIVE_VOICES.find((v) => v.id === saved)?.id ?? LIVE_VOICES[0].id;
+    } catch {
+      return LIVE_VOICES[0].id;
+    }
+  });
+  function pickVoice(id: string) {
+    setVoice(id);
+    try {
+      localStorage.setItem("pl-live-voice", id);
+    } catch {}
+  }
   const micAsk = useMicNotYetAllowed();
   const [messages, setMessages] = useState<ChatTurn[]>([{ role: "ai", en: scenario.opening.en, vi: scenario.opening.vi }]);
   const [missionDone, setMissionDone] = useState<number[]>([]);
@@ -118,20 +153,43 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     setStatus((s) => (s === "ai-speaking" ? "idle" : s));
   }
 
-  function begin() {
-    sfx.pop();
-    setCallStart(Date.now());
-    void say(scenario.opening.en);
-  }
-
   // Bumped on restart, so a late answer from an old conversation is ignored.
   const run = useRef(0);
+
+  async function begin() {
+    sfx.pop();
+    setCallStart(Date.now());
+    if (!aiReady) return void say(scenario.opening.en);
+    setStatus("idle");
+    setEngine("live");
+    const opened = await live.begin({
+      voice,
+      scenarioId: scenario.id,
+      // The first line is already on screen; its words light up with the voice.
+      opening: {
+        start: () => {
+          const line: Speaking = { text: scenario.opening.en, char: 0, start: performance.now(), boundary: false };
+          setSpeaking(line);
+          setTimeout(() => setSpeaking((now) => (now === line ? null : now)), line.text.length * 80 + 1000);
+        },
+      },
+      onDrop: () => {
+        setEngine("classic");
+        setStatus("idle");
+        setError("Đường truyền giọng AI bị ngắt, Miu chuyển sang giọng máy. Bạn cứ nói tiếp nhé.");
+      },
+    });
+    if (opened !== "failed") return;
+    setEngine("classic");
+    setError("Giọng AI đang bận nên Miu dùng tạm giọng máy.");
+    void say(scenario.opening.en);
+  }
 
   // Missions done before the latest line, put back if that line is said again.
   const missionsBefore = useRef<number[]>([]);
 
-  /** Sends a line. `redo` replaces the latest exchange instead of adding a new one. */
-  async function send(input: { audio?: Blob; text?: string }, redo = false) {
+  /** The conversation before a new line. `redo` drops the latest exchange, which the new line replaces. */
+  function pastFor(redo: boolean) {
     const past = redo ? messages.slice(0, messages.findLastIndex((m) => m.role === "user")) : messages;
     if (redo) {
       run.current++; // marks still on their way belong to the replaced line
@@ -141,7 +199,87 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
       missionsBefore.current = missionDone;
     }
     setError(null);
+    live.clearError();
     setHints(null);
+    return past;
+  }
+
+  /** Sends a line to Miu on the Live call; the coach marks it at the same time, from the same recording. */
+  function sendLive(input: { samples: Float32Array } | { text: string }, redo = false) {
+    const past = pastFor(redo);
+    const at = past.length;
+    const mine = run.current;
+    let marked = false;
+    const typed = "text" in input ? input.text : "";
+    setMessages((m) => [...m.slice(0, at), { role: "user", en: typed, checking: true }]);
+    const patch = (change: Partial<ChatTurn>) => setMessages((m) => m.map((t, k) => (k === at ? { ...t, ...change } : t)));
+
+    const on = {
+      heard: (text: string) => {
+        // The coach's own transcript is the one its marks refer to, so it has the last word.
+        if (run.current === mine && !marked && !typed) patch({ en: text });
+      },
+      said: (text: string) => {
+        if (run.current === mine) setMessages((m) => [...m.slice(0, at + 1), { ...m[at + 1], role: "ai", en: text }]);
+      },
+      failed: () => {
+        if (run.current !== mine) return;
+        run.current++;
+        setMessages((m) => m.slice(0, at));
+        setError("Miu chưa trả lời được, bạn nói lại câu vừa rồi nhé.");
+      },
+    };
+    if ("text" in input) live.sendText(input.text, on);
+    else live.sendAudio(input.samples, on);
+
+    const fd = new FormData();
+    fd.set("scenarioId", scenario.id);
+    fd.set("mode", "mark");
+    fd.set("history", historyOf(past));
+    if ("text" in input) fd.set("text", input.text);
+    else fd.set("audio", floatToWav(input.samples, LIVE_IN_RATE), "line.wav");
+    void (async () => {
+      try {
+        const r = await fetch("/api/speak", { method: "POST", body: fd });
+        const data = (await r.json()) as { transcript: string; feedback: TurnFeedback; mission_done: number[]; left: number | null; error?: string };
+        if (run.current !== mine) return;
+        if (!r.ok) throw new Error(data.error);
+        if (typeof data.left === "number") setLeft(data.left);
+        if (!data.transcript) return patch({ checking: false }); // silence: nothing to mark
+        marked = true;
+        patch({ en: typed || data.transcript, feedback: data.feedback, checking: false });
+        setMissionDone((d) => [...new Set([...d, ...data.mission_done])]);
+        if (data.feedback.score >= 85) sfx.correct();
+      } catch (e) {
+        console.warn("[speak] marks failed", e);
+        if (run.current === mine) patch({ checking: false });
+      }
+    })();
+  }
+
+  /** Vietnamese for one of Miu's lines, fetched when asked for (Live answers come without it). */
+  async function translate(index: number) {
+    const line = messages[index]?.en;
+    if (!line) return;
+    const mine = run.current;
+    const fd = new FormData();
+    fd.set("scenarioId", scenario.id);
+    fd.set("mode", "translate");
+    fd.set("history", historyOf([messages[index]]));
+    fd.set("text", line);
+    try {
+      const r = await fetch("/api/speak", { method: "POST", body: fd });
+      const data = (await r.json()) as { vi?: string; error?: string };
+      if (!r.ok || !data.vi) throw new Error(data.error ?? "Chưa dịch được, bạn thử lại nhé.");
+      if (run.current === mine) setMessages((m) => m.map((t, k) => (k === index && t.en === line ? { ...t, vi: data.vi } : t)));
+    } catch (e) {
+      if (run.current === mine) setError(e instanceof Error ? e.message : "Chưa dịch được, bạn thử lại nhé.");
+    }
+  }
+
+  /** Sends a line the classic way. `redo` replaces the latest exchange instead of adding a new one. */
+  async function send(input: { audio?: Blob; text?: string }, redo = false) {
+    const past = pastFor(redo);
     setStatus("thinking");
     const at = past.length; // where the learner's line goes
     const placeholder: ChatTurn = { role: "user", en: input.text ?? "" };
@@ -150,7 +288,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     const fd = new FormData();
     fd.set("scenarioId", scenario.id);
     fd.set("mode", "reply");
-    fd.set("history", JSON.stringify(past.map(({ role, en }) => ({ role, en }))));
+    fd.set("history", historyOf(past));
     if (input.audio) fd.set("audio", input.audio, "reply.webm");
     if (input.text) fd.set("text", input.text);
 
@@ -235,7 +373,19 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     }
   }
 
+  // Whether the take being recorded on the Live call replaces the latest line.
+  const redoing = useRef(false);
+  async function sendTake() {
+    const samples = await live.finishTake();
+    if (samples) sendLive({ samples }, redoing.current);
+  }
+
   async function toggleMic() {
+    if (engine === "live") {
+      if (status === "recording") void sendTake();
+      else void record();
+      return;
+    }
     if (status === "recording") {
       recorder.stop();
       return;
@@ -246,6 +396,10 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   // Set by "Nói lại" while recording: drop this take and start a fresh one.
   const again = useRef(false);
   function retake() {
+    if (engine === "live") {
+      sfx.tick();
+      return live.retake(() => void sendTake());
+    }
     again.current = true;
     sfx.tick();
     recorder.cancel();
@@ -253,7 +407,13 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
 
   async function record(redo = false) {
     stopSpeaking();
+    setSpeaking(null);
     setError(null);
+    if (engine === "live") {
+      redoing.current = redo;
+      sfx.tick();
+      return live.record(() => void sendTake());
+    }
     setStatus("recording");
     sfx.tick();
     let blob: Blob | null;
@@ -279,7 +439,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     const fd = new FormData();
     fd.set("scenarioId", scenario.id);
     fd.set("mode", "hint");
-    fd.set("history", JSON.stringify(messages.map(({ role, en }) => ({ role, en }))));
+    fd.set("history", historyOf(messages));
     try {
       const r = await fetch("/api/speak", { method: "POST", body: fd });
       const data = (await r.json()) as { hints?: Hint[]; error?: string; left?: number };
@@ -296,6 +456,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   async function end() {
     stopSpeaking();
     recorder.stop();
+    live.hangUp();
     setStatus("ended");
     if (userTurns.length === 0) return;
     void saveAiSession({ scenarioId: scenario.id, messages, overallScore: avgScore });
@@ -311,13 +472,13 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     setFinishedByAi(false);
     setError(null);
     setSpeaking(null);
-    begin();
+    void begin();
   }
 
   const mood: MascotMood =
     status === "recording"
       ? "listening"
-      : status === "thinking"
+      : status === "thinking" || status === "connecting"
         ? "thinking"
         : status === "ai-speaking"
           ? "talking"
@@ -379,11 +540,18 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   }
 
   const missionCount = `${missionDone.length}/${scenario.mission.length}`;
-  const lastAi = [...messages].reverse().find((m) => m.role === "ai") ?? null;
+  const lastAiIndex = messages.findLastIndex((m) => m.role === "ai");
+  const lastAi = messages[lastAiIndex] ?? null;
   const lastUserIndex = messages.findLastIndex((m) => m.role === "user");
   // Your line shows on the call while it is the latest exchange (until Miu's next answer is followed by yours).
   const lastUser = lastUserIndex >= 0 ? messages[lastUserIndex] : null;
-  const micLevel = recorder.levels.length ? recorder.levels.reduce((a, b) => a + b, 0) / recorder.levels.length : 0;
+  const onAir = engine === "live";
+  const levels = onAir ? live.levels : recorder.levels;
+  const recent = onAir ? levels.slice(-4) : levels;
+  const micLevel = recent.length ? recent.reduce((a, b) => a + b, 0) / recent.length : 0;
+  const micOpen = onAir || recorder.recording;
+  const allMissionsDone = onAir && scenario.mission.length > 0 && missionDone.length === scenario.mission.length;
+  const shownError = error ?? (onAir ? live.error : null);
 
   // The latest line can be said again once Miu has answered it.
   const canRedo = (status === "idle" || status === "ai-speaking") && aiReady && Boolean(lastUser?.en) && lastUserIndex === messages.length - 2;
@@ -414,11 +582,11 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
     </AnimatePresence>
   );
 
-  const finishBanner = (finishedByAi || turnLimitReached) && status !== "thinking" && (
+  const finishBanner = (finishedByAi || allMissionsDone || turnLimitReached) && status !== "thinking" && (
     <div className="flex flex-wrap items-center gap-3 border-y-2 border-line py-4">
       <PartyPopper className="h-7 w-7 text-pink" aria-hidden />
       <p className="min-w-0 flex-1 font-bold">
-        {finishedByAi ? "Bạn đã hoàn thành cuộc hội thoại!" : "Đã đủ số lượt nói cho buổi này."} Xem nhận xét tổng nhé.
+        {finishedByAi || allMissionsDone ? "Bạn đã hoàn thành cuộc hội thoại!" : "Đã đủ số lượt nói cho buổi này."} Xem nhận xét tổng nhé.
       </p>
       <Button size="sm" onClick={end}>
         Xem kết quả
@@ -428,10 +596,14 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
   const statusText =
     status === "intro"
       ? "Miu sẽ mở lời trước"
+      : status === "connecting"
+        ? "Đang nối máy…"
       : status === "recording"
         ? null
         : status === "thinking"
-          ? "Miu đang nghe và chấm điểm…"
+          ? onAir
+            ? "Miu đang nghe…"
+            : "Miu đang nghe và chấm điểm…"
           : status === "ai-speaking"
             ? "Miu đang nói…"
             : "Bấm micro để nói";
@@ -541,10 +713,15 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
             thinking={status === "thinking"}
             recording={status === "recording"}
             level={micLevel}
-            lastAi={lastAi}
+            // Before the call starts there is no subtitle yet, which leaves room for choosing a voice.
+            lastAi={status === "intro" ? null : lastAi}
+            waiting={status === "intro"}
+            lineKey={lastAiIndex}
+            onTranslate={() => translate(lastAiIndex)}
             lastUser={status === "intro" ? null : lastUser}
             speaking={speaking}
             onReplay={(t) => {
+              if (onAir) return live.replay();
               stopSpeaking();
               void say(t);
             }}
@@ -556,7 +733,15 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
       /* Conversation: bubbles straight on the page */
       <div className="flex-1 space-y-5 py-5">
         {messages.map((m, i) =>
-          m.role === "ai" ? <AiBubble key={i} turn={m} /> : <UserBubble key={i} turn={m} pending={!m.feedback && status === "thinking" && i === messages.length - 1} />,
+          m.role === "ai" ? (
+            <AiBubble
+              key={i}
+              turn={m}
+              // The latest line is replayed in Miu's own voice; older ones are read by the browser.
+              onPlay={() => (onAir && i === lastAiIndex ? live.replay() : void speak(m.en, { rate: 0.95 }))}
+              onTranslate={() => translate(i)}
+            />
+          ) : <UserBubble key={i} turn={m} pending={!m.feedback && status === "thinking" && i === messages.length - 1} />,
         )}
         {status === "thinking" && (
           <div className="flex items-center gap-2 text-sm font-semibold text-muted">
@@ -576,9 +761,9 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
           view === "chat" && "bg-bg/85 backdrop-blur-md",
         )}
       >
-        {error && (
+        {shownError && (
           <p role="alert" className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-sm font-bold text-danger">
-            {error}
+            {shownError}
           </p>
         )}
         {recorder.error && status !== "recording" && (
@@ -596,7 +781,25 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
                 Lần đầu bấm micro, trình duyệt sẽ hỏi quyền dùng micro: chọn &quot;Cho phép&quot; để Miu nghe bạn nói. Không tiện nói thì bạn gõ cũng được.
               </p>
             )}
-            <Button size="lg" className="w-full" onClick={begin}>
+            {aiReady && (
+              <fieldset className="mb-3">
+                <legend className="sr-only">Giọng của Miu</legend>
+                <div className="flex items-center gap-1.5">
+                  {LIVE_VOICES.map((v) => (
+                    <label
+                      key={v.id}
+                      title={`Giọng ${v.note}`}
+                      className="flex h-11 min-w-0 flex-1 cursor-pointer flex-col justify-center rounded-full bg-surface px-1 text-center leading-none ring-1 ring-line has-[:checked]:bg-pink has-[:checked]:text-white has-[:focus-visible]:outline-2"
+                    >
+                      <input type="radio" name="voice" value={v.id} checked={voice === v.id} onChange={() => pickVoice(v.id)} className="sr-only" />
+                      <span className="block text-sm font-extrabold">{v.id}</span>
+                      <span className="mt-0.5 block truncate text-[11px] font-semibold opacity-80">{v.note}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <Button size="lg" className="w-full" onClick={() => void begin()}>
               <Volume2 className="h-5 w-5" /> Bắt đầu hội thoại
             </Button>
           </>
@@ -606,9 +809,11 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
             onSubmit={(e) => {
               e.preventDefault();
               const t = draft.trim();
-              if (!t || status === "thinking") return;
+              if (!t || status === "thinking" || status === "connecting") return;
               setDraft("");
-              void send({ text: t });
+              setSpeaking(null);
+              if (onAir) sendLive({ text: t });
+              else void send({ text: t });
             }}
           >
             <button type="button" onClick={() => setTyping(false)} className={buttonClass("secondary", "md")} aria-label="Quay lại nói">
@@ -622,7 +827,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
               placeholder="Gõ câu trả lời bằng tiếng Anh…"
               className="h-12 min-w-0 flex-1 rounded-xl border-2 border-line bg-surface px-3 font-semibold outline-none focus:border-pink"
             />
-            <Button type="submit" size="md" disabled={!draft.trim() || status === "thinking" || !aiReady} aria-label="Gửi">
+            <Button type="submit" size="md" disabled={!draft.trim() || status === "thinking" || status === "connecting" || !aiReady} aria-label="Gửi">
               <Send className="h-5 w-5" />
             </Button>
           </form>
@@ -631,9 +836,9 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
             <div className="mb-1 flex h-6 items-center justify-center gap-3 text-sm font-semibold text-muted" aria-live="polite">
               {status === "recording" ? (
                 <>
-                  <Waveform levels={recorder.levels} />
+                  <Waveform levels={levels} />
                   <span className="tabular font-extrabold text-danger">
-                    {recorder.seconds}s/{MAX_RECORD_SECONDS}
+                    {onAir ? live.seconds : recorder.seconds}s/{MAX_RECORD_SECONDS}
                   </span>
                 </>
               ) : (
@@ -656,7 +861,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
                 <button
                   type="button"
                   onClick={retake}
-                  disabled={!recorder.recording}
+                  disabled={!micOpen}
                   className="inline-flex h-11 items-center gap-1.5 justify-self-start whitespace-nowrap rounded-full bg-surface px-3.5 text-sm font-extrabold text-ink ring-1 ring-line disabled:opacity-50"
                   aria-label="Bỏ đoạn này và nói lại từ đầu"
                 >
@@ -688,7 +893,7 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
               <motion.button
                 type="button"
                 onClick={toggleMic}
-                disabled={status === "thinking" || !aiReady}
+                disabled={status === "thinking" || status === "connecting" || !aiReady}
                 whileTap={{ scale: 0.92 }}
                 className={cn(
                   "relative grid h-16 w-16 shrink-0 place-items-center rounded-full text-white shadow-brut-pink transition-colors disabled:opacity-50",
@@ -703,8 +908,8 @@ export function SpeakingRoom({ scenario, aiReady }: { scenario: Scenario; aiRead
                 {status === "recording" ? (
                   <button
                     type="button"
-                    onClick={recorder.cancel}
-                    disabled={!recorder.recording}
+                    onClick={onAir ? live.cancel : recorder.cancel}
+                    disabled={!micOpen}
                     className="inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-3.5 text-sm font-extrabold text-ink-soft ring-1 ring-line disabled:opacity-50"
                     aria-label="Hủy ghi âm, không gửi"
                   >
@@ -746,8 +951,8 @@ function Waveform({ levels }: { levels: number[] }) {
   );
 }
 
-function AiBubble({ turn }: { turn: ChatTurn }) {
-  const [showVi, setShowVi] = useState(false);
+function AiBubble({ turn, onPlay, onTranslate }: { turn: ChatTurn; onPlay: () => void; onTranslate: () => Promise<void> }) {
+  const { showVi, busy, toggle } = useTranslation(turn.vi, onTranslate);
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex max-w-[85%] flex-col items-start gap-1">
       <div className="rounded-3xl rounded-tl-md bg-surface px-4 py-3 font-semibold ring-1 ring-line">
@@ -757,23 +962,22 @@ function AiBubble({ turn }: { turn: ChatTurn }) {
       <div className="flex gap-1">
         <button
           type="button"
-          onClick={() => void speak(turn.en, { rate: 0.95 })}
+          onClick={onPlay}
           className="grid h-7 w-7 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink"
           aria-label="Nghe lại"
         >
           <Volume2 className="h-4 w-4" />
         </button>
-        {turn.vi && (
-          <button
-            type="button"
-            onClick={() => setShowVi((v) => !v)}
-            aria-pressed={showVi}
-            className={cn("grid h-7 w-7 place-items-center rounded-lg hover:bg-surface-2", showVi ? "text-pink" : "text-muted")}
-            aria-label="Dịch sang tiếng Việt"
-          >
-            <Languages className="h-4 w-4" />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={toggle}
+          disabled={busy}
+          aria-pressed={showVi}
+          className={cn("grid h-7 w-7 place-items-center rounded-lg hover:bg-surface-2", showVi ? "text-pink" : "text-muted")}
+          aria-label="Dịch sang tiếng Việt"
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Languages className="h-4 w-4" />}
+        </button>
       </div>
     </motion.div>
   );

@@ -2,9 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { describeGeminiError, generateJson, hasGemini, streamJson } from "@/shared/ai/gemini";
+import { quickJson } from "@/shared/ai/live-json";
 import { partialJsonString } from "@/shared/ai/partial-json";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
-import { MAX_TURNS, type Hint, type Scenario, type SpeakReply, type TurnFeedback } from "@/features/speak/lib/scenarios";
+import { MAX_TURNS, type Scenario, type SpeakReply, type TurnFeedback } from "@/features/speak/lib/scenarios";
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 const AUDIO_TYPES = /^audio\/(webm|ogg|mp4|mpeg|wav|x-wav|aac|mp3)/;
@@ -12,9 +13,9 @@ const AUDIO_TYPES = /^audio\/(webm|ogg|mp4|mpeg|wav|x-wav|aac|mp3)/;
 const Turn = z.object({ role: z.enum(["ai", "user"]), en: z.string().max(800) });
 const Body = z.object({
   scenarioId: z.string().max(40),
-  mode: z.enum(["reply", "hint"]),
+  mode: z.enum(["reply", "hint", "mark", "translate"]),
   history: z.array(Turn).min(1).max(MAX_TURNS * 2 + 2),
-  text: z.string().trim().max(600).optional(),
+  text: z.string().trim().max(800).optional(),
 });
 
 /** How many past lines Miu sees. Older ones only slow the call down; missions are kept by the app. */
@@ -44,6 +45,20 @@ Judge only the learner's answer, using exactly the transcribed words you are giv
 - "corrections": up to 3 real mistakes: the wrong part, the corrected part and a short explanation in Vietnamese. "right" is ONE corrected phrase that replaces "wrong" word for word, with no brackets, slashes or alternatives; mention other good ways in explain_vi. [] if none.
 - "better": how a native speaker would naturally say the same thing.
 - "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if there is a recording).
+A short, polite answer that does its job is correct: don't invent mistakes.`;
+}
+
+/** For Live calls, where Miu answers elsewhere: writes down the learner's line, marks it and checks the missions, all in one go. */
+function markPrompt(s: Scenario) {
+  return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is in a role-play: ${s.setting}
+Their missions, in Vietnamese: ${missionsLine(s)}.
+Judge only the learner's latest answer.
+- "transcript": exactly what they said, mistakes kept (copy it if typed). "" if the audio is silent or unclear.
+- "score": 0–100 for grammar, vocabulary and naturalness. Be encouraging: understandable with small mistakes ≈ 70–85.
+- "corrections": up to 3 real mistakes found in "transcript": the wrong part, the corrected part and a short explanation in Vietnamese. "right" is ONE corrected phrase that replaces "wrong" word for word, with no brackets, slashes or alternatives; mention other good ways in explain_vi. [] if none.
+- "better": how a native speaker would naturally say the same thing.
+- "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if there is a recording).
+- "mission_done": indexes of missions the learner has completed so far in the conversation, including this answer.
 A short, polite answer that does its job is correct: don't invent mistakes.`;
 }
 
@@ -77,6 +92,27 @@ const FEEDBACK_SCHEMA = {
   },
   required: ["score", "corrections", "better", "tip_vi"],
 };
+
+const MARK_SCHEMA = {
+  type: "object",
+  properties: {
+    transcript: { type: "string" },
+    ...FEEDBACK_SCHEMA.properties,
+    mission_done: { type: "array", items: { type: "integer" } },
+  },
+  required: ["transcript", ...FEEDBACK_SCHEMA.required, "mission_done"],
+};
+
+// Function arguments are not guaranteed to follow the schema, so they are checked.
+const Marks = z.object({
+  transcript: z.string(),
+  score: z.number(),
+  corrections: z.array(z.object({ wrong: z.string(), right: z.string(), explain_vi: z.string().default("") })).default([]),
+  better: z.string().default(""),
+  tip_vi: z.string().default(""),
+  mission_done: z.array(z.number().int()).default([]),
+});
+const Hints = z.object({ hints: z.array(z.object({ en: z.string(), vi: z.string() })).min(1) });
 
 const HINT_SCHEMA = {
   type: "object",
@@ -119,7 +155,8 @@ export async function handleSpeakRequest(request: NextRequest) {
 
   const audio = form.get("audio");
   const hasAudio = audio instanceof Blob && audio.size > 0;
-  if (parsed.data.mode === "reply" && !hasAudio && !parsed.data.text)
+  const { mode } = parsed.data;
+  if ((mode === "translate" && !parsed.data.text) || ((mode === "reply" || mode === "mark") && !hasAudio && !parsed.data.text))
     return NextResponse.json({ error: "Bạn chưa nói gì cả." }, { status: 400 });
   if (hasAudio && (audio.size > MAX_AUDIO_BYTES || !AUDIO_TYPES.test(audio.type)))
     return NextResponse.json({ error: "File ghi âm quá dài hoặc không hỗ trợ." }, { status: 400 });
@@ -157,27 +194,19 @@ export async function handleSpeakRequest(request: NextRequest) {
     ...recent.map((t) => ({ role: t.role === "ai" ? "model" : "user", parts: [{ text: t.en }] })),
   ];
 
+  // The same conversation as plain text, for the one-question calls (hints, marks).
+  const script = `Conversation so far:\n${recent.map((t) => `${t.role === "ai" ? "Partner" : "Learner"}: ${t.en}`).join("\n")}`;
+
   if (parsed.data.mode === "hint") {
-    const hints = generateJson<{ hints: Hint[] }>({
-      system: replyPrompt(scenario),
-      contents: [
-        ...turns,
-        {
-          role: "user",
-          parts: [
-            {
-              text: "(Out of character.) Suggest 3 different short replies the LEARNER could say next, at their level, that move toward their missions. Return English with a Vietnamese translation.",
-            },
-          ],
-        },
-      ],
-      schema: HINT_SCHEMA,
-      temperature: 0.8,
-      lightFirst: true,
-      timeoutMs: 6_000,
-      fallbackTimeoutMs: 10_000,
-      signal: abort.signal,
-    });
+    const hints = quickJson(
+      {
+        system: `You help a Vietnamese learner of English (level: ${scenario.level}) in a role-play. The partner is ${scenario.role}. ${scenario.setting}\nThe learner's missions, in Vietnamese: ${missionsLine(scenario)}.`,
+        text: `${script}\nSuggest 3 different short replies the LEARNER could say next, at their level, that move toward their missions: English ("en") with a Vietnamese translation ("vi").`,
+        schema: HINT_SCHEMA,
+        signal: abort.signal,
+      },
+      (raw) => Hints.parse(raw),
+    );
     hints.catch(() => {});
     const { left, response } = await quotaFailure();
     if (response) return response;
@@ -187,6 +216,57 @@ export async function handleSpeakRequest(request: NextRequest) {
       return NextResponse.json({ hints: r.hints.slice(0, 3), left });
     } catch (e) {
       console.error("[speak] gemini error", e);
+      return NextResponse.json({ error: describeGeminiError(e) }, { status: 502 });
+    }
+  }
+
+  if (parsed.data.mode === "translate") {
+    const translated = quickJson(
+      {
+        system: 'Translate the English line from a role-play into natural, everyday Vietnamese. "vi" is only the translation.',
+        text: parsed.data.text!,
+        schema: { type: "object", properties: { vi: { type: "string" } }, required: ["vi"] },
+        signal: abort.signal,
+      },
+      (raw) => z.object({ vi: z.string().min(1) }).parse(raw),
+    );
+    translated.catch(() => {});
+    const { left, response } = await quotaFailure();
+    if (response) return response;
+    try {
+      return NextResponse.json({ vi: (await translated).vi, left });
+    } catch (e) {
+      console.error("[speak] translate error", e);
+      return NextResponse.json({ error: describeGeminiError(e) }, { status: 502 });
+    }
+  }
+
+  if (mode === "mark") {
+    const wav = hasAudio ? Buffer.from(await audio.arrayBuffer()) : undefined;
+    const marks = quickJson(
+      {
+        system: markPrompt(scenario),
+        text: `${script}\n${wav ? "The learner's latest answer is the recording." : `The learner's latest answer, typed: "${parsed.data.text}"`}`,
+        wav,
+        schema: MARK_SCHEMA,
+        signal: abort.signal,
+      },
+      (raw) => Marks.parse(raw),
+    );
+    marks.catch(() => {});
+    const { left, response } = await quotaFailure();
+    if (response) return response;
+    try {
+      const { transcript, mission_done, ...f } = await marks;
+      console.info(`[speak] mark ${hasAudio ? `audio ${Math.round(audio.size / 1024)}KB` : "text"} ${ms()}ms`);
+      return NextResponse.json({
+        transcript: transcript.trim(),
+        feedback: { ...f, score: Math.max(0, Math.min(100, Math.round(f.score))), corrections: f.corrections.slice(0, 3) },
+        mission_done: mission_done.filter((i) => i >= 0 && i < scenario.mission.length),
+        left,
+      });
+    } catch (e) {
+      console.error("[speak] mark error", e);
       return NextResponse.json({ error: describeGeminiError(e) }, { status: 502 });
     }
   }

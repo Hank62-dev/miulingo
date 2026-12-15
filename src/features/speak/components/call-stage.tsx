@@ -23,6 +23,9 @@ export function CallStage({
   recording,
   level,
   lastAi,
+  lineKey,
+  waiting,
+  onTranslate,
   lastUser,
   speaking,
   onReplay,
@@ -34,13 +37,19 @@ export function CallStage({
   /** Mic loudness 0..1 while recording. */
   level: number;
   lastAi: ChatTurn | null;
+  /** Identifies Miu's line while its text is still growing. */
+  lineKey: number;
+  /** The call has not started: a shorter stage. */
+  waiting?: boolean;
+  /** Fetches the Vietnamese for Miu's line when it came without. */
+  onTranslate: () => Promise<void>;
   lastUser: ChatTurn | null;
   speaking: Speaking | null;
   onReplay: (text: string) => void;
 }) {
   return (
     // Open layout: no frame, Miu stands right on the page with a soft glow behind it.
-    <section aria-label="Cuộc gọi với Miu" className="relative mt-2 flex min-h-[max(380px,calc(100dvh-380px))] flex-col">
+    <section aria-label="Cuộc gọi với Miu" className={cn("relative mt-2 flex flex-col", !waiting && "min-h-[max(380px,calc(100dvh-380px))]")}>
       <span
         className="pointer-events-none absolute left-1/2 top-[38%] h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,var(--pink-soft)_0%,transparent_68%)] opacity-90"
         aria-hidden
@@ -85,14 +94,38 @@ export function CallStage({
       {/* Subtitles, like a film: Miu's line, and yours just above it */}
       <div className="relative space-y-2 px-4 pb-5 pt-2 text-center sm:px-8">
         {lastUser && <YourLine turn={lastUser} thinking={thinking} />}
-        {lastAi && <Subtitle key={lastAi.en} turn={lastAi} speaking={speaking?.text === lastAi.en ? speaking : null} onReplay={onReplay} />}
+        {lastAi && <Subtitle key={lineKey} turn={lastAi} onTranslate={onTranslate} speaking={speaking?.text === lastAi.en ? speaking : null} onReplay={onReplay} />}
       </div>
     </section>
   );
 }
 
-function Subtitle({ turn, speaking, onReplay }: { turn: ChatTurn; speaking: Speaking | null; onReplay: (text: string) => void }) {
+/** The "Dịch" toggle: shows the Vietnamese, fetching it first if the line came without. */
+export function useTranslation(vi: string | undefined, fetchVi: () => Promise<void>) {
   const [showVi, setShowVi] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function toggle() {
+    setShowVi((v) => !v);
+    if (showVi || vi) return;
+    setBusy(true);
+    await fetchVi();
+    setBusy(false);
+  }
+  return { showVi: showVi && Boolean(vi), busy, toggle: () => void toggle() };
+}
+
+function Subtitle({
+  turn,
+  speaking,
+  onReplay,
+  onTranslate,
+}: {
+  turn: ChatTurn;
+  speaking: Speaking | null;
+  onReplay: (text: string) => void;
+  onTranslate: () => Promise<void>;
+}) {
+  const { showVi, busy, toggle } = useTranslation(turn.vi, onTranslate);
   const reached = useReachedChar(speaking);
   // Split into words and the spaces between them, remembering where each word starts.
   const parts: { text: string; at: number }[] = [];
@@ -123,16 +156,15 @@ function Subtitle({ turn, speaking, onReplay }: { turn: ChatTurn; speaking: Spea
         >
           <Volume2 className="h-4 w-4" /> Nghe lại
         </button>
-        {turn.vi && (
           <button
             type="button"
-            onClick={() => setShowVi((v) => !v)}
+            onClick={toggle}
+            disabled={busy}
             aria-pressed={showVi}
             className={cn("inline-flex h-9 items-center gap-1.5 rounded-full bg-surface/80 px-3 text-sm font-bold ring-1 ring-line", showVi ? "text-pink" : "text-ink-soft hover:text-ink")}
           >
-            <Languages className="h-4 w-4" /> Dịch
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Languages className="h-4 w-4" />} Dịch
           </button>
-        )}
       </div>
     </div>
   );
