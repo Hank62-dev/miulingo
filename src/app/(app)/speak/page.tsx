@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SpeakHero } from "@/features/shell/components/page-heroes";
 import Link from "next/link";
-import { ArrowRight, BookX, Drama, Mic, Trophy } from "lucide-react";
+import { ArrowRight, BookX, Drama, Mic, Phone, Trophy } from "lucide-react";
 import { ScenarioIcon } from "@/shared/ui/icons";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { hasGemini } from "@/shared/ai/gemini";
@@ -47,6 +47,12 @@ export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
           className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-sm font-extrabold shadow-brut-sm transition-transform hover:-translate-y-0.5"
         >
           <BookX className="h-4 w-4 text-pink" /> Sổ lỗi sai ({mistakesLeft ?? 0})
+        </Link>
+        <Link
+          href="/speak/goi-thu"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-sm font-extrabold shadow-brut-sm transition-transform hover:-translate-y-0.5"
+        >
+          <Phone className="h-4 w-4 text-pink" /> Gọi trực tiếp (thử)
         </Link>
         {!hasGemini() && (
           <p className="w-full rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm font-bold">
