@@ -230,8 +230,9 @@ export async function handleSpeakRequest(request: NextRequest) {
       ],
       schema: FEEDBACK_SCHEMA,
       temperature: 0.3,
-      timeoutMs: 8_000,
-      fallbackTimeoutMs: 10_000,
+      // Marks normally take under 2s; past that another model joins in rather than waiting in line.
+      hedgeAfterMs: 2_500,
+      timeoutMs: 10_000,
       signal: AbortSignal.any([abort.signal, coach.signal]),
     });
     feedback.catch(() => {});

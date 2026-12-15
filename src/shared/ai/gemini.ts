@@ -1,5 +1,6 @@
 import "server-only";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { hedge } from "@/shared/ai/hedge";
 
 let client: GoogleGenAI | null = null;
 
@@ -42,6 +43,10 @@ const thinkingFor = (model: string) =>
 
 // Models benched until a time (ms). Kept per server instance; a fresh instance simply finds out again.
 const benched = new Map<string, number>();
+// Models that were busy or slow a moment ago. They still get tried, only after others of their kind:
+// a light model that hiccuped once is a better bet than the bigger ones, which are busy far more often.
+const busy = new Map<string, number>();
+const isLight = (model: string) => model.includes("flash-lite");
 
 function bench(model: string, e: unknown) {
   const msg = e instanceof Error ? e.message : String(e);
@@ -50,9 +55,8 @@ function bench(model: string, e: unknown) {
     const delay = Number(msg.match(/retryDelay[^0-9]*(\d+)s/)?.[1] ?? 0);
     // A daily cap comes with a long delay; a per-minute one with a short one.
     ms = delay > 0 ? delay * 1000 : /per day|PerDay/i.test(msg) ? 6 * 3600_000 : 60_000;
-  } else if (/503|UNAVAILABLE|overloaded|high demand/i.test(msg)) ms = 30_000;
-  else if (/404|NOT_FOUND|no longer available|not supported/i.test(msg)) ms = 24 * 3600_000;
-  else if (/abort|timeout/i.test(msg)) ms = 15_000;
+  } else if (/404|NOT_FOUND|no longer available|not supported/i.test(msg)) ms = 24 * 3600_000;
+  else if (/503|UNAVAILABLE|overloaded|high demand|abort|timeout/i.test(msg)) busy.set(model, Date.now() + 30_000);
   if (ms > 0) benched.set(model, Date.now() + ms);
 }
 
@@ -68,7 +72,13 @@ function poolFor(opts: JsonOpts) {
   const audio = JSON.stringify(opts.contents).includes('"inlineData"');
   const now = Date.now();
   const usable = base.filter((m) => !(audio && m.startsWith("gemma")));
-  const ready = usable.filter((m) => (benched.get(m) ?? 0) <= now);
+  const isBusy = (m: string) => (busy.get(m) ?? 0) > now;
+  const free = usable.filter((m) => (benched.get(m) ?? 0) <= now);
+  // Busy models step back, but only behind their own kind (see `busy`).
+  const ready = [...new Set(free.map(isLight))].flatMap((light) => {
+    const kind = free.filter((m) => isLight(m) === light);
+    return [...kind.filter((m) => !isBusy(m)), ...kind.filter(isBusy)];
+  });
   // If every model is benched, try the one that comes back soonest rather than failing outright.
   return ready.length ? ready : [...usable].sort((a, b) => (benched.get(a) ?? 0) - (benched.get(b) ?? 0)).slice(0, 1);
 }
@@ -90,6 +100,11 @@ type JsonOpts = {
   lightFirst?: boolean;
   /** At most this many models are tried (default 4), so a live reply never waits through the whole pool. */
   maxAttempts?: number;
+  /**
+   * When someone is waiting: if a model has not answered after this many ms, another starts alongside it
+   * and the first answer wins. `timeoutMs` then caps each attempt. Only for generateJson.
+   */
+  hedgeAfterMs?: number;
 };
 
 function config(model: string, opts: JsonOpts, timeoutMs: number) {
@@ -127,8 +142,35 @@ async function walk<T>(opts: JsonOpts, call: (model: string, timeoutMs: number) 
   throw last;
 }
 
+async function hedgedJson<T>(opts: JsonOpts, afterMs: number): Promise<T> {
+  const pool = poolFor(opts).slice(0, 3);
+  // "Busy" often clears within seconds, so the first two get a second go.
+  const order = [...pool, ...pool.slice(0, 2)].slice(0, opts.maxAttempts ?? 5);
+  return hedge(
+    order.map((model) => async (lost: AbortSignal) => {
+      try {
+        const signal = opts.signal ? AbortSignal.any([opts.signal, lost]) : lost;
+        const res = await gemini().models.generateContent({
+          model,
+          contents: opts.contents,
+          config: config(model, { ...opts, signal }, opts.timeoutMs ?? 12_000),
+        });
+        return parseJson<T>(res.text ?? "");
+      } catch (e) {
+        if (!lost.aborted && !isFinal(e, opts)) {
+          bench(model, e);
+          console.warn(`[gemini] ${model} failed (${String(e instanceof Error ? e.message : e).slice(0, 120)})`);
+        }
+        throw e;
+      }
+    }),
+    { afterMs, shouldStop: (e) => isFinal(e, opts) },
+  );
+}
+
 /** Calls Gemini and parses a JSON reply that follows the given JSON schema, moving through the model pool on failure. */
 export async function generateJson<T>(opts: JsonOpts): Promise<T> {
+  if (opts.hedgeAfterMs) return hedgedJson<T>(opts, opts.hedgeAfterMs);
   return walk(opts, async (model, timeoutMs) => {
     const res = await gemini().models.generateContent({ model, contents: opts.contents, config: config(model, opts, timeoutMs) });
     return parseJson<T>(res.text ?? "");
