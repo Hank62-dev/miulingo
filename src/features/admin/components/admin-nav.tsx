@@ -9,23 +9,38 @@ import { Logo } from "@/features/shell/components/logo";
 import { cn } from "@/shared/lib/utils";
 import { OpenTab } from "@/features/shell/components/sidebar";
 
+/** Grouped as the rail shows them: the content itself first, then the AI helpers, then the record. */
 export const ADMIN_NAV = [
-  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/admin/decks", label: "Kho từ vựng", icon: Library },
-  { href: "/admin/import", label: "Nhập bằng AI", icon: FileUp },
-  { href: "/admin/lessons", label: "Bài giảng", icon: GraduationCap },
-  { href: "/admin/videos", label: "Nghe & Hội thoại", icon: Clapperboard },
-  { href: "/admin/scenarios", label: "Tình huống nói", icon: MessagesSquare },
-  { href: "/admin/drafts", label: "Bản nháp AI", icon: Inbox },
-  { href: "/admin/audit", label: "Nhật ký", icon: History },
+  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, group: "" },
+  { href: "/admin/decks", label: "Kho từ vựng", icon: Library, group: "Nội dung" },
+  { href: "/admin/lessons", label: "Bài giảng", icon: GraduationCap, group: "Nội dung" },
+  { href: "/admin/videos", label: "Nghe & Hội thoại", icon: Clapperboard, group: "Nội dung" },
+  { href: "/admin/scenarios", label: "Tình huống nói", icon: MessagesSquare, group: "Nội dung" },
+  { href: "/admin/import", label: "Nhập bằng AI", icon: FileUp, group: "AI" },
+  { href: "/admin/drafts", label: "Bản nháp AI", icon: Inbox, group: "AI" },
+  { href: "/admin/audit", label: "Nhật ký", icon: History, group: "" },
 ];
 
 function isActive(pathname: string, href: string) {
   return href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
 }
 
-export function AdminNav() {
+/** How many AI drafts wait for review, as a small pink count. */
+function Count({ n, className }: { n: number; className?: string }) {
+  if (!n) return null;
+  return (
+    <span className={cn("grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1.5 text-[11px] font-extrabold tabular text-white", className)} aria-label={`${n} đang chờ duyệt`}>
+      {n}
+    </span>
+  );
+}
+
+/** Room a group heading takes above its first item (the mt-5 on that item). */
+const HEADING_GAP = 20;
+
+export function AdminNav({ pendingDrafts = 0 }: { pendingDrafts?: number }) {
   const pathname = useNavTarget();
+  const open = ADMIN_NAV.findIndex((item) => isActive(pathname, item.href));
   return (
     <>
       {/* Desktop rail */}
@@ -36,21 +51,25 @@ export function AdminNav() {
           <p className="mt-1 text-xs font-extrabold text-pink">Khu quản trị</p>
         </div>
         <nav className="relative mt-6 flex flex-1 flex-col gap-1" aria-label="Quản trị">
-          <OpenTab index={ADMIN_NAV.findIndex((item) => isActive(pathname, item.href))} />
-          {ADMIN_NAV.map((item) => {
+          <OpenTab index={open} extra={HEADING_GAP * ADMIN_NAV.slice(0, open + 1).filter((item, i) => item.group && item.group !== ADMIN_NAV[i - 1]?.group).length} />
+          {ADMIN_NAV.map((item, i) => {
             const active = isActive(pathname, item.href);
+            const heading = item.group && item.group !== ADMIN_NAV[i - 1]?.group ? item.group : null;
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                data-group={heading ?? undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "relative flex h-12 items-center gap-3 rounded-l-2xl pl-4 font-display text-[15px] font-bold outline-none transition-colors",
+                  heading && "mt-5 before:absolute before:-top-5 before:left-4 before:text-xs before:font-extrabold before:text-muted before:content-[attr(data-group)]",
                   active ? "text-ink" : "mr-4 rounded-r-2xl text-ink-soft hover:bg-surface/70 hover:text-ink focus-visible:bg-surface/70",
                 )}
               >
                 <item.icon className={cn("relative h-5 w-5 shrink-0", active && "text-pink")} strokeWidth={2.5} />
                 <span className={cn("relative truncate", active && "font-extrabold")}>{item.label}</span>
+                {item.href === "/admin/drafts" && <Count n={pendingDrafts} className="relative ml-auto mr-3" />}
               </Link>
             );
           })}
@@ -90,6 +109,7 @@ export function AdminNav() {
                 )}
               >
                 <item.icon className="h-4 w-4" /> {item.label}
+                {item.href === "/admin/drafts" && <Count n={pendingDrafts} className={active ? "bg-white text-pink" : undefined} />}
               </Link>
             );
           })}

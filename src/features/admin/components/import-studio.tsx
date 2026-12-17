@@ -3,9 +3,9 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { FileText, ImageIcon, Loader2, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
+import { FileText, ImageIcon, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
 import { aiGenerateDeck, importGroups } from "@/features/admin/actions";
-import { AdminHeader, Btn, EmptyState, ComboInput, Field, Input, LEVEL_VI, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
+import { AdminHeader, AiWorking, Btn, EmptyState, ComboInput, Field, Input, LEVEL_VI, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { cn } from "@/shared/lib/utils";
 import type { Level } from "@/features/admin/lib/admin";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
@@ -155,7 +155,7 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
             <Select value={topic.level} onChange={(e) => setTopic({ ...topic, level: e.target.value })} options={["Beginner", "Intermediate", "Advanced"]} />
           </Field>
           <Field label="Số từ">
-            <Input type="number" min={5} max={40} value={topic.count} onChange={(e) => setTopic({ ...topic, count: Number(e.target.value) || 20 })} />
+            <Select value={String(topic.count)} onChange={(e) => setTopic({ ...topic, count: Number(e.target.value) })} options={[10, 15, 20, 25, 30, 40].map((n) => ({ value: String(n), label: `${n} từ` }))} />
           </Field>
           <div className="sm:col-span-3">
             <Btn tone="pink" busy={gen.pending} disabled={!aiReady}>
@@ -165,11 +165,7 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
         </form>
       )}
 
-      {(busy || gen.pending) && (
-        <p className="flex items-center gap-2 font-bold text-ink-soft">
-          <Loader2 className="h-5 w-5 animate-spin text-pink" /> AI đang đọc và chia chủ đề, thường mất 10-60 giây...
-        </p>
-      )}
+      <AiWorking on={busy || gen.pending} text={gen.pending ? "AI đang soạn bộ từ" : "AI đang đọc và chia chủ đề"} />
 
       {/* Review */}
       <AnimatePresence>
@@ -196,9 +192,7 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
                   tone="pink"
                   busy={save.pending}
                   disabled={!chosen}
-                  onClick={async () => {
-                    const ok = await confirm({ title: `Lưu ${chosen} từ vào kho?`, description: "Từ trùng với bộ có sẵn sẽ được bỏ qua.", confirmLabel: "Lưu vào kho" });
-                    if (!ok) return;
+                  onClick={() => {
                     save.exec(
                       () =>
                         importGroups(

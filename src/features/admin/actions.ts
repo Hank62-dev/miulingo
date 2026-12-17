@@ -14,6 +14,47 @@ function refresh(...paths: string[]) {
   for (const p of ["/admin", ...paths]) revalidatePath(p);
 }
 
+type Supa = Awaited<ReturnType<typeof requireAdmin>>["supabase"];
+type Ordered = "decks" | "lessons" | "scenarios";
+
+/** A new item goes to the end of its list. */
+async function nextPosition(supabase: Supa, table: Ordered) {
+  const { data } = await supabase.from(table).select("position").order("position", { ascending: false }).limit(1).maybeSingle();
+  return Math.min(9999, (data?.position ?? -1) + 1);
+}
+
+const ORDERED = {
+  decks: { entity: "deck", id: z.uuid(), paths: ["/admin/decks", "/learn"] },
+  lessons: { entity: "lesson", id: z.uuid(), paths: ["/admin/lessons", "/learn/lessons"] },
+  scenarios: { entity: "scenario", id: z.string().regex(/^[a-z0-9-]{2,48}$/), paths: ["/admin/scenarios", "/speak"] },
+} as const;
+
+/** Saves the order an admin dragged a list into: each item's position becomes its place in `ids`. */
+export async function reorder(table: Ordered, ids: string[]) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const t = ORDERED[table];
+    const list = z.array(t.id).min(1).max(500).parse(ids);
+    const results = await Promise.all(list.map((id, position) => supabase.from(table).update({ position }).eq("id", id)));
+    const failed = results.find((r) => r.error);
+    if (failed?.error) throw failed.error;
+    await audit(supabase, "update", t.entity, null, `Sắp xếp lại ${list.length} mục`);
+    refresh(...t.paths);
+  });
+}
+
+/** Shows an item to learners or hides it, straight from a list. */
+export async function setPublic(table: Ordered, id: string, isPublic: boolean) {
+  return run(async () => {
+    const { supabase } = await requireAdmin();
+    const t = ORDERED[table];
+    const { data, error } = await supabase.from(table).update({ is_public: isPublic }).eq("id", t.id.parse(id)).select("title").single();
+    if (error) throw error;
+    await audit(supabase, "update", t.entity, id, `${data.title}: ${isPublic ? "hiện" : "ẩn"}`);
+    refresh(...t.paths);
+  });
+}
+
 function needGemini() {
   if (!hasGemini()) throw new Error("Chưa cấu hình GEMINI_API_KEY nên không dùng được AI.");
 }
@@ -38,7 +79,7 @@ const DeckInput = z.object({
   emoji: z.string().trim().max(8).optional(),
   description: opt(300),
   is_public: z.boolean(),
-  position: z.number().int().min(0).max(9999).default(0),
+  position: z.number().int().min(0).max(9999).optional(),
 });
 
 export async function saveDeck(input: z.input<typeof DeckInput>) {
@@ -53,7 +94,7 @@ export async function saveDeck(input: z.input<typeof DeckInput>) {
       emoji: d.emoji || "📚",
       description: d.description,
       is_public: d.is_public,
-      position: d.position,
+      ...(d.position === undefined ? {} : { position: d.position }),
     };
     if (d.id) {
       const { error } = await supabase.from("decks").update(row).eq("id", d.id);
@@ -62,7 +103,8 @@ export async function saveDeck(input: z.input<typeof DeckInput>) {
       refresh("/admin/decks", `/admin/decks/${d.id}`, "/learn");
       return d.id;
     }
-    const { data, error } = await supabase.from("decks").insert({ ...row, created_by: null }).select("id").single();
+    const position = d.position ?? (await nextPosition(supabase, "decks"));
+    const { data, error } = await supabase.from("decks").insert({ ...row, position, created_by: null }).select("id").single();
     if (error) throw error;
     await audit(supabase, "create", "deck", data.id, d.title);
     refresh("/admin/decks", "/learn");
@@ -408,7 +450,7 @@ const ScenarioInput = z.object({
   opening_en: z.string().trim().min(2).max(300),
   opening_vi: z.string().trim().min(2).max(300),
   is_public: z.boolean(),
-  position: z.number().int().min(0).max(9999).default(0),
+  position: z.number().int().min(0).max(9999).optional(),
 });
 
 export async function saveScenario(input: z.input<typeof ScenarioInput>) {
@@ -416,11 +458,13 @@ export async function saveScenario(input: z.input<typeof ScenarioInput>) {
     const { supabase } = await requireAdmin();
     const { originalId, ...d } = ScenarioInput.parse(input);
     if (originalId) {
-      const { error } = await supabase.from("scenarios").update({ ...d, updated_at: new Date().toISOString() }).eq("id", originalId);
+      const { position, ...rest } = d;
+      const row = { ...rest, ...(position === undefined ? {} : { position }), updated_at: new Date().toISOString() };
+      const { error } = await supabase.from("scenarios").update(row).eq("id", originalId);
       if (error) throw error;
       await audit(supabase, "update", "scenario", d.id, d.title);
     } else {
-      const { error } = await supabase.from("scenarios").insert(d);
+      const { error } = await supabase.from("scenarios").insert({ ...d, position: d.position ?? (await nextPosition(supabase, "scenarios")) });
       if (error) throw error;
       await audit(supabase, "create", "scenario", d.id, d.title);
     }
@@ -450,14 +494,14 @@ const LessonInput = z.object({
   summary: opt(300),
   body: z.string().max(20_000),
   is_public: z.boolean(),
-  position: z.number().int().min(0).max(9999).default(0),
+  position: z.number().int().min(0).max(9999).optional(),
 });
 
 export async function saveLesson(input: z.input<typeof LessonInput>) {
   return run(async () => {
     const { supabase } = await requireAdmin();
-    const { id, ...d } = LessonInput.parse(input);
-    const row = { ...d, slug: slugify(d.slug || d.title), updated_at: new Date().toISOString() };
+    const { id, position, ...d } = LessonInput.parse(input);
+    const row = { ...d, ...(position === undefined ? {} : { position }), slug: slugify(d.slug || d.title), updated_at: new Date().toISOString() };
     if (id) {
       const { error } = await supabase.from("lessons").update(row).eq("id", id);
       if (error) throw error;
@@ -465,7 +509,11 @@ export async function saveLesson(input: z.input<typeof LessonInput>) {
       refresh("/admin/lessons", "/learn/lessons", `/learn/lessons/${row.slug}`);
       return id;
     }
-    const { data, error } = await supabase.from("lessons").insert(row).select("id").single();
+    const { data, error } = await supabase
+      .from("lessons")
+      .insert({ ...row, position: position ?? (await nextPosition(supabase, "lessons")) })
+      .select("id")
+      .single();
     if (error) throw error;
     await audit(supabase, "create", "lesson", data.id, d.title);
     refresh("/admin/lessons", "/learn/lessons");

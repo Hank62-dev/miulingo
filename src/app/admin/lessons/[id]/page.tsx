@@ -11,9 +11,9 @@ export default async function AdminLesson({ params }: PageProps<"/admin/lessons/
   const { data: topicRows } = await supabase.from("lessons").select("topic");
   const topics = [...new Set((topicRows ?? []).map((t) => t.topic))];
   if (id === "new")
-    return <LessonEditor aiReady={hasGemini()} topics={topics} initial={{ title: "", slug: "", topic: "Ngữ pháp", level: "Beginner", summary: "", body: "", is_public: false, position: 0 }} />;
+    return <LessonEditor aiReady={hasGemini()} topics={topics} initial={{ title: "", slug: "", topic: "Ngữ pháp", level: "Beginner", summary: "", body: "", is_public: false }} />;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data } = await supabase.from("lessons").select("*").eq("id", id).maybeSingle();
+  const { data } = await supabase.from("lessons").select("id, title, slug, topic, level, summary, body, is_public").eq("id", id).maybeSingle();
   if (!data) notFound();
-  return <LessonEditor aiReady={hasGemini()} topics={topics} initial={{ ...data, summary: data.summary ?? "" }} />;
+  return <LessonEditor key={data.id} aiReady={hasGemini()} topics={topics} initial={{ ...data, summary: data.summary ?? "" }} />;
 }

@@ -62,14 +62,15 @@ const NAV_STEP = 52;
  * corners, with a pink marker. It glides by its top edge, not by transform: a transform would break
  * the page's fixed background on it and flash a stray gradient while moving. Rows must be h-12, gap-1.
  */
-export function OpenTab({ index }: { index: number }) {
+/** `extra`: pixels of headings or gaps above the open item that the plain row step does not count. */
+export function OpenTab({ index, extra = 0 }: { index: number; extra?: number }) {
   if (index < 0) return null;
   return (
     <motion.span
       aria-hidden
       className="open-tab page-bg pointer-events-none absolute inset-x-0 top-0 h-12 rounded-l-2xl shadow-[-3px_3px_10px_-6px_rgb(0_0_0/0.25)]"
       initial={false}
-      animate={{ top: index * NAV_STEP }}
+      animate={{ top: index * NAV_STEP + extra }}
       transition={{ type: "spring", stiffness: 500, damping: 40 }}
     >
       <span className="open-tab-corner page-bg tab-corner-top absolute -top-4 right-0 h-4 w-4" />

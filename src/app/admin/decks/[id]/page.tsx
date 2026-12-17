@@ -11,7 +11,7 @@ export default async function AdminDeck({ params }: PageProps<"/admin/decks/[id]
   const [{ data: deck }, { data: topics }] = await Promise.all([
     supabase
       .from("decks")
-      .select("id, slug, title, topic, level, emoji, description, is_public, position, vocabularies(id, word, phonetic, part_of_speech, meaning_vi, example_en, example_vi, image_url, position)")
+      .select("id, slug, title, topic, level, emoji, description, is_public, vocabularies(id, word, phonetic, part_of_speech, meaning_vi, example_en, example_vi, image_url, position)")
       .eq("id", id)
       .maybeSingle(),
     supabase.from("decks").select("topic").is("created_by", null),

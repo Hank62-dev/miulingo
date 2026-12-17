@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Package } from "lucide-react";
 import { importContentPack } from "@/features/admin/actions";
-import { Btn, Toggle, useAdminAction, useToast } from "./ui";
+import { Advanced, Btn, Toggle, useAdminAction, useToast } from "./ui";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 
 /** Uploads a JSON content pack (decks, lessons, dialogues, scenarios); existing slugs are skipped. */
@@ -42,12 +42,11 @@ export function ContentPackImport() {
   }
 
   return (
-    <section className="mt-10 border-t-2 border-dashed border-line/20 pt-6">
-      <h2 className="flex items-center gap-2 font-display text-lg font-extrabold">
-        <Package className="h-5 w-5 text-pink" aria-hidden /> Nhập gói nội dung (JSON)
-      </h2>
-      <p className="mt-1 max-w-2xl text-sm font-semibold text-ink-soft">
-        Nhập cùng lúc nhiều bộ từ, bài giảng, hội thoại và tình huống nói từ một file JSON, ví dụ <code>supabase/seed/content_pack.json</code>. Mục nào trùng mã đã có sẽ được giữ nguyên.
+    <section className="mt-12 border-t-2 border-line/10 pt-5">
+      <Advanced label="Nâng cao: nhập gói nội dung JSON">
+      <p className="flex max-w-2xl items-start gap-2 text-sm font-semibold text-ink-soft">
+        <Package className="mt-0.5 h-4 w-4 shrink-0 text-pink" aria-hidden />
+        <span>Nhập cùng lúc nhiều bộ từ, bài giảng, hội thoại và tình huống nói từ một file JSON, ví dụ <code>supabase/seed/content_pack.json</code>. Mục nào trùng mã đã có sẽ được giữ nguyên.</span>
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-4">
         <input ref={input} type="file" accept="application/json,.json" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} aria-label="Chọn file gói nội dung" />
@@ -56,6 +55,7 @@ export function ContentPackImport() {
         </Btn>
         <Toggle checked={publish} onChange={setPublish} label="Công khai ngay cho học viên" />
       </div>
+      </Advanced>
     </section>
   );
 }

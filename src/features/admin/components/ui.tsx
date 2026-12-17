@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useId, useRef, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, CircleAlert, CircleCheck, Loader2, Plus, Trash2, X } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, CircleCheck, Loader2, Plus, Save, Sparkles, Trash2, Undo2, X } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 
@@ -343,5 +343,141 @@ export function StatusDot({ on, onLabel = "Đang hiện", offLabel = "Bản nhá
       <span className={cn("h-2 w-2 rounded-full", on ? "bg-success" : "bg-muted")} />
       {on ? onLabel : offLabel}
     </span>
+  );
+}
+
+/* ───────── Editing pages ───────── */
+
+/** Asks the browser to warn before leaving the page while there are unsaved changes. */
+export function useUnsaved(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return;
+    const h = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", h);
+    return () => window.removeEventListener("beforeunload", h);
+  }, [dirty]);
+}
+
+/**
+ * The bar every editor ends with, pinned to the bottom of the screen: whether there are unsaved changes,
+ * whether learners can see the item, and Save (also Ctrl+S / ⌘S). Nothing asks "are you sure?" to save.
+ */
+export function EditorBar({
+  dirty,
+  saving,
+  onSave,
+  onDiscard,
+  isPublic,
+  onPublicChange,
+  isNew,
+}: {
+  dirty: boolean;
+  saving: boolean;
+  onSave: () => void;
+  onDiscard?: () => void;
+  isPublic: boolean;
+  onPublicChange: (v: boolean) => void;
+  /** Not saved even once yet: the button says "Tạo" and is always on. */
+  isNew?: boolean;
+}) {
+  const save = useRef(onSave);
+  useEffect(() => {
+    save.current = onSave;
+  });
+  const canSave = (dirty || isNew) && !saving;
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (canSave) save.current();
+      }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [canSave]);
+  useUnsaved(dirty);
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-line bg-surface-solid/95 px-4 py-2.5 backdrop-blur lg:left-60">
+      <div className="mx-auto flex max-w-6xl items-center gap-3">
+        <Toggle checked={isPublic} onChange={onPublicChange} label={isPublic ? "Học viên thấy" : "Bản nháp"} ariaLabel="Hiện cho học viên" />
+        <p className="hidden min-w-0 flex-1 truncate text-sm font-bold sm:block" aria-live="polite">
+          {isNew ? (
+            <span className="text-ink-soft">Chưa tạo</span>
+          ) : dirty ? (
+            <span className="inline-flex items-center gap-1.5 text-pink-text">
+              <span className="h-2 w-2 rounded-full bg-pink" /> Có thay đổi chưa lưu
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-ink-soft">
+              <Check className="h-4 w-4 text-success" /> Đã lưu
+            </span>
+          )}
+        </p>
+        <div className="ml-auto flex items-center gap-2">
+          {dirty && onDiscard && !isNew && (
+            <Btn tone="ghost" onClick={onDiscard} disabled={saving} className="px-3">
+              <Undo2 className="h-4 w-4" /> <span className="hidden sm:inline">Bỏ thay đổi</span>
+            </Btn>
+          )}
+          <Btn tone="pink" onClick={onSave} busy={saving} disabled={!canSave && !saving} title="Ctrl+S">
+            {!saving && <Save className="h-4 w-4" />} {isNew ? "Tạo" : "Lưu"}
+            <kbd className="ml-1 hidden rounded border border-white/40 px-1 text-[10px] font-bold opacity-80 lg:inline">Ctrl S</kbd>
+          </Btn>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Seconds since `on` turned true, for "AI đang soạn… 12 giây". */
+export function useElapsed(on: boolean) {
+  const [s, setS] = useState(0);
+  useEffect(() => {
+    if (!on) return;
+    const start = Date.now();
+    const t = setInterval(() => setS(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => {
+      clearInterval(t);
+      setS(0);
+    };
+  }, [on]);
+  return s;
+}
+
+/** "AI đang soạn… 8 giây", shown while an AI job runs. */
+export function AiWorking({ on, text = "AI đang soạn" }: { on: boolean; text?: string }) {
+  const s = useElapsed(on);
+  if (!on) return null;
+  return (
+    <p className="flex items-center gap-2 text-sm font-bold text-ink-soft" role="status">
+      <Loader2 className="h-4 w-4 animate-spin text-pink" /> {text}… <span className="tabular text-muted">{s} giây</span>
+      {s >= 20 && <span className="font-semibold text-muted">Máy chủ AI đang đông, Miu vẫn đang thử.</span>}
+    </p>
+  );
+}
+
+/** The pink box where an editor asks AI to draft something. */
+export function AiPanel({ title, children, pending, className }: { title: string; children: React.ReactNode; pending?: boolean; className?: string }) {
+  return (
+    <section className={cn("rounded-2xl bg-pink-faint p-4 dark:bg-white/[0.04]", className)}>
+      <h2 className="mb-3 flex items-center gap-1.5 font-display text-base font-extrabold">
+        <Sparkles className="h-4 w-4 text-pink" /> {title}
+      </h2>
+      {children}
+      {pending !== undefined && <div className="mt-3 empty:hidden">{pending && <AiWorking on />}</div>}
+    </section>
+  );
+}
+
+/** Settings most people never need (codes in links, etc.), folded away. */
+export function Advanced({ children, label = "Nâng cao" }: { children: React.ReactNode; label?: string }) {
+  return (
+    <details className="group">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-sm font-extrabold text-ink-soft hover:text-ink [&::-webkit-details-marker]:hidden">
+        <ChevronDown className="h-4 w-4 -rotate-90 transition-transform group-open:rotate-0" /> {label}
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
   );
 }
