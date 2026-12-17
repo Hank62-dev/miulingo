@@ -110,10 +110,11 @@ function NewDeck({ topics, onDone }: { topics: string[]; onDone: () => void }) {
   const [f, setF] = useState({ title: "", topic: topics[0] ?? "Đời sống", level: "Beginner", emoji: "📚", is_public: false });
   return (
     <motion.form
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: "auto" }}
-      exit={{ opacity: 0, height: 0 }}
-      className="overflow-hidden"
+      // Clipped only while it opens or closes: once open, the library list may hang out below the form.
+      initial={{ opacity: 0, height: 0, overflow: "hidden" }}
+      animate={{ opacity: 1, height: "auto", transitionEnd: { overflow: "visible" } }}
+      exit={{ opacity: 0, height: 0, overflow: "hidden" }}
+      className="relative z-20"
       onSubmit={async (e) => {
         e.preventDefault();
         const ok = await confirm({ title: "Tạo bộ từ mới?", description: `“${f.title}” trong thư viện ${f.topic}.`, confirmLabel: "Tạo bộ từ" });
