@@ -1,5 +1,6 @@
 import { createClient } from "@/shared/supabase/server";
-import { AdminHeader, EmptyState, LEVEL_VI } from "@/features/admin/components/ui";
+import { AdminHeader, EmptyState } from "@/features/admin/components/ui";
+import { LEVEL_VI } from "@/features/admin/lib/levels";
 import { DraftReview, type DraftRow } from "@/features/admin/components/draft-review";
 import { GAP_KIND_LABEL, type GapKind } from "@/features/plan/lib/tasks";
 

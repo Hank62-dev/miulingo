@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, CircleAlert, CircleCheck, Loader2, Plus, Save, Sparkles, Trash2, Undo2, X } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
+import { LEVEL_VI } from "@/features/admin/lib/levels";
 
 /* ───────── Inputs ───────── */
 
@@ -177,7 +178,7 @@ export function ComboInput({
   );
 }
 
-export const LEVEL_VI: Record<string, string> = { Beginner: "Cơ bản", Intermediate: "Trung cấp", Advanced: "Nâng cao" };
+export { LEVEL_VI };
 
 export function Toggle({ checked, onChange, label, ariaLabel }: { checked: boolean; onChange: (v: boolean) => void; label: string; ariaLabel?: string }) {
   return (

@@ -3,7 +3,7 @@ import { ArrowRight, CircleCheck, Clapperboard, FileUp, GraduationCap, Library, 
 import { createClient } from "@/shared/supabase/server";
 import { LEVELS } from "@/features/admin/lib/admin";
 import { AuditList } from "@/features/admin/components/audit-list";
-import { LEVEL_VI } from "@/features/admin/components/ui";
+import { LEVEL_VI } from "@/features/admin/lib/levels";
 import { cn } from "@/shared/lib/utils";
 
 export const metadata = { title: "Tổng quan" };
