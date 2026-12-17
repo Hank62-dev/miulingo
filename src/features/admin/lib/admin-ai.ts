@@ -2,6 +2,12 @@ import "server-only";
 import { z } from "zod";
 import { generateJson } from "@/shared/ai/gemini";
 
+/**
+ * Admin jobs are long, and the strong models are often swamped: a light model joins in if no answer has come
+ * after 6s, then another model every 6s, and the first good answer wins (see hedgedJson).
+ */
+const RACE = { hedgeAfterMs: 6_000, maxAttempts: 5 } as const;
+
 const LEVEL = { type: "string", enum: ["Beginner", "Intermediate", "Advanced"] };
 
 const WORD_SCHEMA = {
@@ -105,6 +111,7 @@ ${VOCAB_RULES}`,
     schema: GROUPS_SCHEMA,
     temperature: 0.3,
     timeoutMs: 90_000,
+    ...RACE,
   });
   return cleanGroups(raw);
 }
@@ -120,6 +127,7 @@ ${VOCAB_RULES}`,
     schema: GROUPS_SCHEMA,
     temperature: 0.7,
     timeoutMs: 60_000,
+    ...RACE,
   });
   return cleanGroups(raw);
 }
@@ -135,6 +143,7 @@ ${VOCAB_RULES}`,
     schema: { type: "object", properties: { words: { type: "array", items: WORD_SCHEMA } }, required: ["words"] },
     temperature: 0.3,
     timeoutMs: 60_000,
+    ...RACE,
   });
   return (r.words ?? []).map((w) => AiWord.safeParse(w)).map((p) => (p.success ? p.data : null));
 }
@@ -168,6 +177,7 @@ Each line: speaker, en, vi (natural Vietnamese translation). Title and descripti
     },
     temperature: 0.8,
     timeoutMs: 60_000,
+    ...RACE,
   });
   return {
     title: String(r.title ?? topic).slice(0, 120),
@@ -215,7 +225,8 @@ Match the level: Beginner = everyday words and short sentences; Intermediate = s
       required: ["title", "emoji", "role", "setting", "mission", "opening_en", "opening_vi"],
     },
     temperature: 0.8,
-    timeoutMs: 40_000,
+    timeoutMs: 60_000,
+    ...RACE,
   });
   const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
   return {
@@ -246,6 +257,7 @@ Keep it under 600 words. Title and summary in Vietnamese.`,
     },
     temperature: 0.5,
     timeoutMs: 60_000,
+    ...RACE,
   });
   return { title: String(r.title ?? topic).slice(0, 120), summary: String(r.summary ?? "").slice(0, 300), body: String(r.body ?? "").slice(0, 20_000) };
 }
@@ -266,6 +278,7 @@ ${input.hint ? `Admin's wish: ${input.hint}\n` : ""}Number of new words: ${input
     schema: { type: "object", properties: { words: { type: "array", items: WORD_SCHEMA } }, required: ["words"] },
     temperature: 0.7,
     timeoutMs: 60_000,
+    ...RACE,
   });
   const have = new Set(input.have.map((w) => w.toLowerCase()));
   const out: AiWordT[] = [];

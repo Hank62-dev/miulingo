@@ -142,10 +142,30 @@ async function walk<T>(opts: JsonOpts, call: (model: string, timeoutMs: number) 
   throw last;
 }
 
+/**
+ * Who runs, in start order. The fast tier: the first three, then the first two again ("busy" often clears
+ * within seconds). The smart tier takes turns between a strong model and a light one, so when the flash
+ * models are swamped (as they often are) a light model is already on the job a few seconds later.
+ */
+function hedgeOrder(opts: JsonOpts) {
+  const pool = poolFor(opts);
+  const max = opts.maxAttempts ?? 5;
+  if (opts.tier !== "smart") {
+    const top = pool.slice(0, 3);
+    return [...top, ...top.slice(0, 2)].slice(0, max);
+  }
+  const light = pool.filter(isLight);
+  const strong = pool.filter((m) => !isLight(m));
+  const order: string[] = [];
+  for (let k = 0; order.length < pool.length; k++) {
+    if (strong[k]) order.push(strong[k]);
+    if (light[k]) order.push(light[k]);
+  }
+  return order.slice(0, max);
+}
+
 async function hedgedJson<T>(opts: JsonOpts, afterMs: number): Promise<T> {
-  const pool = poolFor(opts).slice(0, 3);
-  // "Busy" often clears within seconds, so the first two get a second go.
-  const order = [...pool, ...pool.slice(0, 2)].slice(0, opts.maxAttempts ?? 5);
+  const order = hedgeOrder(opts);
   return hedge(
     order.map((model) => async (lost: AbortSignal) => {
       try {
