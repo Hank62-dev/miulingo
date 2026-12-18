@@ -136,9 +136,10 @@ export function VideoCall({
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
     >
+      {/* Already there under the ringing screen, so the room has loaded by the time Miu picks up */}
+      <CallRoomScene />
       {live ? (
         <>
-          <CallRoomScene />
           <motion.div
             className="absolute inset-x-0 bottom-0 flex justify-center"
             initial={{ y: 120, opacity: 0 }}
