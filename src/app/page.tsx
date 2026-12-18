@@ -1,116 +1,105 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Clapperboard, Flame, MessageCircleHeart, ShoppingBag, Sparkles, Trophy } from "lucide-react";
+import { HeroStage } from "@/features/landing/components/hero-stage";
+import { Performer, type Who } from "@/features/landing/components/performer";
+import { PlayScene } from "@/features/landing/components/play-scene";
+import { Pulse, StepTitle, Wave } from "@/features/landing/components/pulse";
+import { RoadScene } from "@/features/landing/components/road-scene";
+import { SpeakScene } from "@/features/landing/components/speak-scene";
+import { WatchScene } from "@/features/landing/components/watch-scene";
 import { Logo } from "@/features/shell/components/logo";
 import { ThemeButton } from "@/shared/components/theme-toggle";
-import { LandingMascot } from "@/features/landing/components/landing-mascot";
+import "@/features/landing/landing.css";
 
-const FEATURES = [
-  {
-    icon: BookOpen,
-    title: "Từ vựng là trò chơi",
-    body: "Flashcard ôn tập ngắt quãng SM-2, cộng thêm Ghép cặp siêu tốc, Bắn tỉa âm thanh và Vua điền khuyết.",
-    accent: "bg-pink text-white",
-  },
-  {
-    icon: Clapperboard,
-    title: "Tắm ngôn ngữ qua video",
-    body: "Phụ đề Anh–Việt chạy theo từng câu. Chạm vào từ bất kỳ để tra nghĩa và lưu vào sổ tay.",
-    accent: "bg-obsidian text-white dark:bg-white dark:text-obsidian",
-  },
-  {
-    icon: MessageCircleHeart,
-    title: "Nói chuyện với AI",
-    body: "Gọi cà phê, phỏng vấn xin việc, hỏi đường… AI đóng vai, sửa lỗi ngữ pháp và gợi ý cách nói tự nhiên.",
-    accent: "bg-pink-soft text-ink",
-  },
+const BELT = [
+  ["coffee", "cà phê"],
+  ["bread", "bánh mì"],
+  ["carrot", "cà rốt"],
+  ["noodles", "mì"],
+  ["egg", "quả trứng"],
+  ["cheese", "phô mai"],
+  ["rice", "cơm"],
 ];
+const ENCORE: Who[] = ["dragon", "penguin", "miu", "bunny", "chick"];
+const at = (beats: number) => ({ "--at": beats }) as React.CSSProperties;
 
 export default function Landing() {
   return (
-    <div className="bg-dots min-h-dvh">
-      <header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
+    <Pulse>
+      <header className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between px-5">
         <Logo />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <ThemeButton />
-          <Link href="/login" className="hidden font-display font-bold hover:text-pink sm:inline">
+          <Link href="/login" className="inline-flex h-11 items-center font-display font-bold hover:text-pink-text">
             Đăng nhập
-          </Link>
-          <Link
-            href="/login?mode=signup"
-            className="inline-flex h-11 items-center rounded-2xl border-2 border-line bg-obsidian px-4 font-display font-bold text-white shadow-brut-pink transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none dark:bg-white dark:text-obsidian"
-          >
-            Học miễn phí
           </Link>
         </div>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-8 md:grid-cols-[1.1fr_1fr] md:pt-16">
-          <div>
-            <span className="chip bg-pink-soft">
-              <Sparkles className="h-3.5 w-3.5 text-pink" /> Học tiếng Anh kiểu mới
-            </span>
-            <h1 className="mt-5 font-display text-5xl font-extrabold leading-[1.05] sm:text-6xl">
-              Học tiếng Anh
-              <br />
-              như <span className="relative inline-block text-pink">chơi game<svg className="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden><path d="M2 8 Q50 2 100 7 T198 5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg></span>
+        <section className="flex min-h-[calc(100svh-5rem)] flex-col pt-4 text-center sm:pt-6">
+          <div className="px-5">
+            <h1 className="lp-enter mx-auto max-w-4xl text-balance font-display text-[2.6rem] font-extrabold leading-[1.08] sm:text-6xl lg:text-7xl">
+              Học tiếng Anh, vui đúng nhịp
             </h1>
-            <p className="mt-6 max-w-lg text-lg text-ink-soft">
-              Mini-game từ vựng, video phụ đề song ngữ và gia sư AI luyện nói 1-1. Mỗi ngày 10 phút cùng mèo Miu, giữ lửa chuỗi ngày học và
-              thăng hạng.
+            <p className="lp-enter mx-auto mt-4 max-w-xl text-balance text-lg font-semibold text-ink-soft sm:text-xl" style={at(0.25)}>
+              Chơi với từ mới, nghe hội thoại, rồi nói chuyện thật với AI. Mỗi ngày 10 phút cùng mèo Miu.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="lp-enter mx-auto mt-6 flex max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:justify-center" style={at(0.5)}>
               <Link
                 href="/login?mode=signup"
-                className="inline-flex h-14 items-center gap-2 rounded-2xl border-2 border-line bg-pink px-7 font-display text-lg font-bold text-white shadow-brut-lg transition-transform active:translate-x-[4px] active:translate-y-[4px] active:shadow-none"
+                className="key-3d inline-flex h-14 items-center justify-center rounded-2xl bg-pink px-9 font-display text-lg font-extrabold text-white [--key-edge:#b81f55]"
               >
-                Bắt đầu ngay <ArrowRight className="h-5 w-5" />
+                Học miễn phí
               </Link>
-              <Link
-                href="/login"
-                className="inline-flex h-14 items-center rounded-2xl border-2 border-line bg-surface px-7 font-display text-lg font-bold shadow-brut transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
-              >
+              <Link href="/login" className="key-3d inline-flex h-14 items-center justify-center rounded-2xl bg-surface px-7 font-display text-lg font-extrabold">
                 Tôi đã có tài khoản
               </Link>
             </div>
-            <div className="mt-8 flex flex-wrap gap-5 text-sm font-bold text-ink-soft">
-              <span className="flex items-center gap-1.5"><Flame className="h-4 w-4 fill-pink text-pink" /> Chuỗi ngày học</span>
-              <span className="flex items-center gap-1.5"><Trophy className="h-4 w-4 text-gold" /> Thành tích từng tuần</span>
-              <span className="flex items-center gap-1.5"><ShoppingBag className="h-4 w-4 text-pink" /> Sắm đồ cho Miu</span>
-            </div>
           </div>
-          <LandingMascot />
+          <HeroStage />
         </section>
 
-        <section className="border-y-2 border-line bg-surface">
-          <div className="mx-auto grid max-w-6xl gap-6 px-5 py-16 md:grid-cols-3">
-            {FEATURES.map((f) => (
-              <article key={f.title} className="card p-6">
-                <span className={`grid h-14 w-14 place-items-center rounded-2xl border-2 border-line ${f.accent}`}>
-                  <f.icon className="h-7 w-7" strokeWidth={2.5} />
-                </span>
-                <h2 className="mt-5 font-display text-xl font-extrabold">{f.title}</h2>
-                <p className="mt-2 text-ink-soft">{f.body}</p>
-              </article>
+        <PlayScene />
+        <div className="relative -mt-px overflow-hidden bg-pink pb-6 pt-2 text-white" aria-hidden>
+          <ul className="lp-belt flex w-max">
+            {Array.from({ length: 4 }, () => BELT)
+              .flat()
+              .map(([en, vi], i) => (
+                <li key={i} className="flex items-center gap-3 pr-12 font-display text-2xl font-extrabold">
+                  <span className={i % 2 ? "lp-hop lp-off block" : "lp-hop block"} style={{ "--lift": "8px" } as React.CSSProperties}>
+                    <Image src={`/images/vocab-art/${en}.webp`} alt="" width={112} height={112} className="h-14 w-14 object-contain" />
+                  </span>
+                  {en} <span className="text-[#3b0f26]">{vi}</span>
+                </li>
+              ))}
+          </ul>
+        </div>
+        <Wave flip className="text-[var(--pink)]" />
+        <WatchScene />
+        <Wave className="text-[var(--berry)]" />
+        <SpeakScene />
+        <Wave flip className="text-[var(--berry)]" />
+        <RoadScene />
+        <Wave className="text-[var(--pink)]" />
+        <section className="overflow-hidden bg-pink px-5 pt-12 text-center text-white sm:pt-16">
+          <StepTitle text="Vào nhịp cùng Miu nhé?" />
+          <p className="mx-auto mt-4 max-w-md text-xl font-bold">Miễn phí, không quảng cáo. Chỉ cần email hoặc tài khoản Google.</p>
+          <Link
+            href="/login?mode=signup"
+            className="key-3d mt-8 inline-flex h-16 items-center justify-center rounded-2xl bg-white px-10 font-display text-xl font-extrabold text-[#111] [--key-edge:#b81f55]"
+          >
+            Tạo tài khoản
+          </Link>
+          <div className="mx-auto mt-16 flex max-w-3xl items-end justify-center pb-6 sm:gap-6" aria-hidden>
+            {ENCORE.map((who, i) => (
+              <Performer key={who} who={who} off={i % 2 === 1} lift={who === "miu" ? 26 : 20} lean={(i - 2) * 3} className={who === "miu" ? "h-44 sm:h-64" : "h-[4.5rem] sm:h-36"} />
             ))}
           </div>
         </section>
-
-        <section className="mx-auto max-w-6xl px-5 py-20 text-center">
-          <h2 className="font-display text-4xl font-extrabold"><span className="inline-flex items-center gap-2">Sẵn sàng giữ lửa chưa? <Flame className="h-9 w-9 fill-pink text-pink" /></span></h2>
-          <p className="mx-auto mt-3 max-w-md text-ink-soft">Miễn phí. Không quảng cáo. Chỉ cần một tài khoản Google hoặc email.</p>
-          <Link
-            href="/login?mode=signup"
-            className="mt-8 inline-flex h-14 items-center gap-2 rounded-2xl border-2 border-line bg-obsidian px-8 font-display text-lg font-bold text-white shadow-brut-pink transition-transform active:translate-x-[3px] active:translate-y-[3px] active:shadow-none dark:bg-white dark:text-obsidian"
-          >
-            Tạo tài khoản miễn phí <ArrowRight className="h-5 w-5" />
-          </Link>
-        </section>
       </main>
 
-      <footer className="border-t-2 border-line py-8 text-center text-sm font-semibold text-muted">
-        © {new Date().getFullYear()} MiuLingo · Học vui mỗi ngày
-      </footer>
-    </div>
+      <footer className="bg-[var(--berry)] py-6 text-center text-sm font-semibold text-white/85">© {new Date().getFullYear()} MiuLingo</footer>
+    </Pulse>
   );
 }

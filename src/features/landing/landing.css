@@ -1,0 +1,59 @@
+/* Landing page motion. One pulse (see lib/beat.ts): loops last whole beats, so everything lands together. */
+.lp {
+  --beat: 600ms;
+  --berry: #3b0f26;
+}
+
+/* Two beats: land, stretch up, hang, come down. --lift is how high, --lean which way. */
+@keyframes lp-loop-hop {
+  0%, 100% { transform: translateY(0) scale(1.05, 0.95); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  14% { transform: translateY(0) scale(0.97, 1.04); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  50% { transform: translateY(calc(var(--lift, 18px) * -1)) rotate(var(--lean, 0deg)) scale(1); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); }
+  88% { transform: translateY(0) scale(0.98, 1.03); }
+}
+/* The shadow under a hopping foot is smallest exactly when the foot is highest. */
+@keyframes lp-loop-shadow {
+  0%, 100% { transform: scaleX(1.08); opacity: 0.28; }
+  50% { transform: scaleX(0.72); opacity: 0.12; }
+}
+@keyframes lp-loop-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg) translateY(-10px); }
+}
+@keyframes lp-loop-bar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+@keyframes lp-loop-ring {
+  from { transform: scale(0.95); opacity: 0.7; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+@keyframes lp-loop-drift {
+  to { transform: translateX(-50%); }
+}
+.lp-hop { animation: lp-loop-hop calc(var(--beat) * 2) infinite; transform-origin: 50% 100%; }
+.lp-shadow { animation: lp-loop-shadow calc(var(--beat) * 2) ease-in-out infinite; }
+.lp-sway { animation: lp-loop-sway calc(var(--beat) * 4) ease-in-out infinite; }
+.lp-bar { animation: lp-loop-bar var(--beat) ease-in-out infinite; transform-origin: 50% 100%; }
+.lp-ring { animation: lp-loop-ring calc(var(--beat) * 4) ease-out infinite; }
+.lp-drift { animation: lp-loop-drift calc(var(--beat) * 32) linear infinite; }
+.lp-belt { animation: lp-loop-drift calc(var(--beat) * 64) linear infinite; }
+/* The off-beat: half a hop later. */
+.lp-off { animation-delay: calc(var(--beat) * -1); }
+
+/* First paint: in CSS, so the hero shows up even before (or without) JavaScript. */
+@keyframes lp-enter {
+  from { opacity: 0; transform: translateY(28px); }
+}
+@keyframes lp-land {
+  from { opacity: 0; transform: translateY(-70px) scale(0.8); }
+  60% { opacity: 1; }
+}
+.lp-enter { animation: lp-enter var(--beat) cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--beat) * var(--at, 0)); }
+.lp-land { animation: lp-land var(--beat) cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(var(--beat) * var(--at, 0)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp :is(.lp-hop, .lp-shadow, .lp-sway, .lp-bar, .lp-ring, .lp-drift, .lp-belt, .lp-enter, .lp-land) {
+    animation: none !important;
+  }
+}
