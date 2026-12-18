@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Captions, CaptionsOff, Lightbulb, Loader2, Mic, MicOff, PhoneOff, RotateCcw, Video, VideoOff, X } from "lucide-react";
+import { Captions, CaptionsOff, Languages, Lightbulb, Loader2, Mic, MicOff, PhoneOff, RotateCcw, Video, VideoOff, X } from "lucide-react";
 import { Mascot } from "@/features/mascot/components/mascot";
 import type { FaceState } from "@/features/mascot/components/live-face";
 import type { MascotConfig } from "@/features/mascot/lib/mascot-data";
@@ -29,6 +29,7 @@ export function VideoCall({
   mascot,
   name,
   onHint,
+  onTranslate,
   onRetry,
 }: {
   call: VideoCallState;
@@ -37,6 +38,8 @@ export function VideoCall({
   name: string;
   /** Asks for something to say next, given what was said so far. */
   onHint: () => Promise<Hint[]>;
+  /** Vietnamese for one of Miu's lines; throws with a message to show. */
+  onTranslate: (en: string) => Promise<string>;
   onRetry: () => void;
 }) {
   const { phase, floor, turns, voiceLevel } = call;
@@ -88,6 +91,32 @@ export function VideoCall({
     setHints(await onHint());
     setHinting(false);
   }
+
+  // Miu's latest line in Vietnamese, for as long as it is the latest. Remembered by how the line began, since more words may follow.
+  const miuLine = turns.findLast((t) => t.role === "ai" && t.en.trim())?.en;
+  const [asked, setAsked] = useState<string | null>(null);
+  const [vi, setVi] = useState<{ of: string; text: string } | null>(null);
+  const translating = asked !== null && Boolean(miuLine?.startsWith(asked));
+  const translate = useRef(onTranslate);
+  useEffect(() => {
+    translate.current = onTranslate;
+  });
+  useEffect(() => {
+    if (!translating || !miuLine) return;
+    let gone = false;
+    // Miu may still be speaking: wait until the line stops growing, so it is translated once and whole.
+    const id = setTimeout(() => {
+      translate.current(miuLine).then(
+        (text) => !gone && setVi({ of: miuLine, text }),
+        (e) => !gone && setVi({ of: miuLine, text: e instanceof Error ? e.message : "Chưa dịch được, bạn thử lại nhé." }),
+      );
+    }, 500);
+    return () => {
+      gone = true;
+      clearTimeout(id);
+    };
+  }, [translating, miuLine]);
+  const viReady = translating && vi !== null && vi.of === miuLine;
 
   const last = turns.at(-1);
   const before = turns.at(-2);
@@ -196,9 +225,31 @@ export function VideoCall({
                 </p>
               </div>
             )}
-            <p className="mt-1.5 h-5 text-sm font-semibold text-white/80">
+            {translating && (
+              <p role="status" className="mt-1.5 text-balance font-semibold leading-snug [text-shadow:0_1px_4px_rgb(0_0_0/.7)]">
+                {(last?.role === "user" || !captions) && "Miu: "}
+                {viReady ? vi.text : "Đang dịch…"}
+              </p>
+            )}
+            <div className="mt-2 flex min-h-8 flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            {miuLine && (
+              <button
+                type="button"
+                onClick={() => setAsked(translating ? null : miuLine)}
+                aria-pressed={translating}
+                className={cn(
+                  "relative inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-bold transition-colors after:absolute after:-inset-1.5 after:content-['']",
+                  translating ? "bg-white text-[#2a1830]" : "bg-white/25 backdrop-blur-md hover:bg-white/35",
+                )}
+              >
+                {translating && !viReady ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Languages className="h-4 w-4" aria-hidden />}
+                {translating ? "Ẩn tiếng Việt" : "Dịch câu của Miu"}
+              </button>
+            )}
+            <p className="text-sm font-semibold text-white/80">
               {call.muted ? "Bạn đang tắt mic" : { miu: "", learner: "Miu đang nghe…", thinking: "Miu đang nghĩ…", quiet: "Bạn cứ nói tự nhiên nhé" }[floor]}
             </p>
+            </div>
           </div>
         )}
         <div className="mx-auto flex max-w-md items-center justify-center gap-3 sm:gap-4">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, ChevronDown, Flag, Lightbulb, Loader2, Mic, Send, Trash2, Video, X } from "lucide-react";
+import { ArrowLeft, Brain, Check, ChevronDown, Flag, Lightbulb, Loader2, Mic, Send, Trash2, Video, X } from "lucide-react";
 import { useRecordActivity } from "@/features/progress/lib/use-record-activity";
 import { useUser } from "@/features/shell/components/store-hydrator";
 import { saveAiSession, saveThread } from "@/features/speak/actions";
@@ -54,6 +54,8 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
   const [hints, setHints] = useState<Hint[] | null>(null);
   const [hinting, setHinting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** What Miu has just learned about the learner, shown until the next message. */
+  const [noted, setNoted] = useState<string[]>([]);
   const [left, setLeft] = useState<number | null>(null);
   const [panel, setPanel] = useState(false);
   const [sheet, setSheet] = useState<{ kind: "call"; id: string } | { kind: "chat"; lines: CallLine[]; score: number } | null>(null);
@@ -159,6 +161,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
       | { t: "reply"; transcript: string; reply: string; reply_vi: string; mission_done: number[]; left: number | null }
       | { t: "feedback"; feedback: TurnFeedback }
       | { t: "feedback_error" }
+      | { t: "remembered"; notes: string[] }
       | { t: "error"; error: string };
     const handle = (e: Event) => {
       if (run.current !== mine) return;
@@ -172,6 +175,8 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
         if (marked()) return;
         patch(mineId, { feedback: e.feedback, checking: false });
         if (e.feedback.score >= 85) sfx.correct();
+      } else if (e.t === "remembered") {
+        setNoted(e.notes);
       } else if (e.t === "feedback_error") {
         if (!marked()) patch(mineId, { checking: false });
       } else throw new Error(e.error);
@@ -212,6 +217,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
   function quiet() {
     setError(null);
     setHints(null);
+    setNoted([]);
     note.clearProblem();
     note.stopPlaying();
     stopSpeaking();
@@ -261,7 +267,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
     void (async () => {
       try {
         const r = await fetch("/api/speak", { method: "POST", body: fd });
-        const data = (await r.json()) as { transcript: string; feedback: TurnFeedback; mission_done: number[]; left: number | null; error?: string };
+        const data = (await r.json()) as { transcript: string; feedback: TurnFeedback; mission_done: number[]; left: number | null; remembered?: string[]; error?: string };
         if (run.current !== mine) return;
         if (!r.ok) throw new Error(data.error);
         if (typeof data.left === "number") setLeft(data.left);
@@ -270,6 +276,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
         // Its transcript is the one the marks refer to, so it has the last word.
         patch(id, { en: data.transcript, feedback: data.feedback, checking: false });
         addDone(data.mission_done);
+        if (data.remembered?.length) setNoted(data.remembered);
         if (data.feedback.score >= 85) sfx.correct();
       } catch (e) {
         console.warn("[speak] marks failed", e);
@@ -311,12 +318,16 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
     else void readAloud(i.id, i.en);
   }
 
+  async function toVietnamese(en: string): Promise<string> {
+    const line = en.trim().slice(0, 800);
+    const r = await fetch("/api/speak", { method: "POST", body: form("translate", [{ role: "ai", en: line }], line) });
+    const data = (await r.json().catch(() => ({}))) as { vi?: string; error?: string };
+    if (!r.ok || !data.vi) throw new Error(data.error ?? "Chưa dịch được, bạn thử lại nhé.");
+    return data.vi;
+  }
   async function translate(i: MsgItem) {
     try {
-      const r = await fetch("/api/speak", { method: "POST", body: form("translate", [{ role: "ai", en: i.en }], i.en) });
-      const data = (await r.json()) as { vi?: string; error?: string };
-      if (!r.ok || !data.vi) throw new Error(data.error ?? "Chưa dịch được, bạn thử lại nhé.");
-      patch(i.id, { vi: data.vi });
+      patch(i.id, { vi: await toVietnamese(i.en) });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Chưa dịch được, bạn thử lại nhé.");
     }
@@ -358,13 +369,14 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenarioId: scenario.id, turns: turns.slice(-120).map(({ role, en }) => ({ role, en: en.slice(0, 800) })) }),
       });
-      const data = (await r.json()) as { marks?: { index: number; feedback: TurnFeedback }[]; mission_done?: number[]; error?: string };
+      const data = (await r.json()) as { marks?: { index: number; feedback: TurnFeedback }[]; mission_done?: number[]; remembered?: string[]; error?: string };
       if (!r.ok || !data.marks) throw new Error(data.error ?? "Chưa chấm được cuộc gọi.");
       const by = new Map(data.marks.map((m) => [m.index, m.feedback]));
       const marked = turns.slice(-120).map((t, i) => (by.has(i) ? { ...t, feedback: by.get(i) } : t));
       const score = averageScore(marked) ?? 0;
       patchCall(id, { turns: marked, score, checking: false });
       addDone(data.mission_done ?? []);
+      if (data.remembered?.length) setNoted(data.remembered);
       await reportSession(marked, score);
     } catch (e) {
       patchCall(id, { checking: false });
@@ -512,6 +524,9 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
                   <Button size="sm" variant="ghost" onClick={() => void clearAll()} disabled={note.recording !== "off"}>
                     <Trash2 className="h-4 w-4" /> Xóa đoạn chat
                   </Button>
+                  <Link href="/profile/miu-nho" className="inline-flex h-9 items-center gap-1.5 px-2 text-sm font-bold text-ink-soft hover:text-ink">
+                    <Brain className="h-4 w-4" aria-hidden /> Miu nhớ gì về bạn
+                  </Link>
                   {left !== null && <span className="tabular ml-auto text-xs font-semibold text-muted">Còn {left} lượt AI hôm nay</span>}
                 </div>
               </div>
@@ -567,6 +582,17 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
               <X className="h-4 w-4" />
             </button>
           </div>
+        )}
+        {noted.length > 0 && (
+          <p role="status" className="mb-2 flex items-start gap-2 text-sm font-semibold text-ink-soft">
+            <Brain className="mt-0.5 h-4 w-4 shrink-0 text-pink" aria-hidden />
+            <span className="min-w-0 flex-1">
+              Miu đã nhớ: {noted.join("; ")}.{" "}
+              <Link href="/profile/miu-nho" className="font-bold text-pink underline">
+                Xem hoặc xóa
+              </Link>
+            </span>
+          </p>
         )}
         <AnimatePresence>
           {hints && note.recording === "off" && (
@@ -675,6 +701,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
             mascot={mascot}
             name={user?.displayName ?? ""}
             onHint={() => fetchHints([...recent(items), ...call.turns.filter((t) => t.en.trim()).map(({ role, en }) => ({ role, en: en.slice(0, 800) }))].slice(-HISTORY_SENT)).catch(() => [])}
+            onTranslate={toVietnamese}
             onRetry={startCall}
           />
         )}
