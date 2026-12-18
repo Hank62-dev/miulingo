@@ -5,7 +5,7 @@ import { ArrowRight, CircleCheck, GraduationCap, Library, NotebookPen, RotateCcw
 import { createClient, getUser } from "@/shared/supabase/server";
 import { nowIso } from "@/features/profile/lib/user-stats";
 import { DeckShelves, type ShelfDeck } from "@/features/vocab/components/deck-shelves";
-import { HeroPill } from "@/features/shell/components/page-hero";
+import { HeroLink, HeroStat } from "@/features/shell/components/page-hero";
 
 export const metadata: Metadata = { title: "Từ vựng" };
 
@@ -55,15 +55,15 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
   return (
     <div className="space-y-8">
       <LearnHero mascotMessage={due > 0 ? `Có ${due} từ chờ ôn nè!` : "Chọn bộ từ nào ta?"}>
-        <HeroPill>
+        <HeroStat>
           <Library className="h-4 w-4 text-pink" /> {sorted.length} bộ từ
-        </HeroPill>
-        <HeroPill>
+        </HeroStat>
+        <HeroStat>
           <CircleCheck className="h-4 w-4 text-success" /> {learnedTotal}/{wordTotal} từ đã học
-        </HeroPill>
-        <Link href="/learn/notebook" className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-sm font-extrabold shadow-brut-sm transition-transform hover:-translate-y-0.5">
+        </HeroStat>
+        <HeroLink href="/learn/notebook">
           <NotebookPen className="h-4 w-4 text-pink" /> Sổ tay ({savedCount ?? 0})
-        </Link>
+        </HeroLink>
       </LearnHero>
 
       {due > 0 && (

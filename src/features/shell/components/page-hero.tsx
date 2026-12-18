@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { useUser } from "./store-hydrator";
 
 import { Mascot } from "@/features/mascot/components/mascot";
@@ -63,11 +65,20 @@ function HeroMascot({ mood, message }: { mood: MascotMood; message?: string }) {
   );
 }
 
-/** Rounded stat pill used in hero headers. */
-export function HeroPill({ children, className }: { children: React.ReactNode; className?: string }) {
+/** A number under a page title. Plain text on purpose: only what can be pressed looks like a button. */
+export function HeroStat({ children }: { children: React.ReactNode }) {
+  return <span className="tabular mr-3 inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-ink-soft">{children}</span>;
+}
+
+/** A button under a page title that leads to another page. */
+export function HeroLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <span className={cn("tabular inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-sm font-extrabold", className)}>
+    <Link
+      href={href}
+      className="tabular inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-line bg-surface pl-4 pr-2.5 text-sm font-extrabold shadow-brut-sm transition-transform hover:-translate-y-0.5 active:translate-y-0"
+    >
       {children}
-    </span>
+      <ChevronRight className="h-4 w-4 text-ink-soft" aria-hidden />
+    </Link>
   );
 }

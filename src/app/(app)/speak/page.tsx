@@ -10,7 +10,7 @@ import { FREE_TALK_ID } from "@/features/speak/lib/scene";
 import { linesOf } from "@/features/speak/lib/thread";
 import { getScenario, getThread, listScenarios } from "@/features/speak/lib/scenarios-db";
 import { LevelBadge } from "@/shared/ui/badge";
-import { HeroPill } from "@/features/shell/components/page-hero";
+import { HeroLink, HeroStat } from "@/features/shell/components/page-hero";
 import { tintAt } from "@/shared/lib/tints";
 import { cn } from "@/shared/lib/utils";
 import { LevelFilter, levelFromParam } from "@/shared/components/level-filter";
@@ -42,18 +42,15 @@ export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
   return (
     <div className="space-y-8">
       <SpeakHero>
-        <HeroPill>
+        <HeroStat>
           <Drama className="h-4 w-4 text-[#22b07d]" /> {SCENARIOS.length} tình huống
-        </HeroPill>
-        <HeroPill>
+        </HeroStat>
+        <HeroStat>
           <Trophy className="h-4 w-4 text-gold" /> Đã thử {best.size}
-        </HeroPill>
-        <Link
-          href="/speak/loi-sai"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 text-sm font-extrabold shadow-brut-sm transition-transform hover:-translate-y-0.5"
-        >
+        </HeroStat>
+        <HeroLink href="/speak/loi-sai">
           <BookX className="h-4 w-4 text-pink" /> Sổ lỗi sai ({mistakesLeft ?? 0})
-        </Link>
+        </HeroLink>
         {!hasGemini() && (
           <p className="w-full rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm font-bold">
             Miu AI đang tạm nghỉ nên chưa trò chuyện được. Bạn quay lại sau nhé.

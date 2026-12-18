@@ -7,7 +7,7 @@ import { createClient, getUser } from "@/shared/supabase/server";
 import { parseSubtitles } from "@/features/watch/lib/subtitles";
 import { LevelBadge } from "@/shared/ui/badge";
 import { ProgressBar } from "@/shared/ui/progress-bar";
-import { HeroPill } from "@/features/shell/components/page-hero";
+import { HeroStat } from "@/features/shell/components/page-hero";
 import { tintAt } from "@/shared/lib/tints";
 import { StoryIcon } from "@/shared/ui/icons";
 import { cn } from "@/shared/lib/utils";
@@ -50,9 +50,9 @@ export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
   return (
     <div className="space-y-8">
       <WatchHero>
-        <HeroPill>
+        <HeroStat>
           <Check className="h-4 w-4 text-success" /> Đã xong {completed}/{all.length}
-        </HeroPill>
+        </HeroStat>
         <Link
           href="/watch/import"
           className="inline-flex h-10 items-center gap-1.5 rounded-2xl border-2 border-line bg-[#8b6cff] px-4 text-sm font-extrabold text-white shadow-brut-sm transition-transform hover:-translate-y-0.5"

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Award, BookOpen, CalendarDays, Clapperboard, Flame, Headphones, MessageCircleHeart, Sparkles, TrendingDown, TrendingUp, Zap, type LucideIcon } from "lucide-react";
 import { LeaderboardHero } from "@/features/shell/components/page-heroes";
-import { HeroPill } from "@/features/shell/components/page-hero";
+import { HeroStat } from "@/features/shell/components/page-hero";
 import { getUserStats } from "@/features/profile/lib/user-stats";
 import { createClient } from "@/shared/supabase/server";
 import { cn } from "@/shared/lib/utils";
@@ -60,13 +60,13 @@ export default async function AchievementsPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <LeaderboardHero>
-        <HeroPill>
+        <HeroStat>
           <Zap className="h-4 w-4 text-pink" /> Tuần này {thisXp} XP
-        </HeroPill>
-        <HeroPill>
+        </HeroStat>
+        <HeroStat>
           {diff >= 0 ? <TrendingUp className="h-4 w-4 text-success" /> : <TrendingDown className="h-4 w-4 text-danger" />}
           {diff === 0 ? "Bằng tuần trước" : diff > 0 ? `Hơn tuần trước ${diff} XP` : `Kém tuần trước ${-diff} XP`}
-        </HeroPill>
+        </HeroStat>
       </LeaderboardHero>
 
       {/* This week against last week, day by day */}
