@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SELF_VIEW, zoomOut } from "@/features/speak/lib/camera";
 import type { LiveServerMessage } from "@google/genai";
 import { tapMic, VOICE_CAPTURE, VoicePlayer } from "@/features/speak/lib/audio";
 import { closed, emptyLog, finalTurns, heard, said, type CallLog } from "@/features/speak/lib/call-log";
@@ -131,7 +132,7 @@ export function useVideoCall(onEnd: (end: CallEnd) => void) {
         if (!media?.getUserMedia) throw new DOMException("", "NotSupportedError");
         // One question for both; a call without a camera is still a call.
         stream = await media
-          .getUserMedia({ audio: VOICE_CAPTURE, video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 640 } } })
+          .getUserMedia({ audio: VOICE_CAPTURE, video: SELF_VIEW })
           .catch(() => media.getUserMedia({ audio: VOICE_CAPTURE }));
       } catch (e) {
         void ac.close().catch(() => {});
@@ -152,6 +153,7 @@ export function useVideoCall(onEnd: (end: CallEnd) => void) {
       const video = stream.getVideoTracks();
       if (video.length) {
         video.forEach((t) => stream.removeTrack(t));
+        zoomOut(video[0]);
         cam.current = new MediaStream(video);
         setCamera(cam.current);
       }
@@ -272,9 +274,10 @@ export function useVideoCall(onEnd: (end: CallEnd) => void) {
   const toggleCamera = useCallback(async () => {
     if (cam.current) return stopCamera();
     const mine = run.current;
-    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 640 } } }).catch(() => null);
+    const s = await navigator.mediaDevices.getUserMedia({ video: SELF_VIEW }).catch(() => null);
     if (!s) return;
     if (run.current !== mine || cam.current) return s.getTracks().forEach((t) => t.stop());
+    zoomOut(s.getVideoTracks()[0]);
     cam.current = s;
     setCamera(s);
   }, [stopCamera]);
