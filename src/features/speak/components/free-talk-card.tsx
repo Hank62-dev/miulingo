@@ -6,16 +6,16 @@ import { Mascot } from "@/features/mascot/components/mascot";
 import { useUser } from "@/features/shell/components/store-hydrator";
 import { FREE_TALK_ID } from "@/features/speak/lib/scene";
 
-/** The way into free talk: Miu leaning in with the last thing that was said between you. */
+/** The way into free talk: Miu standing beside the last thing that was said between you. */
 export function FreeTalkCard({ title, line, talked }: { title: string; line: { role: "ai" | "user"; en: string }; talked: boolean }) {
   const mascot = useUser()?.mascot;
   return (
-    <Link href={`/speak/${FREE_TALK_ID}`} className="group relative flex items-end gap-3 overflow-hidden rounded-[2rem] bg-pink-soft pl-3 pr-4 sm:gap-6 sm:pl-8 sm:pr-8">
-      {/* Cut off by the card's edge, as if popping up from below it */}
-      <span className="-mb-10 mt-5 block shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-2 sm:-mb-14">
-        <Mascot mood="wave" config={mascot} size={150} groundShadow={false} className="max-sm:!h-[132px] max-sm:!w-[112px]" />
+    <Link href={`/speak/${FREE_TALK_ID}`} className="group relative flex items-center gap-4 rounded-[2rem] bg-pink-soft py-5 pl-5 pr-4 sm:gap-8 sm:pl-12 sm:pr-8">
+      {/* Whole, with room on the left for the pet that stands beside it */}
+      <span className="block shrink-0 transition-transform duration-300 ease-out group-hover:-translate-y-1">
+        <Mascot mood="wave" config={mascot} size={150} className="max-sm:!h-[110px] max-sm:!w-[92px]" />
       </span>
-      <span className="min-w-0 flex-1 self-center py-5">
+      <span className="min-w-0 flex-1">
         <span className="block font-display text-xl font-extrabold leading-tight sm:text-2xl">{title}</span>
         <span className="mt-1 block text-sm font-semibold text-ink-soft sm:text-base">Không chủ đề, không nhiệm vụ. Muốn nói gì thì nói, như hai người bạn.</span>
         <span className="mt-3 flex items-center gap-3">
