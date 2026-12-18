@@ -18,15 +18,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <div className="absolute right-4 top-4 z-10">
         <ThemeButton />
       </div>
-      <section className="relative hidden overflow-hidden border-r-2 border-line bg-pink lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <Link href="/" className="text-white">
-          <Logo invert />
-        </Link>
-        <LoginHero />
-        <p className="max-w-sm font-display text-lg font-semibold text-white/90">
-          “Mỗi ngày 10 phút, Miu sẽ cùng bạn nói tiếng Anh tự tin hơn.”
-        </p>
-      </section>
+      <LoginHero />
       <section className="flex items-center justify-center p-6">
         <div className="w-full max-w-md">
           <Link href="/" className="mb-8 inline-block lg:hidden">

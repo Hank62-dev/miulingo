@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib/utils";
 import { BEAT, lockToBeat } from "@/features/landing/lib/beat";
 
 /** Holds the page and keeps every lp-loop animation inside it in phase, whenever it starts. */
-export function Pulse({ children }: { children: React.ReactNode }) {
+export function Pulse({ children, className }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -20,7 +20,7 @@ export function Pulse({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={ref} className="lp overflow-x-clip">
+      <div ref={ref} className={cn("lp overflow-x-clip", className)}>
         {children}
       </div>
     </MotionConfig>
