@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient, getUser } from "@/shared/supabase/server";
+import { needsActivation } from "@/features/auth/lib/activation";
 import { parseTranscript, youtubeIdFromUrl } from "@/features/watch/lib/subtitles";
 import { hasGemini, translateLines } from "@/shared/ai/gemini";
 
@@ -73,6 +74,7 @@ export async function importVideo(_: ImportState, formData: FormData): Promise<I
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: raw };
   const user = await getUser();
   if (!user) return { error: "Bạn cần đăng nhập lại.", fields: raw };
+  if (await needsActivation()) return { error: "Tài khoản chưa kích hoạt.", fields: raw };
 
   const youtubeId = youtubeIdFromUrl(parsed.data.url);
   if (!youtubeId) return { error: "Link YouTube không hợp lệ.", fields: raw };

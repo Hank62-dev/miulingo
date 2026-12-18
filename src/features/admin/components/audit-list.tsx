@@ -17,6 +17,7 @@ const ENTITY: Record<string, string> = {
   scenario: "tình huống",
   lesson: "bài giảng",
   content_draft: "bản nháp AI",
+  activation: "mã kích hoạt",
 };
 
 type Row = { id: number; action: string; entity: string; summary: string | null; created_at: string };

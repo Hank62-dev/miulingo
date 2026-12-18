@@ -53,7 +53,7 @@ Thư mục nào không cần thì không có.
 | `auth` | Đăng nhập, đăng ký, gửi email | `/login`, `/auth/**` |
 | `landing` | Trang giới thiệu khi chưa đăng nhập | `/` |
 | `shell` | Khung app: sidebar, thanh trên, thanh tab điện thoại, page hero, vuốt để tải lại | `app/(app)/layout.tsx` |
-| `admin` | Trang quản trị: bộ từ, video, bài giảng, tình huống, nhập bằng AI, nhật ký | `/admin/**`, `/api/admin/analyze` |
+| `admin` | Trang quản trị: bộ từ, video, bài giảng, tình huống, nhập bằng AI, mã kích hoạt, nhật ký | `/admin/**`, `/api/admin/analyze` |
 
 ## `shared/`
 
@@ -89,5 +89,5 @@ features/progress/components/game-shell.tsx  →  cộng XP, xu
 
 1. Tạo `src/features/<tên>/` với `components/`, `lib/`, `actions.ts` khi cần.
 2. Tạo route trong `src/app/...` chỉ để lấy dữ liệu và hiển thị component của feature.
-3. Cần bảng mới thì thêm file vào `supabase/migrations/`, rồi cập nhật `shared/supabase/database.types.ts`.
+3. Cần bảng mới thì thêm file vào `supabase/migrations/`, rồi cập nhật `shared/supabase/database.types.ts`. Bảng mới cần thêm policy restrictive "activated accounts only" (xem `20261218000018_activation_codes.sql`), nếu không tài khoản chưa kích hoạt vẫn đọc được.
 4. Chạy `pnpm exec tsc --noEmit`, `pnpm lint`, `pnpm test` trước khi commit.

@@ -521,6 +521,22 @@ export type Database = {
       admin_unlock: { Args: { passcode: string }; Returns: string | null };
       has_admin_role: { Args: never; Returns: boolean };
       is_admin: { Args: never; Returns: boolean };
+      needs_activation: { Args: never; Returns: boolean };
+      activate_account: { Args: { p_code: string }; Returns: string };
+      admin_activation_required: { Args: never; Returns: boolean };
+      admin_set_activation_required: { Args: { p_required: boolean }; Returns: undefined };
+      admin_activation_codes: {
+        Args: never;
+        Returns: {
+          user_id: string;
+          display_name: string | null;
+          email: string | null;
+          email_confirmed: boolean;
+          code: string;
+          created_at: string;
+          activated_at: string | null;
+        }[];
+      };
       review_content_draft: { Args: { p_id: string; p_status: string; p_ref?: string }; Returns: undefined };
       level_for_xp: { Args: { p_xp: number }; Returns: number };
       record_activity: {

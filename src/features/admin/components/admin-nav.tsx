@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { lockAdmin } from "@/features/admin/lock-actions";
-import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, Inbox, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
+import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
 import { Logo } from "@/features/shell/components/logo";
 import { cn } from "@/shared/lib/utils";
 import { OpenTab } from "@/features/shell/components/sidebar";
 
-/** Grouped as the rail shows them: the content itself first, then the AI helpers, then the record. */
+/** Grouped as the rail shows them: the content itself first, then the AI helpers, then accounts and the record. */
 export const ADMIN_NAV = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, group: "" },
   { href: "/admin/decks", label: "Kho từ vựng", icon: Library, group: "Nội dung" },
@@ -18,7 +18,8 @@ export const ADMIN_NAV = [
   { href: "/admin/scenarios", label: "Tình huống nói", icon: MessagesSquare, group: "Nội dung" },
   { href: "/admin/import", label: "Nhập bằng AI", icon: FileUp, group: "AI" },
   { href: "/admin/drafts", label: "Bản nháp AI", icon: Inbox, group: "AI" },
-  { href: "/admin/audit", label: "Nhật ký", icon: History, group: "" },
+  { href: "/admin/activation", label: "Mã kích hoạt", icon: KeyRound, group: "Hệ thống" },
+  { href: "/admin/audit", label: "Nhật ký", icon: History, group: "Hệ thống" },
 ];
 
 function isActive(pathname: string, href: string) {
