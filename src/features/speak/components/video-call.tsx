@@ -1,0 +1,330 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
+import { Captions, CaptionsOff, Lightbulb, Loader2, Mic, MicOff, PhoneOff, RotateCcw, Video, VideoOff, X } from "lucide-react";
+import { Mascot } from "@/features/mascot/components/mascot";
+import type { FaceState } from "@/features/mascot/components/live-face";
+import type { MascotConfig } from "@/features/mascot/lib/mascot-data";
+import type { Hint } from "@/features/speak/lib/scenarios";
+import { clock } from "@/features/speak/lib/thread";
+import { cn } from "@/shared/lib/utils";
+import { CallRoomScene } from "./call-room-scene";
+import { MiuFace } from "./miu-face";
+import type { Floor, VideoCallState } from "./use-video-call";
+
+/** How Miu holds itself: it sways while talking and nods while listening. */
+const BODY: Record<Floor, { rotate: number[]; y: number[]; secs: number }> = {
+  miu: { rotate: [0, 1.6, -1.2, 0], y: [0, -5, 0, 0], secs: 1.5 },
+  learner: { rotate: [3, 4, 3, 3], y: [0, 9, 0, 0], secs: 1.9 },
+  thinking: { rotate: [-4, -5, -4, -4], y: [0, 0, 0, 0], secs: 3.4 },
+  quiet: { rotate: [0, 0.8, 0, 0], y: [0, -4, 0, 0], secs: 3.4 },
+};
+
+/** The whole screen while on a call with Miu. */
+export function VideoCall({
+  call,
+  title,
+  mascot,
+  name,
+  onHint,
+  onRetry,
+}: {
+  call: VideoCallState;
+  title: string;
+  mascot?: MascotConfig;
+  name: string;
+  /** Asks for something to say next, given what was said so far. */
+  onHint: () => Promise<Hint[]>;
+  onRetry: () => void;
+}) {
+  const { phase, floor, turns, voiceLevel } = call;
+  const room = useRef<HTMLDivElement>(null);
+  const face = useRef<FaceState>({ mouth: 0 });
+  const [captions, setCaptions] = useState(() => {
+    try {
+      return localStorage.getItem("pl-call-captions") !== "0";
+    } catch {
+      return true;
+    }
+  });
+  const [hints, setHints] = useState<Hint[] | null>(null);
+  const [hinting, setHinting] = useState(false);
+  const live = phase === "live";
+
+  // Miu's mouth follows its own voice.
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const v = voiceLevel();
+      face.current.mouth = v < 0.03 ? 0 : Math.min(1.25, 0.25 + v * 1.3);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [voiceLevel]);
+
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    room.current?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      before?.focus?.({ preventScroll: true });
+    };
+  }, []);
+
+  function toggleCaptions() {
+    setCaptions(!captions);
+    try {
+      localStorage.setItem("pl-call-captions", captions ? "0" : "1");
+    } catch {}
+  }
+  async function hint() {
+    if (hints) return setHints(null);
+    setHinting(true);
+    setHints(await onHint());
+    setHinting(false);
+  }
+
+  const last = turns.at(-1);
+  const before = turns.at(-2);
+  const status =
+    phase === "asking" ? "Đang xin quyền micro và camera…" : phase === "ringing" ? "Đang đổ chuông…" : phase === "failed" ? call.problem : clock(call.secs);
+
+  return createPortal(
+    <motion.div
+      ref={room}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Cuộc gọi video với Miu: ${title}`}
+      className="fixed inset-0 z-[70] select-none overflow-hidden bg-[#2a1830] text-white outline-none"
+      initial={{ opacity: 0, scale: 1.04 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+    >
+      {live ? (
+        <>
+          <CallRoomScene />
+          <motion.div
+            className="absolute inset-x-0 bottom-0 flex justify-center"
+            initial={{ y: 120, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ type: "spring", stiffness: 160, damping: 20 }}
+          >
+            {/* Close to the camera: the head fills the picture and the feet are out of it. */}
+            <div className="h-[min(92dvh,175vw)] translate-y-[24%]">
+              <motion.div
+                className="h-full origin-bottom"
+                animate={{ rotate: BODY[floor].rotate, y: BODY[floor].y }}
+                transition={{ duration: BODY[floor].secs, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Mascot mood={floor === "thinking" ? "thinking" : "idle"} config={mascot} size={620} face={face} groundShadow={false} className="!h-full !w-auto" />
+              </motion.div>
+            </div>
+          </motion.div>
+        </>
+      ) : (
+        <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(90%_70%_at_50%_35%,#8d3a68,#2a1830)]">
+          <div className="-mt-24 flex flex-col items-center px-8 text-center">
+            <div className="relative grid place-items-center">
+              {phase === "ringing" &&
+                [0, 1].map((i) => (
+                  <motion.span
+                    key={i}
+                    className="absolute h-32 w-32 rounded-full bg-white/25"
+                    animate={{ scale: [1, 1.9], opacity: [0.6, 0] }}
+                    transition={{ duration: 2.2, repeat: Infinity, delay: i * 0.5, ease: "easeOut" }}
+                  />
+                ))}
+              <MiuFace config={mascot} size={132} className="ring-4 ring-white/30" />
+            </div>
+            <p className="mt-6 font-display text-3xl font-extrabold">Miu</p>
+            <p className="mt-1 font-semibold text-white/80">{title}</p>
+            <p className="mt-4 max-w-xs font-semibold" role={phase === "failed" ? "alert" : "status"}>
+              {status}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Keeps white text readable over a bright room */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/75 via-black/40 to-transparent" />
+
+      {live && (
+        <>
+          <div className="absolute left-4 top-[max(16px,env(safe-area-inset-top))] max-w-[55%] [text-shadow:0_1px_4px_rgb(0_0_0/.5)]">
+            <p className="font-display text-lg font-extrabold leading-tight">Miu</p>
+            <p className="truncate text-sm font-semibold text-white/90">{title}</p>
+            <p className="tabular text-sm font-bold">{status}</p>
+          </div>
+          <SelfView stream={call.camera} level={call.micLevel} muted={call.muted} name={name} bounds={room} />
+        </>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 px-4 pb-[max(20px,env(safe-area-inset-bottom))]">
+        {live && (
+          <div className="mx-auto mb-5 max-w-xl text-center">
+            <AnimatePresence>
+              {hints && hints.length > 0 && (
+                <motion.ul
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="mb-3 space-y-1 rounded-2xl bg-black/65 p-3 text-left backdrop-blur-md"
+                >
+                  {hints.map((h) => (
+                    <li key={h.en}>
+                      <span className="block font-bold">{h.en}</span>
+                      <span className="block text-sm text-white/75">{h.vi}</span>
+                    </li>
+                  ))}
+                </motion.ul>
+              )}
+            </AnimatePresence>
+            {captions && last && (
+              <div aria-live="polite" className="[text-shadow:0_1px_4px_rgb(0_0_0/.7)]">
+                {before?.role === "user" && last.role === "ai" && <p className="line-clamp-1 text-sm font-semibold text-white/75">Bạn: {before.en}</p>}
+                <p className={cn("line-clamp-3 text-balance font-display text-xl font-extrabold leading-snug sm:text-2xl", last.role === "user" && "text-[#ffc2d9]")}>
+                  {last.role === "user" && "Bạn: "}
+                  {last.en}
+                </p>
+              </div>
+            )}
+            <p className="mt-1.5 h-5 text-sm font-semibold text-white/80">
+              {call.muted ? "Bạn đang tắt mic" : { miu: "", learner: "Miu đang nghe…", thinking: "Miu đang nghĩ…", quiet: "Bạn cứ nói tự nhiên nhé" }[floor]}
+            </p>
+          </div>
+        )}
+        <div className="mx-auto flex max-w-md items-center justify-center gap-3 sm:gap-4">
+          {phase === "failed" ? (
+            <>
+              <Round label="Đóng" onClick={() => call.hangUp("hung-up")}>
+                <X className="h-6 w-6" />
+              </Round>
+              <Round label="Gọi lại" onClick={onRetry} tone="go">
+                <RotateCcw className="h-6 w-6" />
+              </Round>
+            </>
+          ) : (
+            <>
+              {live && (
+                <>
+                  <Round label={call.muted ? "Bật mic" : "Tắt mic"} onClick={call.toggleMute} on={call.muted}>
+                    {call.muted ? <MicOff className="h-6 w-6" /> : <Mic className="h-6 w-6" />}
+                  </Round>
+                  <Round label={call.camera ? "Tắt camera" : "Bật camera"} onClick={() => void call.toggleCamera()} on={!call.camera}>
+                    {call.camera ? <Video className="h-6 w-6" /> : <VideoOff className="h-6 w-6" />}
+                  </Round>
+                </>
+              )}
+              <Round label="Cúp máy" onClick={() => call.hangUp("hung-up")} tone="end">
+                <PhoneOff className="h-7 w-7" />
+              </Round>
+              {live && (
+                <>
+                  <Round label={captions ? "Tắt phụ đề" : "Bật phụ đề"} onClick={toggleCaptions} on={!captions}>
+                    {captions ? <Captions className="h-6 w-6" /> : <CaptionsOff className="h-6 w-6" />}
+                  </Round>
+                  <Round label={hints ? "Cất gợi ý" : "Gợi ý câu nói"} onClick={() => void hint()} on={Boolean(hints)} disabled={hinting}>
+                    {hinting ? <Loader2 className="h-6 w-6 animate-spin" /> : <Lightbulb className="h-6 w-6" />}
+                  </Round>
+                </>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </motion.div>,
+    document.body,
+  );
+}
+
+function Round({ label, onClick, children, on, tone, disabled }: { label: string; onClick: () => void; children: ReactNode; on?: boolean; tone?: "end" | "go"; disabled?: boolean }) {
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      whileTap={{ scale: 0.9 }}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "grid shrink-0 place-items-center rounded-full transition-colors",
+        tone === "end"
+          ? "h-16 w-16 bg-[#f0304f]"
+          : tone === "go"
+            ? "h-16 w-16 bg-[#0e9f6e]"
+            : on
+              ? "h-[52px] w-[52px] bg-white text-[#2a1830]"
+              : "h-[52px] w-[52px] bg-white/25 backdrop-blur-md hover:bg-white/35",
+      )}
+    >
+      {children}
+    </motion.button>
+  );
+}
+
+/** The learner's own picture: mirrored, can be dragged aside, and never sent anywhere. */
+function SelfView({
+  stream,
+  level,
+  muted,
+  name,
+  bounds,
+}: {
+  stream: MediaStream | null;
+  level: RefObject<number>;
+  muted: boolean;
+  name: string;
+  bounds: RefObject<HTMLDivElement | null>;
+}) {
+  const video = useRef<HTMLVideoElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (video.current) video.current.srcObject = stream;
+  }, [stream]);
+  useEffect(() => {
+    let raf = 0;
+    let shown = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      shown += ((muted ? 0 : level.current) - shown) * 0.25;
+      if (ring.current) ring.current.style.boxShadow = `0 0 0 ${(2 + shown * 7).toFixed(1)}px rgb(255 122 168 / ${(0.35 + shown * 0.65).toFixed(2)})`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [level, muted]);
+  return (
+    <motion.div
+      drag
+      dragConstraints={bounds}
+      dragElastic={0.08}
+      dragMomentum={false}
+      initial={{ opacity: 0, scale: 0.7 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ delay: 0.25, type: "spring", stiffness: 300, damping: 26 }}
+      className="absolute right-4 top-[max(16px,env(safe-area-inset-top))] z-10 cursor-grab touch-none active:cursor-grabbing"
+    >
+      <div ref={ring} className="relative h-40 w-[112px] overflow-hidden rounded-3xl bg-[#43284a] sm:h-52 sm:w-[148px]">
+        {stream ? (
+          <video ref={video} autoPlay playsInline muted className="h-full w-full -scale-x-100 object-cover" />
+        ) : (
+          <div className="grid h-full place-items-center">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-pink font-display text-2xl font-extrabold">{name.trim().charAt(0).toUpperCase() || "B"}</span>
+          </div>
+        )}
+        {muted && (
+          <span className="absolute bottom-2 left-2 grid h-7 w-7 place-items-center rounded-full bg-black/60">
+            <MicOff className="h-4 w-4" />
+          </span>
+        )}
+      </div>
+    </motion.div>
+  );
+}

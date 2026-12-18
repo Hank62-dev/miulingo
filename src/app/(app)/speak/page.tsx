@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SpeakHero } from "@/features/shell/components/page-heroes";
 import Link from "next/link";
-import { ArrowRight, BookX, Drama, Mic, Trophy } from "lucide-react";
+import { ArrowRight, BookX, Drama, MessageCircle, Trophy } from "lucide-react";
 import { ScenarioIcon } from "@/shared/ui/icons";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { hasGemini } from "@/shared/ai/gemini";
@@ -96,7 +96,7 @@ export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
               <ArrowRight className="h-5 w-5 shrink-0 text-ink-soft sm:hidden" aria-hidden />
               <span className="mt-auto flex items-center justify-between pt-2 max-sm:hidden">
                 <span className={cn("inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-line px-3 text-sm font-extrabold shadow-brut-sm", tint.solid)}>
-                  <Mic className="h-4 w-4" /> Bắt đầu nói
+                  <MessageCircle className="h-4 w-4" /> Nhắn với Miu
                 </span>
                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </span>

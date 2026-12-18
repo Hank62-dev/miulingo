@@ -51,6 +51,16 @@ export const sfx = {
   tick() {
     tone(1200, 0, 0.03, "square", 0.04);
   },
+  /** One ring of an outgoing call. */
+  ring() {
+    [0, 0.4].forEach((at) => {
+      tone(587, at, 0.3, "sine", 0.1);
+      tone(740, at, 0.3, "sine", 0.08);
+    });
+  },
+  hangUp() {
+    [480, 360].forEach((f, i) => tone(f, i * 0.16, 0.16, "sine", 0.12));
+  },
   win() {
     [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.25, "triangle", 0.16));
   },
