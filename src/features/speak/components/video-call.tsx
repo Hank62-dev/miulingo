@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Captions, CaptionsOff, Languages, Lightbulb, Loader2, Mic, MicOff, PhoneOff, RotateCcw, Video, VideoOff, X } from "lucide-react";
+import { Captions, CaptionsOff, Columns2, Languages, Lightbulb, Loader2, Mic, MicOff, PhoneOff, PictureInPicture2, RotateCcw, Video, VideoOff, X } from "lucide-react";
 import { Mascot } from "@/features/mascot/components/mascot";
 import type { FaceState } from "@/features/mascot/components/live-face";
 import type { MascotConfig } from "@/features/mascot/lib/mascot-data";
@@ -52,6 +52,13 @@ export function VideoCall({
       return true;
     }
   });
+  const [split, setSplit] = useState(() => {
+    try {
+      return localStorage.getItem("pl-call-split") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [hints, setHints] = useState<Hint[] | null>(null);
   const [hinting, setHinting] = useState(false);
   const live = phase === "live";
@@ -83,6 +90,12 @@ export function VideoCall({
     setCaptions(!captions);
     try {
       localStorage.setItem("pl-call-captions", captions ? "0" : "1");
+    } catch {}
+  }
+  function toggleSplit() {
+    setSplit(!split);
+    try {
+      localStorage.setItem("pl-call-split", split ? "0" : "1");
     } catch {}
   }
   async function hint() {
@@ -136,10 +149,16 @@ export function VideoCall({
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
     >
-      {/* Already there under the ringing screen, so the room has loaded by the time Miu picks up */}
-      <CallRoomScene />
-      {live ? (
-        <>
+      {/* Miu's side: the whole screen, or its half. Sized by its own box, so Miu fits either way. */}
+      <div
+        className={cn(
+          "absolute inset-0 overflow-hidden [container-type:size]",
+          live && split && "portrait:bottom-[44dvh] landscape:right-1/2",
+        )}
+      >
+        {/* Already there under the ringing screen, so the room has loaded by the time Miu picks up */}
+        <CallRoomScene />
+        {live && (
           <motion.div
             className="absolute inset-x-0 bottom-0 flex justify-center"
             initial={{ y: 120, opacity: 0 }}
@@ -147,7 +166,7 @@ export function VideoCall({
             transition={{ type: "spring", stiffness: 160, damping: 20 }}
           >
             {/* Close to the camera: the head fills the picture and the feet are out of it. */}
-            <div className="h-[min(92dvh,175vw)] translate-y-[24%]">
+            <div className={cn("h-[min(92cqh,175cqw)] translate-y-[24%]", split && "portrait:translate-y-[12%]")}>
               <motion.div
                 className="h-full origin-bottom"
                 animate={{ rotate: BODY[floor].rotate, y: BODY[floor].y }}
@@ -157,7 +176,11 @@ export function VideoCall({
               </motion.div>
             </div>
           </motion.div>
-        </>
+        )}
+        {live && split && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/75 to-transparent landscape:hidden" />}
+      </div>
+      {live ? (
+        split && <SelfView split stream={call.camera} level={call.micLevel} muted={call.muted} name={name} bounds={room} />
       ) : (
         <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(90%_70%_at_50%_35%,#8d3a68,#2a1830)]">
           <div className="-mt-24 flex flex-col items-center px-8 text-center">
@@ -184,7 +207,7 @@ export function VideoCall({
 
       {/* Keeps white text readable over a bright room */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/45 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/75 via-black/40 to-transparent" />
+      <div className={cn("pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black/75 via-black/40 to-transparent", live && split && "portrait:h-40")} />
 
       {live && (
         <>
@@ -192,14 +215,23 @@ export function VideoCall({
             <p className="font-display text-lg font-extrabold leading-tight">Miu</p>
             <p className="truncate text-sm font-semibold text-white/90">{title}</p>
             <p className="tabular text-sm font-bold">{status}</p>
+            <button
+              type="button"
+              onClick={toggleSplit}
+              aria-label={split ? "Thu nhỏ khung của bạn" : "Chia đôi màn hình"}
+              className="relative mt-2 inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/35 px-3 text-sm font-bold backdrop-blur-md transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:bg-black/50"
+            >
+              {split ? <PictureInPicture2 className="h-4 w-4" aria-hidden /> : <Columns2 className="h-4 w-4 portrait:rotate-90" aria-hidden />}
+              {split ? "Thu nhỏ" : "Chia đôi"}
+            </button>
           </div>
-          <SelfView stream={call.camera} level={call.micLevel} muted={call.muted} name={name} bounds={room} />
+          {!split && <SelfView stream={call.camera} level={call.micLevel} muted={call.muted} name={name} bounds={room} />}
         </>
       )}
 
       <div className="absolute inset-x-0 bottom-0 px-4 pb-[max(20px,env(safe-area-inset-bottom))]">
         {live && (
-          <div className="mx-auto mb-5 max-w-xl text-center">
+          <div className={cn("mx-auto mb-5 max-w-xl text-center", split && "portrait:absolute portrait:inset-x-4 portrait:bottom-[44dvh] portrait:mb-2")}>
             <AnimatePresence>
               {hints && hints.length > 0 && (
                 <motion.ul
@@ -322,19 +354,21 @@ function Round({ label, onClick, children, on, tone, disabled }: { label: string
   );
 }
 
-/** The learner's own picture: mirrored, can be dragged aside, and never sent anywhere. */
+/** The learner's own picture, mirrored and never sent anywhere. A small frame that can be dragged aside, or half of the screen. */
 function SelfView({
   stream,
   level,
   muted,
   name,
   bounds,
+  split = false,
 }: {
   stream: MediaStream | null;
   level: RefObject<number>;
   muted: boolean;
   name: string;
   bounds: RefObject<HTMLDivElement | null>;
+  split?: boolean;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const ring = useRef<HTMLDivElement>(null);
@@ -347,11 +381,37 @@ function SelfView({
     const tick = () => {
       raf = requestAnimationFrame(tick);
       shown += ((muted ? 0 : level.current) - shown) * 0.25;
-      if (ring.current) ring.current.style.boxShadow = `0 0 0 ${(2 + shown * 7).toFixed(1)}px rgb(255 122 168 / ${(0.35 + shown * 0.65).toFixed(2)})`;
+      if (ring.current) ring.current.style.boxShadow = `${split ? "inset " : ""}0 0 0 ${(2 + shown * 7).toFixed(1)}px rgb(255 122 168 / ${(0.35 + shown * 0.65).toFixed(2)})`;
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [level, muted]);
+  }, [level, muted, split]);
+  const picture = stream ? (
+    <video ref={video} autoPlay playsInline muted className="h-full w-full -scale-x-100 object-cover" />
+  ) : (
+    <div className="grid h-full place-items-center">
+      <span className={cn("grid place-items-center rounded-full bg-pink font-display font-extrabold", split ? "h-28 w-28 text-5xl" : "h-14 w-14 text-2xl")}>
+        {name.trim().charAt(0).toUpperCase() || "B"}
+      </span>
+    </div>
+  );
+  const micOff = muted && (
+    <span className={cn("absolute grid h-7 w-7 place-items-center rounded-full bg-black/60", split ? "right-4 top-4" : "bottom-2 left-2")}>
+      <MicOff className="h-4 w-4" />
+    </span>
+  );
+  if (split)
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="absolute bottom-0 right-0 overflow-hidden bg-[#43284a] portrait:left-0 portrait:h-[44dvh] landscape:left-1/2 landscape:top-0"
+      >
+        {picture}
+        <div ref={ring} className="pointer-events-none absolute inset-0" />
+        {micOff}
+      </motion.div>
+    );
   return (
     <motion.div
       drag
@@ -363,19 +423,9 @@ function SelfView({
       transition={{ delay: 0.25, type: "spring", stiffness: 300, damping: 26 }}
       className="absolute right-4 top-[max(16px,env(safe-area-inset-top))] z-10 cursor-grab touch-none active:cursor-grabbing"
     >
-      <div ref={ring} className="relative h-40 w-[112px] overflow-hidden rounded-3xl bg-[#43284a] sm:h-52 sm:w-[148px]">
-        {stream ? (
-          <video ref={video} autoPlay playsInline muted className="h-full w-full -scale-x-100 object-cover" />
-        ) : (
-          <div className="grid h-full place-items-center">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-pink font-display text-2xl font-extrabold">{name.trim().charAt(0).toUpperCase() || "B"}</span>
-          </div>
-        )}
-        {muted && (
-          <span className="absolute bottom-2 left-2 grid h-7 w-7 place-items-center rounded-full bg-black/60">
-            <MicOff className="h-4 w-4" />
-          </span>
-        )}
+      <div ref={ring} className="relative h-40 w-[112px] overflow-hidden rounded-3xl bg-[#43284a] portrait:sm:h-52 portrait:sm:w-[148px] landscape:h-[108px] landscape:w-36 landscape:lg:h-48 landscape:lg:w-64">
+        {picture}
+        {micOff}
       </div>
     </motion.div>
   );
