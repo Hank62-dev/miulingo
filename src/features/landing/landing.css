@@ -38,6 +38,61 @@
 .lp-ring { animation: lp-loop-ring calc(var(--beat) * 4) ease-out infinite; }
 .lp-drift { animation: lp-loop-drift calc(var(--beat) * 32) linear infinite; }
 .lp-belt { animation: lp-loop-drift calc(var(--beat) * 64) linear infinite; }
+/* The five acts of the word tour. Each runs 8 beats and hits on a beat; the resting style is the finished pose. */
+@keyframes lp-loop-flip {
+  0%, 37.5% { transform: rotateX(0deg); animation-timing-function: cubic-bezier(0.5, -0.4, 0.3, 1.5); }
+  50%, 87.5% { transform: rotateX(180deg); animation-timing-function: cubic-bezier(0.5, -0.4, 0.3, 1.5); }
+  100% { transform: rotateX(360deg); }
+}
+@keyframes lp-loop-crash {
+  0%, 6% { transform: translateX(var(--from)); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6); }
+  25% { transform: translateX(0) scale(0.86, 1.16); animation-timing-function: ease-out; }
+  31% { transform: scale(1.06, 0.94); }
+  37.5%, 88% { transform: none; animation-timing-function: cubic-bezier(0.6, 0, 1, 0.5); }
+  100% { transform: translateX(var(--from)); }
+}
+@keyframes lp-loop-burst {
+  0%, 24% { transform: scale(0) rotate(-40deg); }
+  31% { transform: scale(1.25) rotate(8deg); }
+  37.5%, 84% { transform: scale(1) rotate(0deg); }
+  90%, 100% { transform: scale(0) rotate(30deg); }
+}
+@keyframes lp-loop-scope {
+  0%, 10% { transform: translate(-0.9em, -1.06em); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  25%, 35% { transform: translate(0.9em, 1.06em); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  50% { transform: translate(0, 0) scale(1); }
+  53% { transform: scale(0.72); }
+  62.5%, 88% { transform: scale(1); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+  100% { transform: translate(-0.9em, -1.06em); }
+}
+@keyframes lp-loop-hit {
+  0%, 50% { opacity: 0.3; transform: none; }
+  53% { opacity: 1; transform: scale(1.22) rotate(-3deg); }
+  62.5%, 88% { opacity: 1; transform: none; }
+  100% { opacity: 0.3; }
+}
+@keyframes lp-loop-stray {
+  0%, 12.5% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  18.75% { transform: translate(0.5em, -0.7em) rotate(50deg); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  25% { transform: translate(1em, 0.9em) rotate(140deg); }
+  37.5%, 50% { transform: translate(1em, 0.9em) rotate(110deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  56.25% { transform: translate(0.5em, -0.8em) rotate(40deg); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  62.5% { transform: scale(1.12, 0.85); }
+  70%, 100% { transform: none; }
+}
+@keyframes lp-loop-key {
+  0% { opacity: 0.35; transform: none; box-shadow: 0 0.1em 0 0 #b81f55; }
+  4% { opacity: 1; transform: translateY(0.1em); box-shadow: 0 0 0 0 #b81f55; }
+  10%, 66% { opacity: 1; transform: none; box-shadow: 0 0.1em 0 0 #b81f55; }
+  70%, 100% { opacity: 0.35; transform: none; box-shadow: 0 0.1em 0 0 #b81f55; }
+}
+.lp-flip { animation: lp-loop-flip calc(var(--beat) * 8) infinite; }
+.lp-crash { animation: lp-loop-crash calc(var(--beat) * 8) infinite; }
+.lp-burst { animation: lp-loop-burst calc(var(--beat) * 8) infinite; }
+.lp-scope { animation: lp-loop-scope calc(var(--beat) * 8) infinite; }
+.lp-hit { animation: lp-loop-hit calc(var(--beat) * 8) infinite; }
+.lp-stray { animation: lp-loop-stray calc(var(--beat) * 8) infinite; }
+.lp-key { animation: lp-loop-key calc(var(--beat) * 8) infinite; box-shadow: 0 0.1em 0 0 #b81f55; }
 /* The off-beat: half a hop later. */
 .lp-off { animation-delay: calc(var(--beat) * -1); }
 
@@ -53,7 +108,7 @@
 .lp-land { animation: lp-land var(--beat) cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(var(--beat) * var(--at, 0)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp :is(.lp-hop, .lp-shadow, .lp-sway, .lp-bar, .lp-ring, .lp-drift, .lp-belt, .lp-enter, .lp-land) {
+  .lp :is(.lp-hop, .lp-shadow, .lp-sway, .lp-bar, .lp-ring, .lp-drift, .lp-belt, .lp-enter, .lp-land, .lp-flip, .lp-crash, .lp-burst, .lp-scope, .lp-hit, .lp-stray, .lp-key) {
     animation: none !important;
   }
 }

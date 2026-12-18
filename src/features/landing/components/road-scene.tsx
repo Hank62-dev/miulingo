@@ -11,7 +11,7 @@ import { StepTitle } from "./pulse";
 const STOPS = [
   { icon: PencilLine, title: "Làm bài kiểm tra ngắn", body: "Câu hỏi khó dễ tự chỉnh theo bạn, để biết mình đang ở đâu." },
   { icon: MapIcon, title: "Nhận lộ trình của riêng bạn", body: "Miu chọn bài theo mục tiêu và số phút bạn rảnh mỗi ngày." },
-  { icon: CalendarCheck, title: "Học một chút mỗi ngày", body: "Mở app là thấy hôm nay học gì. Lỡ một ngày thì bài tự dời sang hôm sau." },
+  { icon: CalendarCheck, title: "Học một chút mỗi ngày", body: "Từ vựng, ngữ pháp, nghe hay nói, mở app là thấy hôm nay học gì. Lỡ một ngày thì bài tự dời sang hôm sau." },
   { icon: Flag, title: "Cuối tuần nhìn lại", body: "Xem đã tiến bộ ra sao, rồi tuần sau được xếp lại cho vừa sức." },
 ];
 const STEP = 230;

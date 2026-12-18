@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ComicPage } from "@/features/landing/components/comic-page";
 import { HeroStage } from "@/features/landing/components/hero-stage";
 import { Performer, type Who } from "@/features/landing/components/performer";
 import { PlayScene } from "@/features/landing/components/play-scene";
@@ -7,6 +8,7 @@ import { Pulse, StepTitle, Wave } from "@/features/landing/components/pulse";
 import { RoadScene } from "@/features/landing/components/road-scene";
 import { SpeakScene } from "@/features/landing/components/speak-scene";
 import { WatchScene } from "@/features/landing/components/watch-scene";
+import { WordTour } from "@/features/landing/components/word-tour";
 import { Logo } from "@/features/shell/components/logo";
 import { ThemeButton } from "@/shared/components/theme-toggle";
 import "@/features/landing/landing.css";
@@ -75,12 +77,14 @@ export default function Landing() {
               ))}
           </ul>
         </div>
-        <Wave flip className="text-[var(--pink)]" />
+        <WordTour />
+        <Wave flip className="text-[#ff4d8d]" />
         <WatchScene />
         <Wave className="text-[var(--berry)]" />
         <SpeakScene />
         <Wave flip className="text-[var(--berry)]" />
         <RoadScene />
+        <ComicPage />
         <Wave className="text-[var(--pink)]" />
         <section className="overflow-hidden bg-pink px-5 pt-12 text-center text-white sm:pt-16">
           <StepTitle text="Vào nhịp cùng Miu nhé?" />
