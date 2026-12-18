@@ -535,6 +535,8 @@ export type Database = {
           code: string;
           created_at: string;
           activated_at: string | null;
+          expires_at: string;
+          renewed: boolean;
         }[];
       };
       review_content_draft: { Args: { p_id: string; p_status: string; p_ref?: string }; Returns: undefined };

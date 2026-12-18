@@ -14,6 +14,8 @@ export type ActivationRow = {
   code: string;
   created_at: string;
   activated_at: string | null;
+  expires_at: string;
+  renewed: boolean;
 };
 
 const when = (iso: string) => new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" });
@@ -80,6 +82,9 @@ export function ActivationPanel({ required, rows }: { required: boolean; rows: A
                   <p className="text-xs font-semibold text-muted">
                     Đăng ký {when(r.created_at)}
                     {!r.email_confirmed && ", chưa xác nhận email"}
+                  </p>
+                  <p className="text-xs font-bold text-ink-soft">
+                    {r.renewed && "Mã cũ đã hết hạn, đây là mã mới. "}Dùng được đến {when(r.expires_at)}
                   </p>
                 </div>
                 <CopyCode code={r.code} name={r.display_name ?? r.email ?? ""} />

@@ -12,7 +12,7 @@ export default async function AdminActivation() {
   if (error) throw new Error(`Không đọc được mã kích hoạt: ${error.message}`);
   return (
     <div className="space-y-6">
-      <AdminHeader title="Mã kích hoạt" description="Mỗi người đăng ký mới có một mã ngẫu nhiên 6 ký tự của riêng họ. Sao chép rồi gửi cho họ để mở tài khoản." />
+      <AdminHeader title="Mã kích hoạt" description="Mỗi người đăng ký mới có một mã ngẫu nhiên 6 ký tự của riêng họ. Sao chép rồi gửi cho họ để mở tài khoản. Mã chưa dùng sau 7 ngày sẽ tự đổi thành mã mới." />
       <ActivationPanel required={required.data === true} rows={codes.data ?? []} />
     </div>
   );

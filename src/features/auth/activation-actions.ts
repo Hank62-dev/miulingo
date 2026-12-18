@@ -18,6 +18,7 @@ export async function activateAccount(_: ActivateState, form: FormData): Promise
     return { error: "Chưa kiểm tra được mã, bạn thử lại nhé." };
   }
   if (data === "locked") return { error: "Bạn nhập sai quá 5 lần. Đợi 15 phút rồi thử lại nhé." };
+  if (data === "expired") return { error: "Mã này đã quá hạn 7 ngày. Bạn xin quản trị viên mã mới nhé." };
   if (data !== "ok") return { error: "Mã chưa đúng. Mã này chỉ dùng được cho đúng tài khoản của bạn." };
   revalidatePath("/", "layout");
   redirect("/home?welcome=1");
