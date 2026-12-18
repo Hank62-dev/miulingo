@@ -3,6 +3,7 @@ import { z } from "zod";
 import { spendAiTurn } from "@/features/plan/lib/quota";
 import type { TurnFeedback } from "@/features/speak/lib/scenarios";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
+import { missionsNote, occasion } from "@/features/speak/lib/scene";
 import { describeGeminiError, generateJson, hasGemini } from "@/shared/ai/gemini";
 import { createClient, getUser } from "@/shared/supabase/server";
 
@@ -77,15 +78,14 @@ export async function handleCallReview(request: NextRequest) {
   try {
     const r = Marks.parse(
       await generateJson<unknown>({
-        system: `You are a kind English coach. A Vietnamese learner (level: ${scenario.level}) has just finished a phone role-play: ${scenario.setting}
-Their missions, in Vietnamese: ${scenario.mission.map((m, i) => `${i}. ${m}`).join("; ")}.
+        system: `You are a kind English coach. A Vietnamese learner (level: ${scenario.level}) has just finished a phone call, ${occasion(scenario)}${missionsNote(scenario)}
 The call was written down by speech recognition, so ignore punctuation, capital letters, filler words, false starts and words that were clearly misheard.
 For every learner line with a number, return one entry in "lines" with that "n":
 - "score": 0–100 for grammar, vocabulary and naturalness. Be encouraging: understandable with small mistakes ≈ 70–85. A short answer that does its job is correct.
 - "corrections": up to 2 real mistakes copied from that line: the wrong part, ONE corrected phrase that replaces it word for word, and a short explanation in Vietnamese. [] if none.
 - "better": how a native speaker would naturally say it, or "" if it is already natural.
 - "tip_vi": one short tip in Vietnamese, or "" if there is nothing useful to add.
-"mission_done": indexes of the missions the learner completed during the call.`,
+"mission_done": ${scenario.mission.length ? "indexes of the missions the learner completed during the call" : "always []"}.`,
         contents: [{ role: "user", parts: [{ text: turns.map((t, i) => (t.role === "ai" ? `Partner: ${t.en}` : `Learner [${i}]: ${t.en}`)).join("\n") }] }],
         schema: SCHEMA,
         temperature: 0.3,

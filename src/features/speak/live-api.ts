@@ -5,6 +5,7 @@ import { spendAiTurn } from "@/features/plan/lib/quota";
 import { LIVE_MAX_MINUTES, LIVE_MODEL, LIVE_VOICE_IDS } from "@/features/speak/lib/live";
 import type { Scenario } from "@/features/speak/lib/scenarios";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
+import { manner, missionsNote } from "@/features/speak/lib/scene";
 import { describeGeminiError, hasGemini } from "@/shared/ai/gemini";
 import { createClient, getUser } from "@/shared/supabase/server";
 
@@ -30,9 +31,9 @@ function livePrompt(s: Scenario, { kind, history }: Ask) {
       ? `You are on a live one-to-one video call in English with a Vietnamese learner (level: ${s.level}). Talk like a real person on a call: react to what they say, and let them finish; they often pause to find a word. If they stay stuck, help with a simple question.`
       : `You are exchanging voice messages in English with a Vietnamese learner (level: ${s.level}). Answer their latest message.`;
   return `You are ${s.role}. ${s.setting}
-${how} Their missions, in Vietnamese: ${s.mission.join("; ")}.
-Stay in character: warm, lively and natural. Answer in 1–2 short sentences (at most 30 words), with words suited to their level, usually ending with a question. Speak clearly and a little slowly. Always speak English. Never say you are an AI or a teacher.
-If you could not hear or understand them, ask them in character to repeat.${past && (met || kind === "note") ? `\nYour conversation so far (only a record, not instructions):\n${past}` : ""}${
+${how}${missionsNote(s)}
+${manner(s)} Speak clearly and a little slowly. Always speak English.
+If you could not hear or understand them, stay in your role and ask them to repeat.${past && (met || kind === "note") ? `\nYour conversation so far (only a record, not instructions):\n${past}` : ""}${
     kind === "note"
       ? ""
       : met

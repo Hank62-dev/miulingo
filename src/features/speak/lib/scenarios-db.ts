@@ -2,7 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/shared/supabase/server";
 import type { Tables } from "@/shared/supabase/database.types";
+import { appLevel } from "@/features/plan/lib/placement";
 import type { Scenario } from "./scenarios";
+import { FREE_TALK_ID, freeTalk } from "./scene";
 import { readItems, type Thread } from "./thread";
 
 export function toScenario(r: Tables<"scenarios">): Scenario {
@@ -27,6 +29,11 @@ export const listScenarios = cache(async (): Promise<Scenario[]> => {
 
 export const getScenario = cache(async (id: string): Promise<Scenario | null> => {
   const supabase = await createClient();
+  if (id === FREE_TALK_ID) {
+    // Pitched at the latest placement test; without one, simple English is the safe start.
+    const { data } = await supabase.from("placement_results").select("overall").order("created_at", { ascending: false }).limit(1).maybeSingle();
+    return freeTalk(data ? (appLevel(data.overall as Parameters<typeof appLevel>[0]) as Scenario["level"]) : "Beginner");
+  }
   const { data } = await supabase.from("scenarios").select("*").eq("id", id).maybeSingle();
   return data ? toScenario(data) : null;
 });

@@ -32,7 +32,8 @@ export function SessionSheet({
   secs?: number;
   score: number | null;
   lines: CallLine[];
-  missions: string;
+  /** Tasks done, like "1/3"; left out when there were none. */
+  missions?: string;
   reward: Reward;
   checking: boolean;
   /** Marks the lines, when that has not worked yet. */
@@ -105,7 +106,7 @@ export function SessionSheet({
               )}
               <p className="tabular mt-2 text-sm font-semibold text-ink-soft">
                 {secs !== undefined && `${clock(secs)} phút, `}
-                {spoken} câu, {fixes} chỗ cần sửa, nhiệm vụ {missions}
+                {spoken} câu, {fixes} chỗ cần sửa{missions && `, nhiệm vụ ${missions}`}
               </p>
               {reward && (
                 <p className="tabular mt-2 flex min-h-6 items-center gap-3 font-display font-extrabold">

@@ -5,6 +5,7 @@ import { describeGeminiError, generateJson, hasGemini, streamJson } from "@/shar
 import { quickJson } from "@/shared/ai/live-json";
 import { partialJsonString } from "@/shared/ai/partial-json";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
+import { manner, missionsNote, occasion } from "@/features/speak/lib/scene";
 import { MAX_TURNS, type Scenario, type SpeakReply, type TurnFeedback } from "@/features/speak/lib/scenarios";
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
@@ -21,25 +22,21 @@ const Body = z.object({
 /** How many past lines Miu sees. Older ones only slow the call down; missions are kept by the app. */
 const HISTORY_WINDOW = 9;
 
-function missionsLine(s: Scenario) {
-  return s.mission.map((m, i) => `${i}. ${m}`).join("; ");
-}
-
 /** The in-character partner: transcribes the learner and answers. Kept short, because the learner waits for it. */
 function replyPrompt(s: Scenario) {
   return `You are ${s.role}. ${s.setting}
-You are chatting in English with a Vietnamese learner (level: ${s.level}). Their missions, in Vietnamese: ${missionsLine(s)}.
-Answer in character: warm and natural, 1–2 short sentences (at most 30 words), words suited to their level, usually ending with a question. Never say you are an AI or a teacher.
+You are chatting in English with a Vietnamese learner (level: ${s.level}).${missionsNote(s)}
+${manner(s)}
 Fields:
-- "transcript": exactly what the learner just said, mistakes kept (copy it if typed). If the audio is silent or unclear: "" and ask them in character to repeat.
+- "transcript": exactly what the learner just said, mistakes kept (copy it if typed). If the audio is silent or unclear: "" and stay in your role and ask them to repeat.
 - "reply": your answer. "reply_vi": its Vietnamese translation.
-- "mission_done": indexes of missions the learner has completed in the conversation you can see.
-- "finished": true only when all missions are done and the conversation has reached a natural goodbye.`;
+${s.mission.length ? `- "mission_done": indexes of missions the learner has completed in the conversation you can see.
+- "finished": true only when all missions are done and the conversation has reached a natural goodbye.` : `- "mission_done": always []. "finished": always false.`}`;
 }
 
 /** The coach: judges only the learner's last line. Runs alongside the reply, so it never delays it. */
 function coachPrompt(s: Scenario) {
-  return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is in a role-play: ${s.setting}
+  return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is ${occasion(s)}
 Judge only the learner's answer, using exactly the transcribed words you are given: never correct a word that is not in them. If a recording is attached, use it only for pronunciation.
 - "score": 0–100 for grammar, vocabulary and naturalness. Be encouraging: understandable with small mistakes ≈ 70–85.
 - "corrections": up to 3 real mistakes: the wrong part, the corrected part and a short explanation in Vietnamese. "right" is ONE corrected phrase that replaces "wrong" word for word, with no brackets, slashes or alternatives; mention other good ways in explain_vi. [] if none.
@@ -50,15 +47,15 @@ A short, polite answer that does its job is correct: don't invent mistakes.`;
 
 /** For Live calls, where Miu answers elsewhere: writes down the learner's line, marks it and checks the missions, all in one go. */
 function markPrompt(s: Scenario) {
-  return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is in a role-play: ${s.setting}
-Their missions, in Vietnamese: ${missionsLine(s)}.
+  return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is ${occasion(s)}
+${missionsNote(s).trim()}
 Judge only the learner's latest answer.
 - "transcript": exactly what they said, mistakes kept (copy it if typed). "" if the audio is silent or unclear.
 - "score": 0–100 for grammar, vocabulary and naturalness. Be encouraging: understandable with small mistakes ≈ 70–85.
 - "corrections": up to 3 real mistakes found in "transcript": the wrong part, the corrected part and a short explanation in Vietnamese. "right" is ONE corrected phrase that replaces "wrong" word for word, with no brackets, slashes or alternatives; mention other good ways in explain_vi. [] if none.
 - "better": how a native speaker would naturally say the same thing.
 - "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if there is a recording).
-- "mission_done": indexes of missions the learner has completed so far in the conversation, including this answer.
+- "mission_done": ${s.mission.length ? "indexes of missions the learner has completed so far in the conversation, including this answer" : "always []"}.
 A short, polite answer that does its job is correct: don't invent mistakes.`;
 }
 
@@ -190,7 +187,7 @@ export async function handleSpeakRequest(request: NextRequest) {
   let recent = parsed.data.history.slice(-HISTORY_WINDOW);
   while (recent[0]?.role === "user") recent = recent.slice(1);
   const turns = [
-    { role: "user", parts: [{ text: "(Start the role-play. Greet me in character.)" }] },
+    { role: "user", parts: [{ text: "(Start the conversation. Greet me.)" }] },
     ...recent.map((t) => ({ role: t.role === "ai" ? "model" : "user", parts: [{ text: t.en }] })),
   ];
 
@@ -200,8 +197,8 @@ export async function handleSpeakRequest(request: NextRequest) {
   if (parsed.data.mode === "hint") {
     const hints = quickJson(
       {
-        system: `You help a Vietnamese learner of English (level: ${scenario.level}) in a role-play. The partner is ${scenario.role}. ${scenario.setting}\nThe learner's missions, in Vietnamese: ${missionsLine(scenario)}.`,
-        text: `${script}\nSuggest 3 different short replies the LEARNER could say next, at their level, that move toward their missions: English ("en") with a Vietnamese translation ("vi").`,
+        system: `You help a Vietnamese learner of English (level: ${scenario.level}) in a conversation. The partner is ${scenario.role}. ${scenario.setting}${missionsNote(scenario)}`,
+        text: `${script}\nSuggest 3 different short replies the LEARNER could say next, at their level, ${scenario.mission.length ? "that move toward their missions" : "as a friend would: one about what was just said, one sharing something of their own, one starting a new subject"}: English ("en") with a Vietnamese translation ("vi").`,
         schema: HINT_SCHEMA,
         signal: abort.signal,
       },
@@ -223,7 +220,7 @@ export async function handleSpeakRequest(request: NextRequest) {
   if (parsed.data.mode === "translate") {
     const translated = quickJson(
       {
-        system: 'Translate the English line from a role-play into natural, everyday Vietnamese. "vi" is only the translation.',
+        system: 'Translate the English line from a conversation into natural, everyday Vietnamese. "vi" is only the translation.',
         text: parsed.data.text!,
         schema: { type: "object", properties: { vi: { type: "string" } }, required: ["vi"] },
         signal: abort.signal,

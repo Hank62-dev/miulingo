@@ -405,7 +405,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
   }
 
   async function clearAll() {
-    if (!(await confirm({ title: "Xóa đoạn chat này?", description: "Tin nhắn, cuộc gọi và nhiệm vụ của tình huống này sẽ bắt đầu lại từ đầu. Điểm và Sổ lỗi sai vẫn giữ.", confirmLabel: "Xóa", tone: "danger" })))
+    if (!(await confirm({ title: "Xóa đoạn chat này?", description: "Tin nhắn và cuộc gọi ở đây sẽ mất, bạn và Miu bắt đầu lại từ đầu. Điểm và Sổ lỗi sai vẫn giữ.", confirmLabel: "Xóa", tone: "danger" })))
       return;
     run.current++;
     quiet();
@@ -431,7 +431,8 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
   const canRedo = !answering && note.recording === "off" && lastMine === items.length - 2 && lastMsg?.kind === "msg" && Boolean(lastMsg.voice) && !lastMsg.checking;
   const problem = error ?? note.problem;
   const sheetCall = sheet?.kind === "call" ? items.find((i): i is CallItem => i.kind === "call" && i.id === sheet.id) : undefined;
-  const missions = `${missionDone.length}/${scenario.mission.length}`;
+  const hasMissions = scenario.mission.length > 0;
+  const missions = hasMissions ? `${missionDone.length}/${scenario.mission.length}` : undefined;
   const closeSheet = useCallback(() => setSheet(null), []);
 
   return (
@@ -453,9 +454,9 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
               </span>
               <h1 className="truncate text-sm font-semibold text-ink-soft">{scenario.title}</h1>
             </span>
-            <span className={cn("tabular flex shrink-0 items-center gap-1 text-sm font-extrabold", allDone ? "text-success" : "text-ink-soft")}>
+            {hasMissions && <span className={cn("tabular flex shrink-0 items-center gap-1 text-sm font-extrabold", allDone ? "text-success" : "text-ink-soft")}>
               <Flag className="h-4 w-4" aria-hidden /> {missions} <span className="max-sm:sr-only">nhiệm vụ</span>
-            </span>
+            </span>}
           </button>
           <motion.button
             type="button"
@@ -474,7 +475,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
           {panel && (
             <motion.div id="chat-info" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: "easeOut" }} className="overflow-hidden">
               <div className="space-y-4 pb-3 pt-3">
-                <div>
+                {hasMissions && <div>
                   <p className="mb-1.5 flex items-center gap-2 text-sm font-extrabold">
                     Nhiệm vụ <LevelBadge level={scenario.level} />
                   </p>
@@ -491,7 +492,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
                       );
                     })}
                   </ul>
-                </div>
+                </div>}
                 <fieldset>
                   <legend className="mb-1.5 text-sm font-extrabold">Giọng của Miu</legend>
                   <div className="grid grid-cols-4 gap-1.5">
