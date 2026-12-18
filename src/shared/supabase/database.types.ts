@@ -245,6 +245,11 @@ export type Database = {
           sort_order?: number;
         }
       >;
+      speak_threads: Table<
+        { user_id: string; scenario_id: string; items: Json; mission_done: number[]; updated_at: string },
+        { user_id: string; scenario_id: string; items?: Json; mission_done?: number[]; updated_at?: string },
+        [FK<"speak_threads_user_id_fkey", "user_id", "profiles">]
+      >;
       speaking_mistakes: Table<
         {
           created_at: string;

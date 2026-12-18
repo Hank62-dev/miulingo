@@ -4,6 +4,27 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
+import { ThreadInput } from "@/features/speak/lib/thread";
+
+/** Keeps the conversation of one scenario, so it can be picked up another day. */
+export async function saveThread(input: z.input<typeof ThreadInput>) {
+  const parsed = ThreadInput.safeParse(input);
+  const user = await getUser();
+  if (!parsed.success || !user) return { ok: false as const };
+  const { scenarioId, items, missionDone } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.from("speak_threads").upsert({
+    user_id: user.id,
+    scenario_id: scenarioId,
+    items: items as never,
+    mission_done: missionDone,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) console.error("[speak] thread not saved", error.message);
+  // The browser keeps visited pages for a moment; without this, coming back would show the older thread.
+  revalidatePath(`/speak/${scenarioId}`);
+  return { ok: !error };
+}
 
 const Turn = z.object({
   role: z.enum(["ai", "user"]),
