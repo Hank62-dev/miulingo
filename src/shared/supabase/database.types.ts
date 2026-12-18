@@ -245,6 +245,11 @@ export type Database = {
           sort_order?: number;
         }
       >;
+      learner_memory: Table<
+        { user_id: string; enabled: boolean; notes: Json; updated_at: string },
+        { user_id: string; enabled?: boolean; notes?: Json; updated_at?: string },
+        [FK<"learner_memory_user_id_fkey", "user_id", "profiles">]
+      >;
       speak_threads: Table<
         { user_id: string; scenario_id: string; items: Json; mission_done: number[]; updated_at: string },
         { user_id: string; scenario_id: string; items?: Json; mission_done?: number[]; updated_at?: string },

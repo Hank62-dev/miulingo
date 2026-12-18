@@ -3,7 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/shared/supabase/server";
 import { getUserStats, lastDaysVN } from "@/features/profile/lib/user-stats";
 import { levelProgress, rankForLevel } from "@/features/progress/lib/level";
-import { Award, BookOpen, Clapperboard, Flame, NotebookPen, Shirt, Zap } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Brain, Clapperboard, Flame, NotebookPen, Shirt, Zap } from "lucide-react";
 import { PageHero } from "@/features/shell/components/page-hero";
 import { RankIcon } from "@/shared/ui/icons";
 import { ProgressBar } from "@/shared/ui/progress-bar";
@@ -121,6 +121,14 @@ export default async function ProfilePage() {
         <div className="min-w-0 space-y-6">
           <SettingsForm displayName={stats.displayName} dailyGoal={stats.dailyGoalXp} />
           <VoicePicker />
+          <Link href="/profile/miu-nho" className="card flex items-center gap-4 p-6">
+            <Brain className="h-7 w-7 shrink-0 text-pink" aria-hidden />
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-xl font-extrabold">Miu nhớ gì về bạn</span>
+              <span className="block text-sm font-semibold text-ink-soft">Xem, thêm, xóa hoặc tắt những điều Miu nhớ.</span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-ink-soft" aria-hidden />
+          </Link>
         </div>
         <section className="card p-6">
           <h2 className="font-display text-xl font-extrabold">Luyện nói gần đây</h2>

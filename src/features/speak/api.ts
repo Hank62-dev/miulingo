@@ -4,8 +4,11 @@ import { createClient, getUser } from "@/shared/supabase/server";
 import { describeGeminiError, generateJson, hasGemini, streamJson } from "@/shared/ai/gemini";
 import { quickJson } from "@/shared/ai/live-json";
 import { partialJsonString } from "@/shared/ai/partial-json";
+import { coachNote, friendNote, hintNote, roleNote, type Learner } from "@/features/memory/lib/learner";
+import { getLearner, remember } from "@/features/memory/lib/learner-db";
+import { Remember, REMEMBER_SCHEMA, rememberTask } from "@/features/memory/lib/notes";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
-import { manner, missionsNote, occasion } from "@/features/speak/lib/scene";
+import { isFreeTalk, manner, missionsNote, occasion } from "@/features/speak/lib/scene";
 import { MAX_TURNS, type Scenario, type SpeakReply, type TurnFeedback } from "@/features/speak/lib/scenarios";
 
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
@@ -23,10 +26,10 @@ const Body = z.object({
 const HISTORY_WINDOW = 9;
 
 /** The in-character partner: transcribes the learner and answers. Kept short, because the learner waits for it. */
-function replyPrompt(s: Scenario) {
+function replyPrompt(s: Scenario, l: Learner | null) {
   return `You are ${s.role}. ${s.setting}
 You are chatting in English with a Vietnamese learner (level: ${s.level}).${missionsNote(s)}
-${manner(s)}
+${manner(s)}${isFreeTalk(s) ? friendNote(l) : roleNote(l)}
 Fields:
 - "transcript": exactly what the learner just said, mistakes kept (copy it if typed). If the audio is silent or unclear: "" and stay in your role and ask them to repeat.
 - "reply": your answer. "reply_vi": its Vietnamese translation.
@@ -34,19 +37,27 @@ ${s.mission.length ? `- "mission_done": indexes of missions the learner has comp
 - "finished": true only when all missions are done and the conversation has reached a natural goodbye.` : `- "mission_done": always []. "finished": always false.`}`;
 }
 
+/** Only free talk is remembered: in a role the learner plays a part, and what they say may not be true of them. */
+function keeps(s: Scenario, l: Learner | null): l is Learner {
+  return isFreeTalk(s) && l !== null;
+}
+/** The schema with a place for things to remember, when they are wanted. */
+const withRemember = (schema: { type: string; properties: object; required: string[] }, on: boolean) =>
+  on ? { ...schema, properties: { ...schema.properties, remember: REMEMBER_SCHEMA }, required: [...schema.required, "remember"] } : schema;
+
 /** The coach: judges only the learner's last line. Runs alongside the reply, so it never delays it. */
-function coachPrompt(s: Scenario) {
+function coachPrompt(s: Scenario, l: Learner | null) {
   return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is ${occasion(s)}
 Judge only the learner's answer, using exactly the transcribed words you are given: never correct a word that is not in them. If a recording is attached, use it only for pronunciation.
 - "score": 0–100 for grammar, vocabulary and naturalness. Be encouraging: understandable with small mistakes ≈ 70–85.
 - "corrections": up to 3 real mistakes: the wrong part, the corrected part and a short explanation in Vietnamese. "right" is ONE corrected phrase that replaces "wrong" word for word, with no brackets, slashes or alternatives; mention other good ways in explain_vi. [] if none.
 - "better": how a native speaker would naturally say the same thing.
 - "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if there is a recording).
-A short, polite answer that does its job is correct: don't invent mistakes.`;
+${keeps(s, l) ? `${rememberTask(l.notes, l.today, "this answer")}\n` : ""}A short, polite answer that does its job is correct: don't invent mistakes.${coachNote(l)}`;
 }
 
 /** For Live calls, where Miu answers elsewhere: writes down the learner's line, marks it and checks the missions, all in one go. */
-function markPrompt(s: Scenario) {
+function markPrompt(s: Scenario, l: Learner | null) {
   return `You are a kind English coach. A Vietnamese learner (level: ${s.level}) is ${occasion(s)}
 ${missionsNote(s).trim()}
 Judge only the learner's latest answer.
@@ -56,7 +67,7 @@ Judge only the learner's latest answer.
 - "better": how a native speaker would naturally say the same thing.
 - "tip_vi": one short, friendly tip in Vietnamese (about pronunciation if there is a recording).
 - "mission_done": ${s.mission.length ? "indexes of missions the learner has completed so far in the conversation, including this answer" : "always []"}.
-A short, polite answer that does its job is correct: don't invent mistakes.`;
+${keeps(s, l) ? `${rememberTask(l.notes, l.today, "this answer")}\n` : ""}A short, polite answer that does its job is correct: don't invent mistakes.${coachNote(l)}`;
 }
 
 // Field order matters: transcript and reply come first, so they can be used while the rest is written.
@@ -108,8 +119,11 @@ const Marks = z.object({
   better: z.string().default(""),
   tip_vi: z.string().default(""),
   mission_done: z.array(z.number().int()).default([]),
+  remember: Remember,
 });
 const Hints = z.object({ hints: z.array(z.object({ en: z.string(), vi: z.string() })).min(1) });
+
+type Marked = TurnFeedback & { remember?: unknown };
 
 const HINT_SCHEMA = {
   type: "object",
@@ -147,7 +161,7 @@ export async function handleSpeakRequest(request: NextRequest) {
     history,
     text: form.get("text") || undefined,
   });
-  const scenario = parsed.success ? await getScenario(parsed.data.scenarioId) : null;
+  const [scenario, learner] = parsed.success ? await Promise.all([getScenario(parsed.data.scenarioId), getLearner()]) : [null, null];
   if (!parsed.success || !scenario) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
 
   const audio = form.get("audio");
@@ -197,7 +211,7 @@ export async function handleSpeakRequest(request: NextRequest) {
   if (parsed.data.mode === "hint") {
     const hints = quickJson(
       {
-        system: `You help a Vietnamese learner of English (level: ${scenario.level}) in a conversation. The partner is ${scenario.role}. ${scenario.setting}${missionsNote(scenario)}`,
+        system: `You help a Vietnamese learner of English (level: ${scenario.level}) in a conversation. The partner is ${scenario.role}. ${scenario.setting}${missionsNote(scenario)}${hintNote(learner)}`,
         text: `${script}\nSuggest 3 different short replies the LEARNER could say next, at their level, ${scenario.mission.length ? "that move toward their missions" : "as a friend would: one about what was just said, one sharing something of their own, one starting a new subject"}: English ("en") with a Vietnamese translation ("vi").`,
         schema: HINT_SCHEMA,
         signal: abort.signal,
@@ -242,10 +256,10 @@ export async function handleSpeakRequest(request: NextRequest) {
     const wav = hasAudio ? Buffer.from(await audio.arrayBuffer()) : undefined;
     const marks = quickJson(
       {
-        system: markPrompt(scenario),
+        system: markPrompt(scenario, learner),
         text: `${script}\n${wav ? "The learner's latest answer is the recording." : `The learner's latest answer, typed: "${parsed.data.text}"`}`,
         wav,
-        schema: MARK_SCHEMA,
+        schema: withRemember(MARK_SCHEMA, keeps(scenario, learner)),
         signal: abort.signal,
       },
       (raw) => Marks.parse(raw),
@@ -254,11 +268,13 @@ export async function handleSpeakRequest(request: NextRequest) {
     const { left, response } = await quotaFailure();
     if (response) return response;
     try {
-      const { transcript, mission_done, ...f } = await marks;
+      const { transcript, mission_done, remember: found, ...f } = await marks;
+      const remembered = keeps(scenario, learner) && transcript.trim() ? await remember(found.slice(0, 2), learner.notes) : [];
       console.info(`[speak] mark ${hasAudio ? `audio ${Math.round(audio.size / 1024)}KB` : "text"} ${ms()}ms`);
       return NextResponse.json({
         transcript: transcript.trim(),
         feedback: { ...f, score: Math.max(0, Math.min(100, Math.round(f.score))), corrections: f.corrections.slice(0, 3) },
+        remembered,
         mission_done: mission_done.filter((i) => i >= 0 && i < scenario.mission.length),
         left,
       });
@@ -290,13 +306,13 @@ export async function handleSpeakRequest(request: NextRequest) {
   // Letting it transcribe the audio on its own made it sometimes hear something else and
   // "correct" words the learner never said.
   const coach = new AbortController();
-  let feedback: Promise<TurnFeedback> | null = null;
+  let feedback: Promise<Marked> | null = null;
   const startCoach = (transcript: string) => {
     if (feedback || !transcript.trim()) return;
     timings.push(`coach from ${ms()}ms`);
     const words = `The partner said: "${recent.at(-1)?.en ?? scenario.opening.en}"\nThe learner answered, as transcribed: "${transcript.trim()}"`;
-    feedback = generateJson<TurnFeedback>({
-      system: coachPrompt(scenario),
+    feedback = generateJson<Marked>({
+      system: coachPrompt(scenario, learner),
       contents: [
         {
           role: "user",
@@ -305,7 +321,7 @@ export async function handleSpeakRequest(request: NextRequest) {
             : [{ text: words }],
         },
       ],
-      schema: FEEDBACK_SCHEMA,
+      schema: withRemember(FEEDBACK_SCHEMA, keeps(scenario, learner)),
       temperature: 0.3,
       // Marks normally take under 2s; past that another model joins in rather than waiting in line.
       hedgeAfterMs: 2_500,
@@ -317,7 +333,7 @@ export async function handleSpeakRequest(request: NextRequest) {
 
   let said = false;
   const reply = streamJson<Omit<SpeakReply, "feedback">>({
-    system: replyPrompt(scenario),
+    system: replyPrompt(scenario, learner),
     contents,
     schema: REPLY_SCHEMA,
     temperature: 0.7,
@@ -358,11 +374,15 @@ export async function handleSpeakRequest(request: NextRequest) {
           coach.abort();
         } else {
           try {
-            const f = await (feedback as Promise<TurnFeedback>);
+            const { remember: found, ...f } = await (feedback as Promise<Marked>);
             timings.push(`feedback ${ms()}ms`);
             f.score = Math.max(0, Math.min(100, Math.round(f.score)));
             f.corrections = f.corrections.slice(0, 3);
             emit({ t: "feedback", feedback: f });
+            if (keeps(scenario, learner)) {
+              const notes = await remember(Remember.parse(found).slice(0, 2), learner.notes);
+              if (notes.length) emit({ t: "remembered", notes });
+            }
           } catch (e) {
             console.error("[speak] feedback error", e);
             emit({ t: "feedback_error" });
