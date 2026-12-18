@@ -85,7 +85,7 @@ export function SpeakHero({ children }: HeroProps) {
           Luyện nói <span className="text-[#22b07d]">cùng Miu</span>
         </>
       }
-      subtitle="Chọn một tình huống, bấm micro và nói tiếng Anh. Miu đóng vai, trả lời bằng giọng nói và sửa lỗi ngay sau mỗi câu."
+      subtitle="Nhắn tin, gửi tin thoại hay gọi video với Miu bằng tiếng Anh. Tám chuyện tự do hoặc nhập vai theo tình huống, Miu sửa lỗi cho bạn."
       mascot="talking"
       mascotMessage="Let's talk!"
     >

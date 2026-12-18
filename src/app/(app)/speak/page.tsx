@@ -5,7 +5,10 @@ import { ArrowRight, BookX, Drama, MessageCircle, Trophy } from "lucide-react";
 import { ScenarioIcon } from "@/shared/ui/icons";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { hasGemini } from "@/shared/ai/gemini";
-import { listScenarios } from "@/features/speak/lib/scenarios-db";
+import { FreeTalkCard } from "@/features/speak/components/free-talk-card";
+import { FREE_TALK_ID } from "@/features/speak/lib/scene";
+import { linesOf } from "@/features/speak/lib/thread";
+import { getScenario, getThread, listScenarios } from "@/features/speak/lib/scenarios-db";
 import { LevelBadge } from "@/shared/ui/badge";
 import { HeroPill } from "@/features/shell/components/page-hero";
 import { tintAt } from "@/shared/lib/tints";
@@ -17,7 +20,7 @@ export const metadata: Metadata = { title: "Luyện nói AI" };
 export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
   const [user, supabase, sp] = await Promise.all([getUser(), createClient(), searchParams]);
   const level = levelFromParam(sp["cap-do"]);
-  const [{ data: sessions }, SCENARIOS, { count: mistakesLeft }] = await Promise.all([
+  const [{ data: sessions }, SCENARIOS, { count: mistakesLeft }, friend, { items }] = await Promise.all([
     supabase
       .from("ai_sessions")
       .select("scenario_id, overall_score, created_at")
@@ -26,12 +29,15 @@ export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
       .limit(200),
     listScenarios(),
     supabase.from("speaking_mistakes").select("id", { count: "exact", head: true }).eq("user_id", user!.id).eq("mastered", false),
+    getScenario(FREE_TALK_ID),
+    getThread(FREE_TALK_ID),
   ]);
+  const lastLine = linesOf(items).at(-1);
 
   const counts: Record<string, number> = {};
   for (const s of SCENARIOS) if (s.level) counts[s.level] = (counts[s.level] ?? 0) + 1;
   const best = new Map<string, number>();
-  for (const s of sessions ?? []) best.set(s.scenario_id, Math.max(best.get(s.scenario_id) ?? 0, s.overall_score ?? 0));
+  for (const s of sessions ?? []) if (s.scenario_id !== FREE_TALK_ID) best.set(s.scenario_id, Math.max(best.get(s.scenario_id) ?? 0, s.overall_score ?? 0));
 
   return (
     <div className="space-y-8">
@@ -54,6 +60,8 @@ export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
           </p>
         )}
       </SpeakHero>
+
+      {friend && <FreeTalkCard title={friend.title} line={lastLine ?? { role: "ai", en: friend.opening.en }} talked={items.some((i) => i.kind === "call" || (i.kind === "msg" && i.role === "user"))} />}
 
       <div className="space-y-3">
         <h2 className="font-display text-xl font-extrabold">Chọn tình huống</h2>

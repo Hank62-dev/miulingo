@@ -48,7 +48,7 @@ và một lộ trình học AI xếp riêng cho từng ngày.
 | 🃏 **5 trò chơi từ vựng** | Smart Flashcard ôn theo SM-2, Ghép cặp Siêu tốc, Bắn tỉa Âm thanh, Vua Điền khuyết và Nghe chép chính tả. Có ôn tập theo lịch và sổ tay từ. |
 | 📖 **Bài học** | Bài ngữ pháp và mẫu câu ngắn, học xong tự đánh dấu trong lộ trình. |
 | 🎬 **Xem & nghe** | Hội thoại và video YouTube có phụ đề Anh–Việt chạy theo từng câu. Lọc theo loại rồi theo cấp độ, bấm vào từ để tra nghĩa, chép chính tả từng đoạn, tự thêm video kèm phụ đề. |
-| 🎙️ **Luyện nói với AI** | Mỗi tình huống là một đoạn chat với Miu: nhắn chữ, gửi tin thoại, hoặc gọi video 1-1 và nói chuyện tự nhiên, không cần bấm nút. AI chấm điểm, sửa lỗi và gợi ý cách nói hay hơn. Lỗi sai gom vào sổ riêng để luyện lại. |
+| 🎙️ **Luyện nói với AI** | Tám chuyện tự do hoặc nhập vai theo tình huống, mỗi thứ là một đoạn chat với Miu: nhắn chữ, gửi tin thoại, hoặc gọi video 1-1 và nói chuyện tự nhiên, không cần bấm nút. AI chấm điểm, sửa lỗi và gợi ý cách nói hay hơn. Lỗi sai gom vào sổ riêng để luyện lại. |
 | 🔥 **Động lực mỗi ngày** | XP, xu, chuỗi ngày học, nhiệm vụ ngày, bảng xếp hạng 7 ngày và lịch hoạt động 12 tuần. |
 | 🎀 **Miu của riêng bạn** | Dùng xu mua phụ kiện và bộ lông cho Miu. Nhiều theme (theme nào cũng có màu hồng), sáng/tối, trang trí theo mùa. |
 | 🛠️ **Trang quản trị** | Soạn bộ từ, bài học, video và tình huống nói, có AI soạn nháp. Nhập dữ liệu hàng loạt và xem nhật ký thao tác. |
