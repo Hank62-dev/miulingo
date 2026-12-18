@@ -82,8 +82,9 @@ export default function Landing() {
         <WatchScene />
         <Wave className="text-[var(--berry)]" />
         <SpeakScene />
-        <Wave flip className="text-[var(--berry)]" />
+        <Wave flip className="bg-[#b9efd8] text-[var(--berry)]" />
         <RoadScene />
+        <Wave flip className="text-[#b9efd8]" />
         <ComicPage />
         <Wave className="text-[var(--pink)]" />
         <section className="overflow-hidden bg-pink px-5 pt-12 text-center text-white sm:pt-16">

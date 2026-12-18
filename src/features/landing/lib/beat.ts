@@ -17,22 +17,24 @@ export function lockToBeat(animations: Animation[]) {
   }
 }
 
-/** Counts bars of `beats` beats on the same clock as the CSS loops. Stands still when not active. */
-export function useBar(beats: number, active: boolean) {
+/** Counts bars of `beats` beats on the same clock as the CSS loops. Stands still when not active.
+ * `fromStart` counts from the bar it became active in, so a little play opens on its first line. */
+export function useBar(beats: number, active: boolean, fromStart = false) {
   const [bar, setBar] = useState(0);
   const still = useReducedMotion();
   useEffect(() => {
     if (!active || still) return;
     const len = BEAT_MS * beats;
+    const first = fromStart ? Math.floor(performance.now() / len) : 0;
     let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
       // A few ms of slack, as timers may fire just before the boundary they aim for.
       const now = performance.now() + 8;
-      setBar(Math.floor(now / len));
+      setBar(Math.floor(now / len) - first);
       timer = setTimeout(tick, len - (now % len) + 8);
     };
     timer = setTimeout(tick, len - (performance.now() % len));
     return () => clearTimeout(timer);
-  }, [beats, active, still]);
+  }, [beats, active, still, fromStart]);
   return bar;
 }

@@ -86,6 +86,13 @@
   10%, 66% { opacity: 1; transform: none; box-shadow: 0 0.1em 0 0 #b81f55; }
   70%, 100% { opacity: 0.35; transform: none; box-shadow: 0 0.1em 0 0 #b81f55; }
 }
+/* A phone buzzing in short bursts, two a bar. */
+@keyframes lp-loop-ringing {
+  0%, 50%, 100% { transform: none; }
+  8%, 24%, 40% { transform: rotate(-2.5deg) translateX(-3px); }
+  16%, 32% { transform: rotate(2.5deg) translateX(3px); }
+}
+.lp-ringing { animation: lp-loop-ringing var(--beat) linear infinite; }
 .lp-flip { animation: lp-loop-flip calc(var(--beat) * 8) infinite; }
 .lp-crash { animation: lp-loop-crash calc(var(--beat) * 8) infinite; }
 .lp-burst { animation: lp-loop-burst calc(var(--beat) * 8) infinite; }
@@ -108,7 +115,7 @@
 .lp-land { animation: lp-land var(--beat) cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: calc(var(--beat) * var(--at, 0)); }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp :is(.lp-hop, .lp-shadow, .lp-sway, .lp-bar, .lp-ring, .lp-drift, .lp-belt, .lp-enter, .lp-land, .lp-flip, .lp-crash, .lp-burst, .lp-scope, .lp-hit, .lp-stray, .lp-key) {
+  .lp :is(.lp-hop, .lp-shadow, .lp-sway, .lp-bar, .lp-ring, .lp-drift, .lp-belt, .lp-enter, .lp-land, .lp-flip, .lp-crash, .lp-burst, .lp-scope, .lp-hit, .lp-stray, .lp-key, .lp-ringing) {
     animation: none !important;
   }
 }
