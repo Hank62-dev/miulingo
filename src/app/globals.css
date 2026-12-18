@@ -39,15 +39,17 @@
 }
 
 .dark {
-  --bg: #111111;
-  --surface: #1a1a1a;
-  --surface-2: #2a1520;
-  --ink: #f5f5f5;
-  --ink-soft: #c9c9c9;
-  --muted: #8f8f8f;
-  --line: #2f2a2d;
-  --pink-soft: #3d1a2a;
-  --pink-faint: #241119;
+  /* Plum night: one hue from page to card, lit by a single soft glow from above. */
+  --bg: #150d19;
+  --surface: #211626;
+  --surface-2: #2e1c34;
+  --ink: #faf3f8;
+  --ink-soft: #d3c5d2;
+  --muted: #a08fa3;
+  --line: #3a2940;
+  --pink-soft: #4a1d39;
+  --pink-faint: #2b1628;
+  --skin-bg: radial-gradient(120% 95% at 50% -15%, #54205a 0, #2c1433 45%, transparent 80%), radial-gradient(80% 45% at 50% 112%, #3a1840 0, transparent 70%);
   --success-soft: #0c3326;
   --danger-soft: #3d1420;
   --gold-soft: #3a2a0a;
@@ -237,9 +239,9 @@ html[data-season="christmas"] {
   --season-card: linear-gradient(135deg, #ffe3e8, #fff6f7 45%, #e3f7ea);
 }
 html.dark[data-season="christmas"] {
-  --season-bg: radial-gradient(circle at 8% 0%, #1b2c45 0, transparent 40%), radial-gradient(circle at 92% 8%, #3a1a24 0, transparent 34%),
-    radial-gradient(circle at 50% 120%, #15302a 0, transparent 45%);
-  --season-card: linear-gradient(135deg, #3a1a24, #23202a 45%, #15302a);
+  /* By night the snow carries the season; the dark skin keeps its own glow. */
+  --season-bg: linear-gradient(transparent, transparent);
+  --season-card: linear-gradient(135deg, #4a1d39, #2e1c34 55%, #3a2050);
 }
 html[data-season="tet"] {
   --season-bg: radial-gradient(circle at 6% 0%, #fff1b8 0, transparent 36%), radial-gradient(circle at 94% 6%, #ffd6d6 0, transparent 34%),
@@ -486,11 +488,12 @@ nav [data-nav-pending] {
   color-scheme: light;
 }
 [data-skin="night"] {
-  --bg: #111111; --surface: #1a1a1a; --surface-2: #2a1520;
-  --ink: #f5f5f5; --ink-soft: #c9c9c9; --muted: #8f8f8f; --line: #2f2a2d;
-  --pink: #ff4d8d; --pink-text: var(--pink); --pink-strong: #e8306f; --pink-soft: #3d1a2a; --pink-faint: #241119;
+  --bg: #150d19; --surface: #211626; --surface-2: #2e1c34;
+  --ink: #faf3f8; --ink-soft: #d3c5d2; --muted: #a08fa3; --line: #3a2940;
+  --pink: #ff4d8d; --pink-text: var(--pink); --pink-strong: #e8306f; --pink-soft: #4a1d39; --pink-faint: #2b1628;
   --success-soft: #0c3326; --danger-soft: #3d1420; --gold-soft: #3a2a0a;
-  --shadow: rgb(255 77 141 / 0.35); --skin-bg: none;
+  --shadow: rgb(255 77 141 / 0.35);
+  --skin-bg: radial-gradient(120% 95% at 50% -15%, #54205a 0, #2c1433 45%, transparent 80%), radial-gradient(80% 45% at 50% 112%, #3a1840 0, transparent 70%);
   color-scheme: dark;
 }
 [data-skin="cotton"] {

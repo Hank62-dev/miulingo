@@ -16,7 +16,7 @@ const LINES: { who: "bunny" | "penguin"; vi: string; words: Word[] }[] = [
   {
     who: "bunny",
     vi: "Cho mình một ly cà phê đá nhé?",
-    words: [["Could", "có thể"], ["I", "mình, tôi"], ["have", "có, dùng"], ["a", "một"], ["iced", "có đá"], ["coffee,", "cà phê"], ["please?", "làm ơn"]],
+    words: [["Could", "có thể"], ["I", "mình, tôi"], ["have", "có, dùng"], ["an", "một"], ["iced", "có đá"], ["coffee,", "cà phê"], ["please?", "làm ơn"]],
   },
   {
     who: "penguin",

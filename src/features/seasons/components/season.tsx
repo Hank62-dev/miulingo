@@ -91,9 +91,9 @@ function Particle({ kind, i }: { kind: Season["particle"]; i: number }) {
   switch (kind) {
     case "snow":
       return alt ? (
-        <Snowflake className="h-full w-full text-[#8cc6ff] drop-shadow-[0_0_2px_#fff]" strokeWidth={2.4} />
+        <Snowflake className="h-full w-full text-[#8cc6ff] drop-shadow-[0_0_2px_#fff] dark:text-[#ffd9e8] dark:opacity-80 dark:drop-shadow-none" strokeWidth={2.4} />
       ) : (
-        <span className="block h-1/2 w-1/2 rounded-full bg-white shadow-[0_0_0_1.5px_#bcdcff]" />
+        <span className="block h-1/2 w-1/2 rounded-full bg-white shadow-[0_0_0_1.5px_#bcdcff] dark:opacity-70 dark:shadow-none" />
       );
     case "heart":
       return <Heart className={cn("h-full w-full", alt ? "fill-[#ff4d6d] text-[#ff4d6d]" : "fill-[#ffb3c7] text-[#ff7fa0]")} />;
