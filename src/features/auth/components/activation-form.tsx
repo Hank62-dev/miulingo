@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
-import { signOut } from "@/features/auth/actions";
+import { signOut, signOutToLanding } from "@/features/auth/actions";
 import { activateAccount, type ActivateState } from "@/features/auth/activation-actions";
 import { Mascot } from "@/features/mascot/components/mascot";
 import { Button } from "@/shared/ui/button";
@@ -52,8 +52,15 @@ export function ActivationForm({ email }: { email?: string }) {
         </Button>
       </form>
 
-      <div className="mt-5">
-        <form action={signOut}>
+      <div className="mt-6 border-t-2 border-line/15 pt-5">
+        <p className="font-display text-lg font-extrabold">Chưa có mã?</p>
+        <p className="mt-1 text-ink-soft">Bạn cứ thoát ra. Khi nào có mã thì đăng nhập lại đúng tài khoản này, trang nhập mã sẽ hiện lên. Mỗi mã dùng được trong 7 ngày.</p>
+        <form action={signOutToLanding} className="mt-4">
+          <Button type="submit" variant="secondary" className="w-full">
+            Thoát về trang chủ
+          </Button>
+        </form>
+        <form action={signOut} className="mt-2 text-center">
           <button type="submit" className="inline-flex h-10 items-center gap-2 text-sm font-bold text-ink-soft hover:text-ink">
             <LogOut className="h-4 w-4" /> Dùng tài khoản khác
           </button>

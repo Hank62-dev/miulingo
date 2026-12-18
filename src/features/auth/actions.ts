@@ -92,9 +92,19 @@ export async function signInWithGoogle(form: FormData) {
   redirect(data.url);
 }
 
-export async function signOut() {
+async function endSession() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   revalidatePath("/", "layout");
+}
+
+export async function signOut() {
+  await endSession();
   redirect("/login");
+}
+
+/** Leaves for the landing page. It needs signing out: a signed-in visitor of "/" is sent into the app. */
+export async function signOutToLanding() {
+  await endSession();
+  redirect("/");
 }
