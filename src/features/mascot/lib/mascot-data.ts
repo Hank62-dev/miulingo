@@ -1,3 +1,5 @@
+import type { FaceMap } from "./face-warp";
+
 export type MascotMood = "idle" | "wave" | "happy" | "sad" | "listening" | "thinking" | "talking";
 
 /** Miu wears one fur and up to one accessory in each slot, and can bring one companion (pet). */
@@ -35,12 +37,19 @@ export type Skin = {
 };
 
 /** An illustration of Miu and where its eyes are, in image pixels (accessories are placed by the eyes). */
-export type MascotArt = { src: string; w: number; h: number; eyeL: { x: number; y: number }; eyeR: { x: number; y: number } };
+export type MascotArt = { src: string; w: number; h: number; eyeL: { x: number; y: number }; eyeR: { x: number; y: number }; face: FaceMap };
 
-export const DEFAULT_ART: MascotArt = { src: "/images/mascot/miu-wave.webp", w: 576, h: 720, eyeL: { x: 206, y: 223 }, eyeR: { x: 357, y: 226 } };
+export const DEFAULT_ART: MascotArt = { src: "/images/mascot/miu-wave.webp", w: 576, h: 720, eyeL: { x: 206, y: 223 }, eyeR: { x: 357, y: 226 }, face: {
+  mouth: { outline: [[240, 274, 274], [244, 276, 284], [250, 276, 297], [259, 273, 306], [268, 269, 309], [272, 267, 309], [280, 271, 307], [288, 278, 301], [294, 281, 292], [299, 283, 283]], chin: 336 },
+  eyes: [{ x: 203, y: 205, rx: 37, ry: 35, top: 148 }, { x: 357, y: 226, rx: 38, ry: 36, top: 170 }],
+} };
 
+const FUR_FACE: FaceMap = {
+  mouth: { outline: [[254, 278, 278], [258, 280, 288], [264, 280, 300], [273, 277, 309], [282, 273, 312], [286, 271, 312], [294, 275, 310], [302, 282, 304], [308, 285, 295], [313, 287, 287]], chin: 339 },
+  eyes: [{ x: 218, y: 211, rx: 37, ry: 35, top: 152 }, { x: 369, y: 233, rx: 38, ry: 36, top: 178 }],
+};
 // The four fur illustrations share one layout (same pose, cropped to the same box).
-const furArt = (id: string): MascotArt => ({ src: `/images/mascot/miu-${id}.webp`, w: 600, h: 728, eyeL: { x: 220, y: 213 }, eyeR: { x: 367, y: 232 } });
+const furArt = (id: string): MascotArt => ({ src: `/images/mascot/miu-${id}.webp`, w: 600, h: 728, eyeL: { x: 220, y: 213 }, eyeR: { x: 367, y: 232 }, face: FUR_FACE });
 
 export const SKINS: Record<string, Skin> = {
   default: {

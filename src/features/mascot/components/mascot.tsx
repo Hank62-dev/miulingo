@@ -1,11 +1,13 @@
 "use client";
 
+import type { RefObject } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, type Transition } from "framer-motion";
 import { cn } from "@/shared/lib/utils";
 import { ACCESSORY_SLOT, DEFAULT_ART, NO_OUTFIT, SKINS, type MascotArt, type MascotConfig, type MascotMood } from "@/features/mascot/lib/mascot-data";
 import { Accessory, EYE_L, EYE_R } from "./accessories";
 import { Companion } from "./companions";
+import { LiveFace, type FaceState } from "./live-face";
 import { useSeason } from "@/features/seasons/components/season";
 
 type Props = {
@@ -21,6 +23,8 @@ type Props = {
   groundShadow?: boolean;
   /** Wear the holiday accessory when nothing is equipped (default true). */
   seasonal?: boolean;
+  /** Brings the face to life: blinking, and a mouth that follows this. */
+  face?: RefObject<FaceState>;
 };
 
 const MOOD_LABEL: Record<MascotMood, string> = {
@@ -73,7 +77,7 @@ function transitionFor(mood: MascotMood): Transition {
  * Framer Motion: squash-and-stretch per mood, little effects, accessories
  * layered on top and fur colours applied as filters.
  */
-export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message, bubbleSide = "top", className, seasonal = true, groundShadow = true }: Props) {
+export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message, bubbleSide = "top", className, seasonal = true, groundShadow = true, face }: Props) {
   const skin = SKINS[config.skin] ?? SKINS.default;
   const art = skin.art ?? DEFAULT_ART;
   // Fur with its own illustration needs no recolouring filter.
@@ -140,6 +144,7 @@ export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message,
           style={{ filter: [furFilter, mood === "sad" ? "saturate(0.7)" : ""].filter(Boolean).join(" ") || undefined }}
           priority={size >= 140}
         />
+        {face && <LiveFace art={art} face={face} />}
         <svg viewBox={`0 0 ${art.w} ${art.h}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden>
           <g transform={accessoryTransform(art)}>
             {/* glasses go over head pieces */}
