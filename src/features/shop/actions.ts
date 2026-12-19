@@ -35,6 +35,31 @@ export async function saveOutfit(outfit: MascotConfig): Promise<{ ok: true; masc
   return { ok: true, mascot: parseMascotConfig(data) };
 }
 
+/** Keeps an outfit in the wardrobe under a name. */
+export async function saveLook(name: string, outfit: MascotConfig): Promise<{ ok: true } | { ok: false; error: string }> {
+  const label = z.string().trim().min(1).max(24).safeParse(name);
+  if (!label.success) return { ok: false, error: "Tên bộ đồ dài tối đa 24 ký tự." };
+  const { skin, head, face, pet } = parseMascotConfig(outfit);
+  if (!ItemId.safeParse(skin).success) return { ok: false, error: "Bộ đồ không hợp lệ." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("saved_outfits").insert({ name: label.data, skin, head, face, pet });
+  if (error) {
+    if (error.code === "23505") return { ok: false, error: "Bộ này đã có trong tủ rồi." };
+    return { ok: false, error: error.message === "too many outfits" ? "Tủ đã đủ 12 bộ, bỏ bớt một bộ nhé." : "Chưa lưu được, thử lại nhé." };
+  }
+  revalidatePath("/tu-do");
+  return { ok: true };
+}
+
+export async function deleteLook(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Bộ đồ không hợp lệ." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("saved_outfits").delete().eq("id", id);
+  if (error) return { ok: false, error: "Chưa bỏ được, thử lại nhé." };
+  revalidatePath("/tu-do");
+  return { ok: true };
+}
+
 /** Buys one rest day (60 coins, at most two kept). */
 export async function buyStreakFreeze(): Promise<{ ok: true; coins: number; streakFreezes: number } | { ok: false; error: string }> {
   const supabase = await createClient();
