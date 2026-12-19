@@ -2,19 +2,22 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useInView, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { Crosshair, Crown, Layers, PenLine, Zap } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
+import { BEAT, useBar } from "@/features/landing/lib/beat";
 import { Performer, type Who } from "./performer";
 
 const css = (v: Record<string, string | number>) => v as React.CSSProperties;
 
-/** The same word meets five games. Each one is a full-screen act, run by one of the cast. */
+/** The same word meets five games, then all of them at once. Each one is a full-screen act, run by one of the cast. */
 const ACTS: { who: Who; name: string; line: string; bg: string; ink: string; stage: React.ReactNode }[] = [
   { who: "bunny", name: "Smart Flashcard", line: "Mochi lật thẻ. Bạn đoán nghĩa trước khi thẻ kịp quay.", bg: "#ffc9dc", ink: "#3b0f26", stage: <Flip /> },
   { who: "dragon", name: "Ghép cặp Siêu tốc", line: "Ngọc cho từ và nghĩa tông vào nhau. Càng nhanh, combo càng dài.", bg: "#ffd45e", ink: "#3b0f26", stage: <Crash /> },
   { who: "penguin", name: "Bắn tỉa Âm thanh", line: "Pin đọc một từ. Bạn có 5 giây để bắn trúng nó.", bg: "#3b0f26", ink: "#ffffff", stage: <Scope /> },
   { who: "chick", name: "Vua Điền khuyết", line: "Bông giấu mất một chữ. Trả nó về đúng chỗ nhé.", bg: "#b9efd8", ink: "#3b0f26", stage: <Gap /> },
   { who: "miu", name: "Nghe chép chính tả", line: "Miu đọc, bạn gõ. Đúng từng chữ cái mới tính.", bg: "#ff4d8d", ink: "#ffffff", stage: <Typing /> },
+  { who: "bunny", name: "Kết hợp", line: "Cả năm game xáo trộn trong một lượt. Câu sau là game nào, Mochi cũng chịu.", bg: "#cfc4ff", ink: "#3b0f26", stage: <Shuffle /> },
 ];
 
 export function WordTour() {
@@ -23,7 +26,7 @@ export function WordTour() {
   return (
     <section ref={ref} className="relative" style={{ height: `${ACTS.length * 100}svh` }} aria-labelledby="tour">
       <h2 id="tour" className="sr-only">
-        Một từ, năm trò chơi
+        Một từ, sáu cách chơi
       </h2>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         {ACTS.map((a, i) => (
@@ -132,6 +135,45 @@ function Typing() {
           {c}
         </span>
       ))}
+    </span>
+  );
+}
+
+const GAMES = [
+  { icon: Layers, bg: "#ff4d8d", ink: "#fff" },
+  { icon: Zap, bg: "#ffd45e", ink: "#3b0f26" },
+  { icon: Crosshair, bg: "#3b0f26", ink: "#fff" },
+  { icon: Crown, bg: "#b9efd8", ink: "#3b0f26" },
+  { icon: PenLine, bg: "#fff", ink: "#e8306f" },
+];
+const ORDERS = [
+  [0, 1, 2, 3, 4],
+  [3, 0, 4, 1, 2],
+  [1, 4, 3, 2, 0],
+  [2, 3, 0, 4, 1],
+];
+
+/** The five games swap places every other beat; the one in the middle is up next. */
+function Shuffle() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const order = ORDERS[useBar(2, useInView(ref)) % ORDERS.length];
+  return (
+    <span ref={ref} className="flex items-center gap-[0.09em]">
+      {order.map((g, place) => {
+        const { icon: Icon, bg, ink } = GAMES[g];
+        return (
+          <motion.span key={g} layout="position" transition={{ type: "spring", visualDuration: BEAT * 0.8, bounce: 0.35 }}>
+            <motion.span
+              className="grid h-[0.66em] w-[0.66em] place-items-center rounded-[0.17em] shadow-[0_0.05em_0_0_rgb(59_15_38/0.28)]"
+              style={{ backgroundColor: bg, color: ink }}
+              animate={{ scale: place === 2 ? 1.15 : 0.88 }}
+              transition={{ type: "spring", visualDuration: BEAT * 0.8, bounce: 0.35 }}
+            >
+              <Icon className="h-[56%] w-[56%]" strokeWidth={2.6} />
+            </motion.span>
+          </motion.span>
+        );
+      })}
     </span>
   );
 }

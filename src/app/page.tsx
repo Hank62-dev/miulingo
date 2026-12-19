@@ -78,7 +78,7 @@ export default function Landing() {
           </ul>
         </div>
         <WordTour />
-        <Wave flip className="text-[#ff4d8d]" />
+        <Wave flip className="text-[#cfc4ff]" />
         <WatchScene />
         <Wave className="text-[var(--berry)]" />
         <SpeakScene />
