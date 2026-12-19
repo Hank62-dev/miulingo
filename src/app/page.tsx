@@ -104,7 +104,12 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className="bg-[var(--berry)] py-6 text-center text-sm font-semibold text-white/85">© {new Date().getFullYear()} MiuLingo</footer>
+      <footer className="bg-[var(--berry)] py-6 text-center text-sm font-semibold text-white/85">
+        © {new Date().getFullYear()} MiuLingo
+        <Link href="/quyen-rieng-tu" className="ml-5 inline-block py-2 underline underline-offset-4 hover:text-white">
+          Quyền riêng tư
+        </Link>
+      </footer>
     </Pulse>
   );
 }
