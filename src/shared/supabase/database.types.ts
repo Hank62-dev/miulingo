@@ -542,6 +542,17 @@ export type Database = {
       has_admin_role: { Args: never; Returns: boolean };
       is_admin: { Args: never; Returns: boolean };
       needs_activation: { Args: never; Returns: boolean };
+      is_account_locked: { Args: never; Returns: boolean };
+      my_account_lock: { Args: never; Returns: Json };
+      note_api_hit: { Args: { p_route: string; p_ip: string }; Returns: Json };
+      note_quota_hit: { Args: never; Returns: undefined };
+      admin_security: { Args: never; Returns: Json };
+      admin_security_unseen: { Args: never; Returns: number };
+      admin_security_seen: { Args: never; Returns: undefined };
+      admin_lock_account: { Args: { p_user: string; p_hours?: number }; Returns: undefined };
+      admin_unlock_account: { Args: { p_user: string }; Returns: undefined };
+      admin_account_lock: { Args: { p_user: string }; Returns: Json };
+      admin_set_discord: { Args: { p_url: string }; Returns: undefined };
       activate_account: { Args: { p_code: string }; Returns: string };
       admin_activation_required: { Args: never; Returns: boolean };
       admin_set_activation_required: { Args: { p_required: boolean }; Returns: undefined };
