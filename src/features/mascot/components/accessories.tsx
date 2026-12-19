@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ACCESSORY_SLOT, DEFAULT_ART, SKINS } from "@/features/mascot/lib/mascot-data";
 import { CompanionIcon } from "./companions";
+import { MORE_ICON_BOX, MoreAccessory } from "./more-accessories";
 
 // Eye centres of the mascot head, shared so glasses sit exactly on the eyes.
 export const EYE_L = { x: 72, y: 100 };
@@ -276,7 +277,7 @@ export function Accessory({ id, line }: { id: string; line: string }) {
         </g>
       );
     default:
-      return null;
+      return <MoreAccessory id={id} line={line} />;
   }
 }
 
@@ -316,6 +317,7 @@ const ICON_BOX: Record<string, string> = {
   mai: "100 10 74 58",
   wreath: "34 14 132 52",
   hearts: "38 6 124 58",
+  ...MORE_ICON_BOX,
 };
 
 /** A shop icon: the accessory itself, or the cat's face in that fur colour. */

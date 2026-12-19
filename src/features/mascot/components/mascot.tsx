@@ -6,7 +6,7 @@ import { AnimatePresence, motion, type Transition } from "framer-motion";
 import { cn } from "@/shared/lib/utils";
 import { ACCESSORY_SLOT, DEFAULT_ART, NO_OUTFIT, SKINS, type MascotArt, type MascotConfig, type MascotMood } from "@/features/mascot/lib/mascot-data";
 import { Accessory, EYE_L, EYE_R } from "./accessories";
-import { Companion } from "./companions";
+import { Companion, CompanionIcon } from "./companions";
 import { LiveFace, type FaceState } from "./live-face";
 import { useSeason } from "@/features/seasons/components/season";
 
@@ -155,6 +155,30 @@ export function Mascot({ mood = "idle", config = NO_OUTFIT, size = 160, message,
         </svg>
       </motion.div>
     </div>
+  );
+}
+
+/** Miu standing still in an outfit: for small pictures, where many moving ones would be busy and slow. */
+export function MascotStill({ config, size }: { config: MascotConfig; size: number }) {
+  const skin = SKINS[config.skin] ?? SKINS.default;
+  const art = skin.art ?? DEFAULT_ART;
+  return (
+    <span className="relative inline-flex justify-center" style={{ width: size, height: size * 1.1 }} aria-hidden>
+      <span className="relative h-full" style={{ aspectRatio: `${art.w} / ${art.h}` }}>
+        <Image src={art.src} alt="" width={art.w} height={art.h} sizes={`${size * 2}px`} draggable={false} className="h-full w-full object-contain" style={{ filter: skin.art ? undefined : skin.filter }} />
+        <svg viewBox={`0 0 ${art.w} ${art.h}`} className="absolute inset-0 h-full w-full overflow-visible">
+          <g transform={accessoryTransform(art)}>
+            <Accessory id={config.head} line={LINE} />
+            <Accessory id={config.face} line={LINE} />
+          </g>
+        </svg>
+      </span>
+      {config.pet !== "none" && (
+        <span className="absolute bottom-0 left-[-12%]">
+          <CompanionIcon id={config.pet} size={Math.round(size * 0.42)} />
+        </span>
+      )}
+    </span>
   );
 }
 

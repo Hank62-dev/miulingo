@@ -13,7 +13,9 @@ export const NO_OUTFIT: MascotConfig = { skin: "default", head: "none", face: "n
 export const ACCESSORY_SLOT: Record<string, AccessorySlot> = {
   bow: "head", flower: "head", cap: "head", headphones: "head", crown: "head", beret: "head", party: "head", halo: "head", starclip: "head",
   santa: "head", witch: "head", mai: "head", wreath: "head", hearts: "head",
+  sprout: "head", bunnyears: "head", nonla: "head", nightcap: "head", froghat: "head", mushroom: "head", chef: "head", grad: "head",
   glasses: "face", sunglasses: "face", starshades: "face", monocle: "face", cheekhearts: "face",
+  bandaid: "face", moustache: "face", roundshades: "face", pixelshades: "face",
   chick: "pet", bunny: "pet", penguin: "pet", starling: "pet", dragon: "pet",
 };
 
