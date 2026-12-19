@@ -18,6 +18,8 @@ const ENTITY: Record<string, string> = {
   lesson: "bài giảng",
   content_draft: "bản nháp AI",
   activation: "mã kích hoạt",
+  account: "tài khoản",
+  security_alerts: "báo qua Discord",
 };
 
 type Row = { id: number; action: string; entity: string; summary: string | null; created_at: string };

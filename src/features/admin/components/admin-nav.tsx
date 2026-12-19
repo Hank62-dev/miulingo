@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { lockAdmin } from "@/features/admin/lock-actions";
-import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, Library, MessagesSquare, Users } from "lucide-react";
+import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, Library, MessagesSquare, ShieldAlert, Users } from "lucide-react";
 import { Logo } from "@/features/shell/components/logo";
 import { cn } from "@/shared/lib/utils";
 import { OpenTab, railGap, railGroup, railHeading } from "@/features/shell/components/sidebar";
@@ -20,6 +20,7 @@ export const ADMIN_NAV = [
   { href: "/admin/drafts", label: "Bản nháp AI", icon: Inbox, group: "AI" },
   { href: "/admin/learners", label: "Học viên", icon: Users, group: "Người dùng" },
   { href: "/admin/activation", label: "Mã kích hoạt", icon: KeyRound, group: "Người dùng" },
+  { href: "/admin/security", label: "An ninh", icon: ShieldAlert, group: "Hệ thống" },
   { href: "/admin/audit", label: "Nhật ký", icon: History, group: "Hệ thống" },
 ];
 
@@ -27,17 +28,21 @@ function isActive(pathname: string, href: string) {
   return href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(href + "/");
 }
 
-/** How many AI drafts wait for review, as a small pink count. */
-function Count({ n, className }: { n: number; className?: string }) {
+/** A small pink count next to a menu item: drafts to review, or new security alerts. */
+function Count({ n, what, className }: { n: number; what: string; className?: string }) {
   if (!n) return null;
   return (
-    <span className={cn("grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1.5 text-[11px] font-extrabold tabular text-white", className)} aria-label={`${n} đang chờ duyệt`}>
+    <span className={cn("grid h-5 min-w-5 place-items-center rounded-full bg-pink px-1.5 text-[11px] font-extrabold tabular text-white", className)} aria-label={`${n} ${what}`}>
       {n}
     </span>
   );
 }
 
-export function AdminNav({ pendingDrafts = 0 }: { pendingDrafts?: number }) {
+export function AdminNav({ pendingDrafts = 0, alerts = 0 }: { pendingDrafts?: number; alerts?: number }) {
+  const counts: Record<string, { n: number; what: string }> = {
+    "/admin/drafts": { n: pendingDrafts, what: "đang chờ duyệt" },
+    "/admin/security": { n: alerts, what: "cảnh báo mới" },
+  };
   const pathname = useNavTarget();
   const open = ADMIN_NAV.findIndex((item) => isActive(pathname, item.href));
   return (
@@ -67,7 +72,7 @@ export function AdminNav({ pendingDrafts = 0 }: { pendingDrafts?: number }) {
               >
                 <item.icon className={cn("relative h-5 w-5 shrink-0", active && "text-pink")} strokeWidth={2.5} />
                 <span className={cn("relative truncate", active && "font-extrabold")}>{item.label}</span>
-                {item.href === "/admin/drafts" && <Count n={pendingDrafts} className="relative ml-auto mr-3" />}
+                {counts[item.href] && <Count {...counts[item.href]} className="relative ml-auto mr-3" />}
               </Link>
             );
           })}
@@ -107,7 +112,7 @@ export function AdminNav({ pendingDrafts = 0 }: { pendingDrafts?: number }) {
                 )}
               >
                 <item.icon className="h-4 w-4" /> {item.label}
-                {item.href === "/admin/drafts" && <Count n={pendingDrafts} className={active ? "bg-white text-pink" : undefined} />}
+                {counts[item.href] && <Count {...counts[item.href]} className={active ? "bg-white text-pink" : undefined} />}
               </Link>
             );
           })}

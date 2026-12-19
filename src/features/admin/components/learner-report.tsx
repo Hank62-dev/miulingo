@@ -6,14 +6,17 @@ import { lastDaysVN, todayVN } from "@/features/profile/lib/user-stats";
 import { weekOf } from "@/features/plan/lib/rollover";
 import { shortDate } from "@/features/plan/lib/tasks";
 import { cn } from "@/shared/lib/utils";
+import { AccountLockControl } from "./account-lock";
 import { EmojiImg } from "./emoji-picker";
 import { Initial } from "./learner-list";
 
 const num = (n: number) => n.toLocaleString("vi-VN");
 const when = (iso: string) => new Date(iso).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 
+export type LearnerLock = React.ComponentProps<typeof AccountLockControl>["lock"];
+
 /** One learner's studies, for the admin: where they are now, then everything they have done by kind. */
-export function LearnerReport({ learner: l, now }: { learner: LearnerDetail; now: number }) {
+export function LearnerReport({ learner: l, now, lock, lockable }: { learner: LearnerDetail; now: number; lock: LearnerLock; lockable: boolean }) {
   const p = l.profile;
   const name = p.display_name ?? "Chưa đặt tên";
   const days = lastDaysVN(28).map((d) => ({ ...d, xp: l.days[d.date] ?? 0 }));
@@ -49,6 +52,11 @@ export function LearnerReport({ learner: l, now }: { learner: LearnerDetail; now
             </div>
           ))}
         </dl>
+        {lockable && (
+          <div className="mt-5">
+            <AccountLockControl userId={p.id} name={name} lock={lock} />
+          </div>
+        )}
       </header>
 
       <div className="grid gap-10 lg:grid-cols-2">

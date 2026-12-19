@@ -16,12 +16,15 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   if (!admin || !user) notFound();
   if (!(await isAdminUnlocked())) return <AdminLock />;
   const supabase = await createClient();
-  const { count: pendingDrafts } = await supabase.from("content_drafts").select("id", { count: "exact", head: true }).eq("status", "pending");
+  const [{ count: pendingDrafts }, { data: alerts }] = await Promise.all([
+    supabase.from("content_drafts").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.rpc("admin_security_unseen"),
+  ]);
   return (
     <StoreHydrator user={user}>
       <ToastProvider>
         <div className="min-h-dvh lg:flex">
-          <AdminNav pendingDrafts={pendingDrafts ?? 0} />
+          <AdminNav pendingDrafts={pendingDrafts ?? 0} alerts={alerts ?? 0} />
           <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 pb-16 pt-5 lg:px-8 lg:pt-8">{children}</main>
         </div>
       </ToastProvider>
