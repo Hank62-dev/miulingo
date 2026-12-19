@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { FileText, ImageIcon, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
 import { aiGenerateDeck, importGroups } from "@/features/admin/actions";
-import { AdminHeader, AiWorking, Btn, EmptyState, ComboInput, Field, Input, LEVEL_VI, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
+import { SourcePicker, type Pulled } from "./source-picker";
+import { AdminHeader, AiWorking, Btn, ComboInput, Field, Input, LEVEL_VI, Select, Textarea, Toggle, useAdminAction, useToast } from "./ui";
 import { cn } from "@/shared/lib/utils";
 import type { Level } from "@/features/admin/lib/admin";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
@@ -28,6 +29,8 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState("");
   const [hint, setHint] = useState("");
+  /** Where the pasted text was pulled from, if it was. */
+  const [origin, setOrigin] = useState("");
   const [topic, setTopic] = useState({ topic: "", level: "Beginner", count: 20 });
   const [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<Draft[]>([]);
@@ -35,6 +38,7 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
   const save = useAdminAction();
   const gen = useAdminAction();
   const input = useRef<HTMLInputElement>(null);
+  const top = useRef<HTMLDivElement>(null);
 
   const load = (groups: Group[], src: string) => {
     setDrafts(groups.map((g, i) => ({ ...g, key: Date.now() + i, targetDeckId: null, is_public: false, keep: g.words.map(() => true) })));
@@ -46,7 +50,10 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
     if (mode === "file") {
       if (!file) return toast(false, "Hãy chọn một file.");
       fd.set("file", file);
-    } else fd.set("text", text);
+    } else {
+      fd.set("text", text);
+      fd.set("source", origin);
+    }
     fd.set("hint", hint);
     setBusy(true);
     try {
@@ -62,6 +69,16 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
     }
   }
 
+  async function takePulled(p: Pulled) {
+    // Never throw away something the admin typed themselves.
+    if (text.trim() && !origin && !(await confirm({ title: "Thay nội dung đang có?", description: "Ô dán văn bản đang có chữ bạn nhập. Nội dung mới sẽ thay chỗ đó.", confirmLabel: "Thay", cancelLabel: "Giữ lại" }))) return;
+    setText(p.text);
+    setHint(p.hint);
+    setOrigin(p.source);
+    setMode("paste");
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   const patch = (key: number, p: Partial<Draft>) => setDrafts((d) => d.map((x) => (x.key === key ? { ...x, ...p } : x)));
   const chosen = drafts.reduce((n, d) => n + d.keep.filter(Boolean).length, 0);
 
@@ -71,7 +88,7 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
 
       {!aiReady && <p className="rounded-xl border-2 border-line bg-[#fff0d6] px-4 py-3 text-sm font-bold dark:bg-[#3a2e16]">Chưa có GEMINI_API_KEY trên máy chủ nên tính năng AI đang tắt.</p>}
 
-      <div className="flex gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
+      <div ref={top} className="flex scroll-mt-32 gap-1.5 overflow-x-auto [scrollbar-width:none] lg:scroll-mt-6 [&::-webkit-scrollbar]:hidden" role="tablist">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -125,8 +142,16 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
       {mode === "paste" && (
         <section className="space-y-3">
           <Field label="Nội dung" hint="Dán danh sách từ, một bài đọc, lời bài hát, kịch bản... AI sẽ chọn từ đáng học">
-            <Textarea value={text} onChange={(e) => setText(e.target.value)} className="min-h-48" />
+            <Textarea
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (!e.target.value.trim()) setOrigin("");
+              }}
+              className="max-h-[60dvh] min-h-48"
+            />
           </Field>
+          {origin && <p className="text-sm font-bold text-ink-soft">Lấy từ {origin}. Xem lại rồi bấm phân tích.</p>}
           <Field label="Ghi chú cho AI (không bắt buộc)">
             <Input value={hint} onChange={(e) => setHint(e.target.value)} />
           </Field>
@@ -277,11 +302,7 @@ export function ImportStudio({ decks, initialMode, aiReady }: { decks: { id: str
         )}
       </AnimatePresence>
 
-      {!drafts.length && !busy && !gen.pending && mode !== "topic" && (
-        <EmptyState title="Gợi ý nguồn tài liệu tốt">
-          Danh sách Oxford 3000/5000 theo trình độ, từ vựng trong bài đọc VOA Learning English (miễn phí bản quyền), đề IELTS/TOEIC bạn có, hoặc ảnh chụp trang sách.
-        </EmptyState>
-      )}
+      {!drafts.length && !busy && !gen.pending && mode !== "topic" && <SourcePicker onPulled={(p) => void takePulled(p)} />}
     </div>
   );
 }

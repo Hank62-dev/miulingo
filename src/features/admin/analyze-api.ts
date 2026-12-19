@@ -39,7 +39,7 @@ export async function handleAnalyzeRequest(req: Request) {
     }
   } else if (pasted.length >= 3) {
     material = { text: pasted.slice(0, 120_000) };
-    source = "văn bản dán vào";
+    source = String(form.get("source") ?? "").trim().slice(0, 120) || "văn bản dán vào";
   } else {
     return NextResponse.json({ error: "Hãy chọn một file hoặc dán nội dung." }, { status: 400 });
   }
