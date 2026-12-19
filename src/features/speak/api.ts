@@ -7,6 +7,8 @@ import { partialJsonString } from "@/shared/ai/partial-json";
 import { coachNote, friendNote, hintNote, roleNote, type Learner } from "@/features/memory/lib/learner";
 import { getLearner, remember } from "@/features/memory/lib/learner-db";
 import { Remember, REMEMBER_SCHEMA, rememberTask } from "@/features/memory/lib/notes";
+import { watchRequest } from "@/features/security/lib/watch";
+import { noteQuotaHit } from "@/features/plan/lib/quota";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
 import { isFreeTalk, manner, missionsNote, occasion } from "@/features/speak/lib/scene";
 import { MAX_TURNS, type Scenario, type SpeakReply, type TurnFeedback } from "@/features/speak/lib/scenarios";
@@ -161,7 +163,11 @@ export async function handleSpeakRequest(request: NextRequest) {
     history,
     text: form.get("text") || undefined,
   });
-  const [scenario, learner] = parsed.success ? await Promise.all([getScenario(parsed.data.scenarioId), getLearner()]) : [null, null];
+  const [locked, [scenario, learner]] = await Promise.all([
+    watchRequest(request, "speak"),
+    parsed.success ? Promise.all([getScenario(parsed.data.scenarioId), getLearner()]) : ([null, null] as const),
+  ]);
+  if (locked) return locked;
   if (!parsed.success || !scenario) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
 
   const audio = form.get("audio");
@@ -182,6 +188,7 @@ export async function handleSpeakRequest(request: NextRequest) {
   const limit = Number(process.env.AI_DAILY_LIMIT) || 150;
   const quota = supabase.rpc("consume_ai_quota", { p_daily_limit: limit }).then((res) => {
     if (res.error) abort.abort();
+    if (res.error?.code === "P0429") noteQuotaHit(supabase);
     return res;
   });
   const quotaFailure = async () => {

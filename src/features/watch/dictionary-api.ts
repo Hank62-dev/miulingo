@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { needsActivation } from "@/features/auth/lib/activation";
+import { watchRequest } from "@/features/security/lib/watch";
 import { spendAiTurn } from "@/features/plan/lib/quota";
 import { generateJson, hasGemini } from "@/shared/ai/gemini";
 
@@ -78,7 +79,9 @@ function lemmaCandidates(w: string) {
 
 export async function handleDictionaryRequest(request: NextRequest) {
   if (!(await getUser())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  if (await needsActivation()) return NextResponse.json({ error: "activation required" }, { status: 403 });
+  const [locked, waiting] = await Promise.all([watchRequest(request, "dictionary"), needsActivation()]);
+  if (locked) return locked;
+  if (waiting) return NextResponse.json({ error: "activation required" }, { status: 403 });
   const parsed = Query.safeParse(Object.fromEntries(request.nextUrl.searchParams));
   if (!parsed.success) return NextResponse.json({ error: "invalid word" }, { status: 400 });
   const word = parsed.data.word.toLowerCase().replace(/’/g, "'");

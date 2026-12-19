@@ -6,6 +6,7 @@ import { LIVE_MAX_MINUTES, LIVE_MODEL, LIVE_VOICE_IDS } from "@/features/speak/l
 import type { Scenario } from "@/features/speak/lib/scenarios";
 import { friendNote, roleNote, type Learner } from "@/features/memory/lib/learner";
 import { getLearner } from "@/features/memory/lib/learner-db";
+import { watchRequest } from "@/features/security/lib/watch";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
 import { isFreeTalk, manner, missionsNote } from "@/features/speak/lib/scene";
 import { describeGeminiError, hasGemini } from "@/shared/ai/gemini";
@@ -52,7 +53,11 @@ export async function handleLiveTokenRequest(request: NextRequest) {
   if (!(await getUser())) return NextResponse.json({ error: "Bạn cần đăng nhập." }, { status: 401 });
   if (!hasGemini()) return NextResponse.json({ error: "Miu AI đang tạm nghỉ, bạn quay lại sau nhé." }, { status: 503 });
   const parsed = Body.safeParse(await request.json().catch(() => null));
-  const [scenario, learner] = parsed.success ? await Promise.all([getScenario(parsed.data.scenarioId), getLearner()]) : [null, null];
+  const [locked, [scenario, learner]] = await Promise.all([
+    watchRequest(request, "live"),
+    parsed.success ? Promise.all([getScenario(parsed.data.scenarioId), getLearner()]) : ([null, null] as const),
+  ]);
+  if (locked) return locked;
   if (!parsed.success || !scenario) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
 
   const spent = await spendAiTurn(await createClient());

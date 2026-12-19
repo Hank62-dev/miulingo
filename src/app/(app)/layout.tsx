@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { needsActivation } from "@/features/auth/lib/activation";
+import { getAccountLock } from "@/features/security/lib/watch";
 import { getUserStats } from "@/features/profile/lib/user-stats";
 import { Sidebar, MobileNav } from "@/features/shell/components/sidebar";
 import { Topbar } from "@/features/shell/components/topbar";
@@ -9,9 +10,10 @@ import { StoreHydrator } from "@/features/shell/components/store-hydrator";
 import { AppRefresh } from "@/features/shell/components/app-refresh";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const [user, locked] = await Promise.all([getUserStats(), needsActivation()]);
+  const [user, waiting, lock] = await Promise.all([getUserStats(), needsActivation(), getAccountLock()]);
   if (!user) redirect("/login");
-  if (locked) redirect("/kich-hoat");
+  if (lock) redirect("/tam-khoa");
+  if (waiting) redirect("/kich-hoat");
 
   return (
     <StoreHydrator user={user}>

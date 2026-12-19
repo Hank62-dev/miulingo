@@ -5,6 +5,7 @@ import type { TurnFeedback } from "@/features/speak/lib/scenarios";
 import { coachNote } from "@/features/memory/lib/learner";
 import { getLearner, remember } from "@/features/memory/lib/learner-db";
 import { Remember, REMEMBER_SCHEMA, rememberTask } from "@/features/memory/lib/notes";
+import { watchRequest } from "@/features/security/lib/watch";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
 import { isFreeTalk, missionsNote, occasion } from "@/features/speak/lib/scene";
 import { describeGeminiError, generateJson, hasGemini } from "@/shared/ai/gemini";
@@ -68,7 +69,11 @@ export async function handleCallReview(request: NextRequest) {
   if (!(await getUser())) return NextResponse.json({ error: "Bạn cần đăng nhập." }, { status: 401 });
   if (!hasGemini()) return NextResponse.json({ error: "Miu AI đang tạm nghỉ, bạn quay lại sau nhé." }, { status: 503 });
   const parsed = Body.safeParse(await request.json().catch(() => null));
-  const [scenario, learner] = parsed.success ? await Promise.all([getScenario(parsed.data.scenarioId), getLearner()]) : [null, null];
+  const [locked, [scenario, learner]] = await Promise.all([
+    watchRequest(request, "review"),
+    parsed.success ? Promise.all([getScenario(parsed.data.scenarioId), getLearner()]) : ([null, null] as const),
+  ]);
+  if (locked) return locked;
   if (!parsed.success || !scenario) return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400 });
 
   const { turns } = parsed.data;
