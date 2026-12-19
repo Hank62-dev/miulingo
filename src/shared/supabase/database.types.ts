@@ -174,6 +174,10 @@ export type Database = {
       >;
       notebook_words: Table<
         {
+          repetition: number;
+          interval_days: number;
+          ease_factor: number;
+          next_review_at: string;
           context_sentence: string | null;
           created_at: string;
           id: string;
@@ -185,6 +189,10 @@ export type Database = {
           word: string;
         },
         {
+          repetition?: number;
+          interval_days?: number;
+          ease_factor?: number;
+          next_review_at?: string;
           context_sentence?: string | null;
           created_at?: string;
           id?: string;
@@ -257,6 +265,7 @@ export type Database = {
       >;
       speaking_mistakes: Table<
         {
+          next_review_at: string;
           created_at: string;
           explain_vi: string | null;
           id: string;
@@ -270,6 +279,7 @@ export type Database = {
           wrong: string;
         },
         {
+          next_review_at?: string;
           created_at?: string;
           explain_vi?: string | null;
           id?: string;

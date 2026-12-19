@@ -21,6 +21,7 @@ const ACTIVITY_VI: Record<string, string> = {
   speed_match: "Nối từ",
   audio_sniper: "Nghe chọn nghĩa",
   context_cloze: "Điền từ",
+  shadowing: "Nói đuổi",
   dictation: "Chép chính tả",
   mix: "Kết hợp 5 game",
   video_watch: "Nghe",
@@ -29,7 +30,7 @@ const ACTIVITY_VI: Record<string, string> = {
 
 /** "Lật thẻ: Gia đình". Content the admin cannot see (someone's own deck or video) stays unnamed. */
 export function activityText(a: Pick<LearnerDetail["recent"][number], "activity" | "ref_id" | "title">) {
-  const what = a.title ?? { review: "từ đến hạn ôn", "tu-yeu": "từ yếu", "tu-do": "Tám chuyện tự do" }[a.ref_id ?? ""];
+  const what = a.title ?? { review: "từ đến hạn ôn", "tu-yeu": "từ yếu", "tu-do": "Tám chuyện tự do", "5-phut": "bài 5 phút" }[a.ref_id ?? ""];
   return `${ACTIVITY_VI[a.activity] ?? a.activity}${what ? `: ${what}` : ""}`;
 }
 

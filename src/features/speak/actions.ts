@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { MISTAKE_GOAL, scheduleMistake } from "@/features/speak/lib/mistakes";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { getScenario } from "@/features/speak/lib/scenarios-db";
 import { ThreadInput } from "@/features/speak/lib/thread";
@@ -87,26 +88,26 @@ const Feedback = z.object({
   corrections: z.array(z.object({ wrong: z.string().max(300), right: z.string().max(300), explain_vi: z.string().max(500).optional() })).max(5),
 });
 
-/** One practice try at a speaking mistake: two right in a row and it counts as learned. */
+/** One try at a speaking mistake. The schedule is worked out here from the stored state, not trusted from the client. */
 export async function practiseMistake(id: string, correct: boolean) {
   if (!z.uuid().safeParse(id).success) return { ok: false as const };
   const user = await getUser();
   if (!user) return { ok: false as const };
   const supabase = await createClient();
-  const { data: row } = await supabase.from("speaking_mistakes").select("practised").eq("id", id).maybeSingle();
+  const { data: row } = await supabase.from("speaking_mistakes").select("practised, next_review_at").eq("id", id).maybeSingle();
   if (!row) return { ok: false as const };
-  const practised = correct ? row.practised + 1 : 0;
-  const mastered = practised >= 2;
-  const { error } = await supabase.from("speaking_mistakes").update({ practised, mastered }).eq("id", id);
+  const next = scheduleMistake({ practised: row.practised, nextReviewAt: new Date(row.next_review_at) }, correct === true);
+  const saved = { practised: next.practised, mastered: next.mastered, next_review_at: next.nextReviewAt.toISOString() };
+  const { error } = await supabase.from("speaking_mistakes").update(saved).eq("id", id);
   if (error) return { ok: false as const };
   revalidatePath("/speak/loi-sai");
-  return { ok: true as const, practised, mastered };
+  return { ok: true as const, ...saved };
 }
 
 export async function setMistakeLearned(id: string, mastered: boolean) {
   if (!z.uuid().safeParse(id).success) return { ok: false as const };
   const supabase = await createClient();
-  const { error } = await supabase.from("speaking_mistakes").update({ mastered, practised: mastered ? 2 : 0 }).eq("id", id);
+  const { error } = await supabase.from("speaking_mistakes").update({ mastered, practised: mastered ? MISTAKE_GOAL : 0, next_review_at: new Date().toISOString() }).eq("id", id);
   revalidatePath("/speak/loi-sai");
   return { ok: !error };
 }

@@ -13,7 +13,8 @@ const LEVEL_ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 } as Record<stri
 
 export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
   const [user, supabase, sp] = await Promise.all([getUser(), createClient(), searchParams]);
-  const [{ data: decks }, { count: lessonCount }, { data: progress }, { count: savedCount }] = await Promise.all([
+  const now = nowIso();
+  const [{ data: decks }, { count: lessonCount }, { data: progress }, { count: savedCount }, { count: dueNotes }, { count: dueMistakes }] = await Promise.all([
     // Admins can read drafts through RLS; the learner view shows only published decks and the learner's own.
     supabase
       .from("decks")
@@ -24,11 +25,18 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
     supabase.from("lessons").select("id", { count: "exact", head: true }).eq("is_public", true),
     supabase.from("user_vocab_progress").select("vocab_id, status, next_review_at, lapses, recent_correct").eq("user_id", user!.id),
     supabase.from("notebook_words").select("id", { count: "exact", head: true }).eq("user_id", user!.id),
+    supabase.from("notebook_words").select("id", { count: "exact", head: true }).eq("user_id", user!.id).not("meaning_vi", "is", null).lte("next_review_at", now),
+    supabase.from("speaking_mistakes").select("id", { count: "exact", head: true }).eq("user_id", user!.id).eq("mastered", false).lte("next_review_at", now),
   ]);
 
-  const now = nowIso();
   const byVocab = new Map((progress ?? []).map((p) => [p.vocab_id, p]));
-  const due = (progress ?? []).filter((p) => p.next_review_at <= now).length;
+  const dueWords = (progress ?? []).filter((p) => p.next_review_at <= now).length;
+  const due = dueWords + (dueNotes ?? 0) + (dueMistakes ?? 0);
+  const dueParts = [
+    dueWords > 0 && `${dueWords} từ đã học`,
+    dueNotes && `${dueNotes} từ trong sổ tay`,
+    dueMistakes && `${dueMistakes} câu từng nói sai`,
+  ].filter(Boolean);
   const weak = (progress ?? []).filter((p) => p.lapses > 0 && p.recent_correct < 3).length;
   const sorted = [...(decks ?? [])].sort((a, b) => (LEVEL_ORDER[a.level] ?? 9) - (LEVEL_ORDER[b.level] ?? 9) || a.position - b.position);
   // Libraries ordered by size, so the richest shelves come first.
@@ -53,7 +61,7 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
 
   return (
     <div className="space-y-8">
-      <LearnHero mascotMessage={due > 0 ? `Có ${due} từ chờ ôn nè!` : "Chọn bộ từ nào ta?"}>
+      <LearnHero mascotMessage={due > 0 ? `Có ${due} thẻ chờ ôn nè!` : "Chọn bộ từ nào ta?"}>
         <HeroStat>
           <Library className="h-4 w-4 text-pink" /> {sorted.length} bộ từ
         </HeroStat>
@@ -74,8 +82,8 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
             <RotateCcw className="h-7 w-7 transition-transform duration-500 group-hover:-rotate-180" strokeWidth={2.5} />
           </span>
           <div className="flex-1">
-            <p className="font-display text-xl font-extrabold">{due} từ đến hạn ôn tập</p>
-            <p className="text-sm font-semibold text-white/90">Ôn đúng lúc sắp quên giúp nhớ lâu gấp nhiều lần.</p>
+            <p className="font-display text-xl font-extrabold">{due} thẻ đến hạn ôn tập</p>
+            <p className="text-sm font-semibold text-white/90">{dueParts.join(", ")}</p>
           </div>
           <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-line bg-white text-pink transition-transform group-hover:translate-x-1">
             <ArrowRight className="h-5 w-5" />

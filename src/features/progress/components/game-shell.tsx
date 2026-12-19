@@ -193,15 +193,15 @@ export function GameResult({
           <span className="shrink-0 text-sm font-extrabold text-pink">Ôn ngay</span>
         </Link>
       ) : (
-        score > 0 && <p className="mt-5 text-sm font-bold text-success">Không sai từ nào, trí nhớ của bạn đang rất tốt!</p>
+        total > 0 && score >= total && <p className="mt-5 text-sm font-bold text-success">Không sai câu nào, bạn đang tiến bộ rất tốt!</p>
       )}
 
       <div className="mt-6 grid grid-cols-2 gap-3">
         <Link href={backHref} className={buttonClass("secondary", "lg")}>
           Xong
         </Link>
-        <Button size="lg" onClick={onReplay}>
-          <RotateCcw className="h-5 w-5" /> Chơi lại
+        <Button size="lg" className="max-sm:px-3" onClick={onReplay}>
+          <RotateCcw className="h-5 w-5" /> <span className="whitespace-nowrap">Chơi lại</span>
         </Button>
       </div>
     </motion.div>

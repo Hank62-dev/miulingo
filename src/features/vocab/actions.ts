@@ -54,6 +54,23 @@ export async function saveReview(vocabId: string, rating: Rating) {
   return { ok: true as const, intervalDays: next.intervalDays, status: next.status };
 }
 
+/** Grades one word from the notebook, on its own schedule. */
+export async function saveNoteReview(id: string, rating: Rating) {
+  const parsed = ReviewInput.safeParse({ vocabId: id, rating });
+  if (!parsed.success) return { ok: false as const };
+  const supabase = await createClient();
+  const { data: row } = await supabase.from("notebook_words").select("repetition, interval_days, ease_factor").eq("id", id).maybeSingle();
+  if (!row) return { ok: false as const };
+  const next = review({ repetition: row.repetition, intervalDays: row.interval_days, easeFactor: row.ease_factor }, parsed.data.rating);
+  const { error } = await supabase
+    .from("notebook_words")
+    .update({ repetition: next.repetition, interval_days: next.intervalDays, ease_factor: next.easeFactor, next_review_at: next.nextReviewAt.toISOString() })
+    .eq("id", id);
+  if (error) return { ok: false as const };
+  revalidatePath("/", "layout");
+  return { ok: true as const };
+}
+
 const Answers = z.array(z.object({ id: z.uuid(), ok: z.boolean() })).min(1).max(60);
 
 /** Remembers which words a game got right or wrong: misses come back for review and into "Từ yếu". */

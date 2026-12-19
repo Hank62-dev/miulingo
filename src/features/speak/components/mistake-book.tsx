@@ -4,50 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, Dumbbell, Mic, RotateCcw, Trash2, X } from "lucide-react";
-import { deleteMistake, practiseMistake, setMistakeLearned } from "@/features/speak/actions";
-import { acceptedAnswers, loose } from "@/features/speak/lib/answers";
+import { deleteMistake, setMistakeLearned } from "@/features/speak/actions";
+import { fixedSentence, MISTAKE_GOAL, type Mistake } from "@/features/speak/lib/mistakes";
+import { MistakeCard, type MistakeUpdate } from "./mistake-card";
 import { Button, buttonClass } from "@/shared/ui/button";
 import { SpeakButton } from "@/shared/components/speak-button";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
-import { sfx } from "@/shared/lib/sfx";
 import { shuffle, cn } from "@/shared/lib/utils";
-import { personalize } from "@/shared/lib/call-name";
-import { useUser } from "@/features/shell/components/store-hydrator";
-
-export type Mistake = {
-  id: string;
-  scenario_title: string | null;
-  said: string | null;
-  wrong: string;
-  right_text: string;
-  explain_vi: string | null;
-  practised: number;
-  mastered: boolean;
-  created_at: string;
-};
 
 const ROUND = 8;
-
-/** The learner's sentence split around the wrong part, so it can be underlined. */
-function splitSaid(m: Mistake) {
-  const said = m.said ?? "";
-  const at = said.toLowerCase().indexOf(m.wrong.toLowerCase());
-  if (at < 0) return null;
-  return { before: said.slice(0, at), part: said.slice(at, at + m.wrong.length), after: said.slice(at + m.wrong.length) };
-}
-
-/** The learner's sentence with the first accepted fix in place, for reading aloud. */
-function fixedSentence(m: Mistake) {
-  const s = splitSaid(m);
-  const r = acceptedAnswers(m.right_text)[0] ?? m.right_text;
-  return s ? `${s.before}${r}${s.after}` : r;
-}
-
-/** Each accepted fix on its own, and each put back into the learner's sentence. */
-function accepted(m: Mistake) {
-  const s = splitSaid(m);
-  return acceptedAnswers(m.right_text).flatMap((r) => (s ? [r, `${s.before}${r}${s.after}`] : [r])).map(loose);
-}
 
 export function MistakeBook({ initial }: { initial: Mistake[] }) {
   const [items, setItems] = useState(initial);
@@ -72,7 +37,7 @@ export function MistakeBook({ initial }: { initial: Mistake[] }) {
   }
 
   async function toggleLearned(m: Mistake) {
-    update(m.id, { mastered: !m.mastered, practised: m.mastered ? 0 : 2 });
+    update(m.id, { mastered: !m.mastered, practised: m.mastered ? 0 : MISTAKE_GOAL });
     await setMistakeLearned(m.id, !m.mastered);
   }
 
@@ -94,7 +59,7 @@ export function MistakeBook({ initial }: { initial: Mistake[] }) {
     return (
       <Practice
         round={round}
-        onAnswer={(m, ok, res) => res && update(m.id, { practised: res.practised, mastered: res.mastered })}
+        onSaved={(m, patch) => update(m.id, patch)}
         onExit={() => setRound(null)}
       />
     );
@@ -153,7 +118,7 @@ function MistakeList({
             {m.explain_vi && <p className="mt-0.5 text-sm text-ink-soft">{m.explain_vi}</p>}
             <p className="mt-1 text-xs font-semibold text-muted">
               {m.scenario_title ?? "Luyện nói"} · {new Date(m.created_at).toLocaleDateString("vi-VN")}
-              {!m.mastered && m.practised > 0 && ` · đúng ${m.practised}/2`}
+              {!m.mastered && m.practised > 0 && ` · đúng ${m.practised}/${MISTAKE_GOAL}, hẹn ôn ${new Date(m.next_review_at).toLocaleDateString("vi-VN")}`}
             </p>
             {onPractise && (
               <button type="button" onClick={() => onPractise(m)} className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-xl bg-pink-faint px-3 text-sm font-extrabold text-pink hover:bg-pink-soft">
@@ -180,19 +145,8 @@ function MistakeList({
   );
 }
 
-function Practice({
-  round,
-  onAnswer,
-  onExit,
-}: {
-  round: Mistake[];
-  onAnswer: (m: Mistake, ok: boolean, res: { practised: number; mastered: boolean } | null) => void;
-  onExit: () => void;
-}) {
-  const user = useUser();
+function Practice({ round, onSaved, onExit }: { round: Mistake[]; onSaved: (m: Mistake, update: MistakeUpdate) => void; onExit: () => void }) {
   const [i, setI] = useState(0);
-  const [typed, setTyped] = useState("");
-  const [checked, setChecked] = useState<boolean | null>(null);
   const [right, setRight] = useState(0);
   const m = round[i];
 
@@ -202,32 +156,12 @@ function Practice({
         <p className="font-display text-3xl font-extrabold">
           Sửa đúng {right}/{round.length}
         </p>
-        <p className="mt-1 text-ink-soft">Lỗi nào sửa đúng 2 lần liền sẽ chuyển sang mục Đã nhớ.</p>
+        <p className="mt-1 text-ink-soft">Miu sẽ hỏi lại sau vài ngày. Đúng {MISTAKE_GOAL} lần như vậy thì lỗi chuyển sang mục Đã nhớ.</p>
         <Button size="lg" className="mt-5" onClick={onExit}>
           Về sổ lỗi
         </Button>
       </div>
     );
-  }
-
-  const parts = splitSaid(m);
-
-  async function check() {
-    if (checked !== null || !typed.trim()) return;
-    const ok = accepted(m).includes(loose(typed));
-    setChecked(ok);
-    if (ok) {
-      setRight((n) => n + 1);
-      sfx.correct();
-    } else sfx.wrong();
-    const r = await practiseMistake(m.id, ok);
-    onAnswer(m, ok, r.ok ? { practised: r.practised, mastered: r.mastered } : null);
-  }
-
-  function next() {
-    setI((n) => n + 1);
-    setTyped("");
-    setChecked(null);
   }
 
   return (
@@ -243,65 +177,17 @@ function Practice({
           {i + 1}/{round.length}
         </span>
       </div>
-
       <AnimatePresence mode="wait">
         <motion.div key={m.id} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }}>
-          <p className="text-sm font-bold text-pink">Sửa phần gạch dưới cho đúng</p>
-          <p className="mt-2 font-display text-2xl font-bold leading-snug">
-            {parts ? (
-              <>
-                {parts.before}
-                <span className="rounded bg-danger-soft px-1 underline decoration-danger decoration-wavy decoration-2 underline-offset-4">{parts.part}</span>
-                {parts.after}
-              </>
-            ) : (
-              <span className="rounded bg-danger-soft px-1 underline decoration-danger decoration-wavy decoration-2 underline-offset-4">{m.wrong}</span>
-            )}
-          </p>
-          {m.scenario_title && <p className="mt-1 text-xs font-semibold text-muted">Trong tình huống: {m.scenario_title}</p>}
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (checked === null) void check();
-              else next();
+          <MistakeCard
+            mistake={m}
+            last={i + 1 >= round.length}
+            onSaved={(update) => onSaved(m, update)}
+            onDone={(ok) => {
+              if (ok) setRight((n) => n + 1);
+              setI((n) => n + 1);
             }}
-            className="mt-6"
-          >
-            {checked === null ? (
-              <input
-                autoFocus
-                value={typed}
-                onChange={(e) => setTyped(e.target.value)}
-                className="h-14 w-full rounded-2xl border-2 border-line bg-surface px-4 font-display text-xl font-bold outline-none focus:shadow-brut-pink"
-                placeholder="Gõ cách nói đúng…"
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                enterKeyHint="done"
-                aria-label="Cách nói đúng"
-              />
-            ) : (
-              <div className={cn("rounded-2xl p-4", checked ? "bg-success-soft" : "bg-danger-soft")} aria-live="polite">
-                <p className="font-display text-lg font-extrabold">{checked ? personalize("Chuẩn rồi, {ten} ơi!", user?.displayName) : "Chưa đúng"}</p>
-                {!checked && (
-                  <p className="mt-1">
-                    Bạn gõ: <span className="line-through">{typed}</span>
-                  </p>
-                )}
-                <div className="mt-2 flex items-center gap-2">
-                  <p className="flex-1 text-lg">
-                    Đúng là: <b>{m.right_text}</b>
-                  </p>
-                  <SpeakButton text={fixedSentence(m)} size="sm" />
-                </div>
-                {m.explain_vi && <p className="mt-1 text-sm text-ink-soft">{m.explain_vi}</p>}
-              </div>
-            )}
-            <Button type="submit" size="lg" className="mt-4 w-full" disabled={checked === null && !typed.trim()}>
-              {checked === null ? "Kiểm tra" : i + 1 >= round.length ? "Xem kết quả" : "Câu tiếp theo"}
-            </Button>
-          </form>
+          />
         </motion.div>
       </AnimatePresence>
     </div>

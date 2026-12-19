@@ -157,7 +157,7 @@ export function kindsForActivity(activity: string, refId: string | undefined): {
   if (refId === "tu-yeu") return [{ kind: "weak", ref: null }];
   if (activity === "lesson") return [{ kind: "lesson", ref: refId }];
   if (activity === "ai_session") return [{ kind: "speak", ref: refId }];
-  if (activity === "video_watch") return [{ kind: "video", ref: refId }];
+  if (activity === "video_watch" || activity === "shadowing") return [{ kind: "video", ref: refId }];
   // Dictation is both a vocabulary game and the video exercise: the ref tells them apart.
   if (activity === "dictation") return [{ kind: "deck", ref: refId }, { kind: "video", ref: refId }];
   return [{ kind: "deck", ref: refId }];

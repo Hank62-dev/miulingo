@@ -21,7 +21,7 @@ export default async function NotebookPage() {
       </Link>
       <header>
         <h1 className="font-display text-3xl font-extrabold sm:text-4xl"><span className="inline-flex items-center gap-3">Sổ tay của tôi <NotebookPen className="h-8 w-8 text-pink" /></span></h1>
-        <p className="mt-1 text-ink-soft">Những từ bạn lưu khi xem video hoặc trò chuyện với AI.</p>
+        <p className="mt-1 text-ink-soft">Những từ bạn lưu khi xem video hoặc trò chuyện với AI. Miu sẽ hỏi lại đúng lúc trong phần Ôn tập, kèm câu gốc.</p>
       </header>
       <NotebookList initial={data ?? []} />
     </div>

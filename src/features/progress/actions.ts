@@ -6,7 +6,7 @@ import { createClient } from "@/shared/supabase/server";
 import { completeMatchingTask } from "@/features/plan/lib/plan-data";
 
 const ActivitySchema = z.object({
-  activity: z.enum(["flashcard", "speed_match", "audio_sniper", "context_cloze", "video_watch", "dictation", "ai_session", "mix"]),
+  activity: z.enum(["flashcard", "speed_match", "audio_sniper", "context_cloze", "video_watch", "dictation", "ai_session", "mix", "shadowing"]),
   score: z.number().int().min(0).max(1000),
   total: z.number().int().min(0).max(1000),
   refId: z.string().max(100).optional(),

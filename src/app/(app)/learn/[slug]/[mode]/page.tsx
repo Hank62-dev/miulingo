@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getDeck, getWeakDeck, WEAK_MIN, WEAK_SLUG } from "@/features/vocab/lib/decks";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { GAME_MODES, type GameMode, type ReviewCard } from "@/features/vocab/lib/vocab";
-import { FlashcardGame } from "@/features/vocab/games/flashcard-game";
+import { ReviewSession } from "@/features/review/components/review-session";
 import { SpeedMatchGame } from "@/features/vocab/games/speed-match-game";
 import { AudioSniperGame } from "@/features/vocab/games/audio-sniper-game";
 import { ClozeGame } from "@/features/vocab/games/cloze-game";
@@ -45,7 +45,7 @@ export default async function GamePage({ params }: PageProps<"/learn/[slug]/[mod
           intervalDays: p.get(w.id)?.interval_days ?? 0,
           easeFactor: p.get(w.id)?.ease_factor ?? 2.5,
         }));
-        return <FlashcardGame cards={cards} exitHref={exitHref} refId={refId} />;
+        return <ReviewSession items={cards.map((card) => ({ kind: "word" as const, id: card.id, card }))} exitHref={exitHref} refId={refId} />;
       }
       case "speed-match":
         return <SpeedMatchGame words={words} exitHref={exitHref} refId={refId} />;

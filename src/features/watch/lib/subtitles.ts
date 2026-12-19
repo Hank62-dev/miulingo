@@ -91,6 +91,14 @@ export function stripSpokenTime(text: string, seconds: number): string {
   return total === seconds ? text.slice(m[0].length).trim() : text;
 }
 
+/** Places of the lines with a number of words that suits an exercise: not too short, not too long. */
+export function sayableLines(lines: SubtitleLine[], min: number, max: number): number[] {
+  return lines.flatMap((l, i) => {
+    const n = l.en.split(/\s+/).filter((w) => /[A-Za-z]/.test(w)).length;
+    return n >= min && n <= max ? [i] : [];
+  });
+}
+
 export type Token = { text: string; word: boolean };
 
 export function tokenize(sentence: string): Token[] {

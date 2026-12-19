@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, BookX } from "lucide-react";
 import { createClient, getUser } from "@/shared/supabase/server";
+import { MISTAKE_COLUMNS } from "@/features/speak/lib/mistakes";
 import { MistakeBook } from "@/features/speak/components/mistake-book";
 
 export const metadata: Metadata = { title: "Sổ lỗi sai" };
@@ -10,7 +11,7 @@ export default async function MistakesPage() {
   const [user, supabase] = await Promise.all([getUser(), createClient()]);
   const { data } = await supabase
     .from("speaking_mistakes")
-    .select("id, scenario_title, said, wrong, right_text, explain_vi, practised, mastered, created_at")
+    .select(MISTAKE_COLUMNS)
     .eq("user_id", user!.id)
     .order("created_at", { ascending: false })
     .limit(300);
@@ -27,7 +28,7 @@ export default async function MistakesPage() {
           </span>
         </h1>
         <p className="mt-1 max-w-xl text-ink-soft">
-          Những chỗ Miu đã sửa khi bạn luyện nói. Sửa lại đúng 2 lần liền thì lỗi đó được tính là đã nhớ.
+          Những chỗ Miu đã sửa khi bạn luyện nói. Miu hỏi lại cách nhau vài ngày, sửa đúng 3 lần thì lỗi đó được tính là đã nhớ.
         </p>
       </header>
       <MistakeBook initial={data ?? []} />

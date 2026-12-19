@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, PenLine, Play, RotateCcw, Sparkles, Zap, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clapperboard, Coins, Flame, Headphones, MessageCircleHeart, MessagesSquare, Mic, PenLine, Play, RotateCcw, Sparkles, Timer, Zap, type LucideIcon } from "lucide-react";
 import { RankIcon } from "@/shared/ui/icons";
 import { Tilt } from "@/shared/ui/tilt";
 import { SeasonCard } from "@/features/seasons/components/season";
@@ -97,7 +97,7 @@ export function HomeDashboard({
         : goalDone
       ? "{ten} xong mục tiêu hôm nay rồi! 🎉"
       : dueCount > 0
-        ? `{ten} ơi, có ${dueCount} từ cần ôn nè!`
+        ? `{ten} ơi, có ${dueCount} thẻ cần ôn nè!`
         : user.streakDays === 0
           ? "Bắt đầu chuỗi ngày học nào {ten}!"
           : "Học tiếp thôi {ten} ơi! 💪",
@@ -120,7 +120,7 @@ export function HomeDashboard({
       icon: Zap,
     },
     {
-      label: dueCount > 0 ? `Ôn ${dueCount} từ đến hạn` : "Không còn từ nào cần ôn",
+      label: dueCount > 0 ? `Ôn ${dueCount} thẻ đến hạn` : "Không còn gì cần ôn",
       value: dueCount > 0 ? 0 : 1,
       total: 1,
       href: "/learn/review",
@@ -217,7 +217,7 @@ export function HomeDashboard({
               </>
             ) : dueCount > 0 ? (
               <>
-                <RotateCcw className="h-5 w-5" strokeWidth={2.75} /> Ôn {dueCount} từ đến hạn
+                <RotateCcw className="h-5 w-5" strokeWidth={2.75} /> Ôn {dueCount} thẻ đến hạn
               </>
             ) : (
               <>
@@ -225,12 +225,20 @@ export function HomeDashboard({
               </>
             )}
           </Link>
-          <Link
-            href="/speak"
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-4 font-display font-extrabold text-ink-soft hover:bg-surface/70 hover:text-ink"
-          >
-            <MessageCircleHeart className="h-5 w-5 text-pink" strokeWidth={2.5} /> Nói chuyện với Miu
-          </Link>
+          <div className="flex items-center justify-center gap-1">
+            <Link
+              href="/learn/5-phut"
+              className="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 border-line bg-surface px-4 font-display font-extrabold shadow-brut-sm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none max-sm:flex-1 max-sm:px-2"
+            >
+              <Timer className="h-5 w-5 text-pink" strokeWidth={2.5} /> Học 5 phút
+            </Link>
+            <Link
+              href="/speak"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl whitespace-nowrap px-4 font-display font-extrabold text-ink-soft max-sm:flex-1 max-sm:px-2 hover:bg-surface/70 hover:text-ink"
+            >
+              <MessageCircleHeart className="h-5 w-5 text-pink" strokeWidth={2.5} /> Nói chuyện với Miu
+            </Link>
+          </div>
         </div>
       </section>
 
