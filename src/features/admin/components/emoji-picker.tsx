@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, X } from "lucide-react";
-import { EMOJI_GROUPS, emojiUrl } from "@/features/admin/lib/emoji-data";
+import { EMOJI_GROUPS } from "@/features/admin/lib/emoji-data";
+import { emojiUrl } from "@/shared/lib/emoji";
 import { cn } from "@/shared/lib/utils";
 
 const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();

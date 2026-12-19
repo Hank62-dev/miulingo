@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ChevronRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { reorder, setPublic } from "@/features/admin/actions";
-import { EmptyState, Input, LEVEL_VI, Select, Toggle, useToast } from "./ui";
-import { EmojiImg } from "./emoji-picker";
+import { EmptyState, Input, LEVEL_VI, Select, useToast } from "./ui";
+import { CARD_GRID, ContentCard } from "./content-card";
 import { SortableList } from "./sortable";
 import { cn } from "@/shared/lib/utils";
 
@@ -27,7 +26,7 @@ export type ListItem = {
 const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 /**
- * A content list for decks, lessons or scenarios: search, level and status filters, groups,
+ * The cards of decks, lessons or scenarios: search, level and status filters, groups,
  * drag to set the order learners see, and a switch to show or hide each item straight away.
  */
 export function ContentList({
@@ -144,7 +143,7 @@ export function ContentList({
           .map((g) => (
             <section key={g.name} aria-label={g.name || undefined}>
               {groupNoun && (
-                <h2 className="mb-1 font-display text-lg font-extrabold">
+                <h2 className="mb-2.5 font-display text-lg font-extrabold">
                   {g.name} <span className="text-sm font-bold text-muted">{g.items.length}</span>
                 </h2>
               )}
@@ -155,31 +154,20 @@ export function ContentList({
                 disabled={filtering}
                 onChange={(next) => setItems((all) => [...all.filter((i) => (i.group ?? "") !== g.name), ...next].sort(byGroup(groups)))}
                 onDone={(next) => void saveOrder(next.map((i) => i.id))}
-                className="divide-y-2 divide-line/10 border-y-2 border-line/10"
+                grid
+                className={CARD_GRID}
               >
                 {(it, grip) => (
-                  <div className={cn("flex items-center gap-2 py-2", !grip && "pl-2")}>
-                    {grip}
-                    {it.emoji !== undefined && (
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-pink-faint text-lg" aria-hidden>
-                        <EmojiImg emoji={it.emoji || "📚"} className="h-6 w-6 text-lg" />
-                      </span>
-                    )}
-                    <Link href={it.href} className="group min-w-0 flex-1 py-1">
-                      <p className="truncate font-bold group-hover:text-pink">{it.title}</p>
-                      <p className="flex flex-wrap items-center gap-x-3 text-xs font-semibold text-muted">
-                        <span>{LEVEL_VI[it.level] ?? it.level}</span>
-                        {it.meta?.map((m) => (
-                          <span key={m}>{m}</span>
-                        ))}
-                        {!it.is_public && <span className="font-extrabold text-ink-soft">Bản nháp</span>}
-                      </p>
-                    </Link>
-                    <Toggle checked={it.is_public} onChange={(on) => void togglePublic(it, on)} label="" ariaLabel={`Hiện “${it.title}” cho học viên`} />
-                    <Link href={it.href} aria-label={`Sửa “${it.title}”`} className="grid h-10 w-8 shrink-0 place-items-center text-muted hover:text-pink">
-                      <ChevronRight className="h-4 w-4" />
-                    </Link>
-                  </div>
+                  <ContentCard
+                    href={it.href}
+                    title={it.title}
+                    level={it.level}
+                    meta={it.meta}
+                    emoji={it.emoji}
+                    isPublic={it.is_public}
+                    onToggle={(on) => void togglePublic(it, on)}
+                    grip={grip}
+                  />
                 )}
               </SortableList>
             </section>

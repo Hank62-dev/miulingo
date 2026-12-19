@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight, MonitorPlay, Plus, Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { setVideoPublic } from "@/features/admin/actions";
-import { AdminHeader, EmptyState, Input, LEVEL_VI, Select, Toggle, useToast } from "./ui";
-import { EmojiImg } from "./emoji-picker";
+import { AdminHeader, EmptyState, Input, Select, useToast } from "./ui";
+import { CARD_GRID, ContentCard } from "./content-card";
 import { cn } from "@/shared/lib/utils";
 
 type V = { id: string; slug: string | null; title: string; level: string | null; category: string | null; source: string; cover_emoji: string | null; youtube_id: string | null; is_public: boolean; lines: number };
@@ -88,26 +88,19 @@ export function VideoList({ videos: initial }: { videos: V[] }) {
           {shown.length === 0 ? (
             <EmptyState title="Không có bài nào khớp">Thử bỏ bớt bộ lọc.</EmptyState>
           ) : (
-            <ul className="divide-y-2 divide-line/10 border-y-2 border-line/10">
+            <ul className={CARD_GRID}>
               {shown.map((v) => (
-                <li key={v.id} className="flex items-center gap-3 py-2">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-line bg-pink-faint text-lg" aria-hidden>
-                    {isYt(v) ? <MonitorPlay className="h-5 w-5 text-[#e5484d]" /> : <EmojiImg emoji={v.cover_emoji || "💬"} className="h-6 w-6 text-lg" />}
-                  </span>
-                  <Link href={`/admin/videos/${v.id}`} className="group min-w-0 flex-1 py-1">
-                    <p className="truncate font-bold group-hover:text-pink">{v.title}</p>
-                    <p className="flex flex-wrap gap-x-3 text-xs font-semibold text-muted">
-                      <span>{isYt(v) ? "YouTube" : "Hội thoại"}</span>
-                      {v.category && <span>{v.category}</span>}
-                      <span>{LEVEL_VI[v.level ?? ""] ?? v.level}</span>
-                      <span>{v.lines} câu</span>
-                      {!v.is_public && <span className="font-extrabold text-ink-soft">Bản nháp</span>}
-                    </p>
-                  </Link>
-                  <Toggle checked={v.is_public} onChange={(on) => void toggle(v, on)} label="" ariaLabel={`Hiện “${v.title}” cho học viên`} />
-                  <Link href={`/admin/videos/${v.id}`} aria-label={`Sửa “${v.title}”`} className="grid h-10 w-8 shrink-0 place-items-center text-muted hover:text-pink">
-                    <ChevronRight className="h-4 w-4" />
-                  </Link>
+                <li key={v.id}>
+                  <ContentCard
+                    href={`/admin/videos/${v.id}`}
+                    title={v.title}
+                    level={v.level ?? ""}
+                    meta={[isYt(v) ? "YouTube" : "Hội thoại", `${v.lines} câu`]}
+                    emoji={v.cover_emoji || "💬"}
+                    youtubeId={isYt(v) ? v.youtube_id : null}
+                    isPublic={v.is_public}
+                    onToggle={(on) => void toggle(v, on)}
+                  />
                 </li>
               ))}
             </ul>
