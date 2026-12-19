@@ -45,9 +45,10 @@ và một lộ trình học AI xếp riêng cho từng ngày.
 | | |
 |---|---|
 | 🗺️ **Lộ trình học AI** | Nhập mục tiêu, số phút mỗi ngày, ngày học và độ dài 2, 4 hoặc 8 tuần. Miu phân tích trình độ rồi xếp bài cho từng ngày. Bài lỡ tự dời sang ngày sau, cuối tuần có nhận xét và xếp lại tuần kế tiếp. Cả hành trình hiện thành bàn cờ: học xong một ngày, Miu nhảy thêm một ô tới lâu đài. |
-| 🃏 **5 trò chơi từ vựng** | Smart Flashcard ôn theo SM-2, Ghép cặp Siêu tốc, Bắn tỉa Âm thanh, Vua Điền khuyết và Nghe chép chính tả. Có ôn tập theo lịch và sổ tay từ. |
+| 🃏 **5 trò chơi từ vựng** | Smart Flashcard ôn theo SM-2, Ghép cặp Siêu tốc, Bắn tỉa Âm thanh, Vua Điền khuyết và Nghe chép chính tả. |
+| 🔁 **Ôn tập chung** | Từ đã học, từ lưu trong sổ tay (kèm câu gốc) và câu từng nói sai cùng về một buổi ôn, mỗi thứ theo lịch nhắc riêng. Bận thì có bài *Học 5 phút*: trộn ôn thẻ, nghe xếp câu và nói theo. |
 | 📖 **Bài học** | Bài ngữ pháp và mẫu câu ngắn, học xong tự đánh dấu trong lộ trình. |
-| 🎬 **Xem & nghe** | Hội thoại và video YouTube có phụ đề Anh–Việt chạy theo từng câu. Lọc theo loại rồi theo cấp độ, bấm vào từ để tra nghĩa, chép chính tả từng đoạn, tự thêm video kèm phụ đề. |
+| 🎬 **Xem & nghe** | Hội thoại và video YouTube có phụ đề Anh–Việt chạy theo từng câu. Lọc theo loại rồi theo cấp độ, bấm vào từ để tra nghĩa, nói đuổi (nghe rồi nói theo, từ nào chưa nghe ra được tô vàng), chép chính tả từng đoạn, tự thêm video kèm phụ đề. |
 | 🎙️ **Luyện nói với AI** | Tám chuyện tự do hoặc nhập vai theo tình huống, mỗi thứ là một đoạn chat với Miu: nhắn chữ, gửi tin thoại, hoặc gọi video 1-1 và nói chuyện tự nhiên, không cần bấm nút. AI chấm điểm, sửa lỗi và gợi ý cách nói hay hơn. Lỗi sai gom vào sổ riêng để luyện lại. |
 | 🔥 **Động lực mỗi ngày** | XP, xu, chuỗi ngày học, nhiệm vụ ngày, bảng xếp hạng 7 ngày và lịch hoạt động 12 tuần. |
 | 🎀 **Miu của riêng bạn** | Dùng xu mua phụ kiện và bộ lông cho Miu. 17 theme (theme nào cũng có màu hồng), sáng/tối, trang trí theo mùa. |
@@ -179,7 +180,7 @@ App được làm cho một người học, nên gói miễn phí của Gemini A
 | Nhóm | Bảng chính |
 |---|---|
 | Người học | `profiles`, hoạt động, nhiệm vụ ngày, quota AI |
-| Từ vựng | bộ từ, từ, tiến độ ôn SM-2, sổ tay |
+| Từ vựng | bộ từ, từ, tiến độ ôn SM-2, sổ tay (có lịch ôn riêng) |
 | Nội dung | bài học, hội thoại, video và phụ đề, tình huống nói |
 | Lộ trình | `learning_plans`, `plan_tasks` |
 | Cửa hàng | đồ cho Miu, đồ đã mua, đồ đang mặc |
@@ -210,6 +211,7 @@ miulingo/
 │   │   └── api/              # speak, dictionary, admin
 │   ├── features/
 │   │   ├── plan/             # Lộ trình học: AI xếp bài, dời bài lỡ, nhìn lại tuần
+│   │   ├── review/           # Buổi ôn chung và bài 5 phút
 │   │   ├── vocab/            # Bộ từ, SM-2, 5 trò chơi
 │   │   ├── lessons/          # Bài học Markdown
 │   │   ├── watch/            # Video, phụ đề, tra từ, chép chính tả
