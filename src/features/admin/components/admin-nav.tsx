@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { lockAdmin } from "@/features/admin/lock-actions";
-import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, Library, MessagesSquare } from "lucide-react";
+import { ArrowLeft, BookText, Lock, Clapperboard, FileUp, GraduationCap, History, Inbox, KeyRound, LayoutDashboard, Library, MessagesSquare, Users } from "lucide-react";
 import { Logo } from "@/features/shell/components/logo";
 import { cn } from "@/shared/lib/utils";
-import { OpenTab } from "@/features/shell/components/sidebar";
+import { OpenTab, railGap, railGroup, railHeading } from "@/features/shell/components/sidebar";
 
 /** Grouped as the rail shows them: the content itself first, then the AI helpers, then accounts and the record. */
 export const ADMIN_NAV = [
@@ -18,7 +18,8 @@ export const ADMIN_NAV = [
   { href: "/admin/scenarios", label: "Tình huống nói", icon: MessagesSquare, group: "Nội dung" },
   { href: "/admin/import", label: "Nhập bằng AI", icon: FileUp, group: "AI" },
   { href: "/admin/drafts", label: "Bản nháp AI", icon: Inbox, group: "AI" },
-  { href: "/admin/activation", label: "Mã kích hoạt", icon: KeyRound, group: "Hệ thống" },
+  { href: "/admin/learners", label: "Học viên", icon: Users, group: "Người dùng" },
+  { href: "/admin/activation", label: "Mã kích hoạt", icon: KeyRound, group: "Người dùng" },
   { href: "/admin/audit", label: "Nhật ký", icon: History, group: "Hệ thống" },
 ];
 
@@ -36,35 +37,31 @@ function Count({ n, className }: { n: number; className?: string }) {
   );
 }
 
-/** Room a group heading takes above its first item (the mt-5 on that item). */
-const HEADING_GAP = 20;
-
 export function AdminNav({ pendingDrafts = 0 }: { pendingDrafts?: number }) {
   const pathname = useNavTarget();
   const open = ADMIN_NAV.findIndex((item) => isActive(pathname, item.href));
   return (
     <>
-      {/* Desktop rail */}
       {/* Desktop rail, built like the learner sidebar: the open tab joins the page on the right. */}
       <aside className="nav-rail sticky top-0 z-40 hidden h-dvh w-60 shrink-0 flex-col py-6 pl-4 lg:flex">
         <div className="pl-2 pr-4">
           <Logo />
           <p className="mt-1 text-xs font-extrabold text-pink">Khu quản trị</p>
         </div>
-        <nav className="relative mt-6 flex flex-1 flex-col gap-1" aria-label="Quản trị">
-          <OpenTab index={open} extra={HEADING_GAP * ADMIN_NAV.slice(0, open + 1).filter((item, i) => item.group && item.group !== ADMIN_NAV[i - 1]?.group).length} />
+        <nav className="relative mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Quản trị">
+          <OpenTab index={open} extra={railGap(ADMIN_NAV, open)} />
           {ADMIN_NAV.map((item, i) => {
             const active = isActive(pathname, item.href);
-            const heading = item.group && item.group !== ADMIN_NAV[i - 1]?.group ? item.group : null;
+            const heading = railGroup(ADMIN_NAV, i);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                data-group={heading ?? undefined}
+                data-group={heading}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex h-12 items-center gap-3 rounded-l-2xl pl-4 font-display text-[15px] font-bold outline-none transition-colors",
-                  heading && "mt-5 before:absolute before:-top-5 before:left-4 before:text-xs before:font-extrabold before:text-muted before:content-[attr(data-group)]",
+                  "relative flex h-12 shrink-0 items-center gap-3 rounded-l-2xl pl-4 font-display text-[15px] font-bold outline-none transition-colors",
+                  heading && railHeading,
                   active ? "text-ink" : "mr-4 rounded-r-2xl text-ink-soft hover:bg-surface/70 hover:text-ink focus-visible:bg-surface/70",
                 )}
               >

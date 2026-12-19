@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useEffect, useState } from "react";
 import { BookOpen, Clapperboard, Headphones, Home, MessageCircleHeart, LayoutGrid, LogOut, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
-import { NAV_ITEMS } from "./nav-items";
+import { NAV_ITEMS, type NavItem } from "./nav-items";
 import { Logo } from "./logo";
 import { ThemeButton } from "@/shared/components/theme-toggle";
 import { useUser } from "./store-hydrator";
@@ -54,6 +54,20 @@ function Tip({ label }: { label: string }) {
   );
 }
 
+/** Room a group heading takes above its first item (the mt-5 in railHeading). */
+const HEADING_GAP = 20;
+
+type RailItem = { group?: string };
+/** The heading to show above item `i`, when it is the first of its group. */
+export const railGroup = (items: RailItem[], i: number) => (items[i].group && items[i].group !== items[i - 1]?.group ? items[i].group : undefined);
+/** Pixels of headings down to and including item `i`. */
+export const railGap = (items: RailItem[], i: number) => HEADING_GAP * items.slice(0, i + 1).filter((_, at) => railGroup(items, at)).length;
+/** Goes on an item that has `data-group`. */
+export const railHeading = "mt-5 before:absolute before:-top-5 before:left-4 before:text-xs before:font-extrabold before:text-muted before:content-[attr(data-group)]";
+/** While this rail is collapsed, a short rule stands in for the heading. */
+const collapsedHeading =
+  "collapsed:before:-top-3 collapsed:before:left-1/2 collapsed:before:h-0.5 collapsed:before:w-6 collapsed:before:-translate-x-1/2 collapsed:before:rounded-full collapsed:before:bg-ink/15 collapsed:before:content-['']";
+
 /** One tab row (h-12) plus the gap between rows (gap-1). */
 const NAV_STEP = 52;
 
@@ -62,7 +76,7 @@ const NAV_STEP = 52;
  * corners, with a pink marker. It glides by its top edge, not by transform: a transform would break
  * the page's fixed background on it and flash a stray gradient while moving. Rows must be h-12, gap-1.
  */
-/** `extra`: pixels of headings or gaps above the open item that the plain row step does not count. */
+/** `extra`: pixels of headings or gaps above the open item that the plain row step does not count (see railGap). */
 export function OpenTab({ index, extra = 0 }: { index: number; extra?: number }) {
   if (index < 0) return null;
   return (
@@ -86,7 +100,7 @@ export function Sidebar() {
   const isAdmin = useUser()?.isAdmin ?? false;
   const muted = useSoundStore((s) => s.muted);
   const toggleMuted = useSoundStore((s) => s.toggleMuted);
-  const items = [...NAV_ITEMS, { href: "/profile", label: "Hồ sơ", icon: User }, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck }] : [])];
+  const items: NavItem[] = [...NAV_ITEMS, { href: "/profile", label: "Hồ sơ", icon: User, group: "Của bạn" }, ...(isAdmin ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck, group: "Hệ thống" }] : [])];
   const activeIndex = items.findIndex((i) => pathname === i.href || pathname.startsWith(i.href + "/"));
 
   return (
@@ -114,16 +128,19 @@ export function Sidebar() {
       <nav className="relative flex flex-1 flex-col gap-1" aria-label="Điều hướng chính">
         {/* One tab background that glides by its top edge, not by transform: a transform would
             break the page's fixed background on it and flash a stray gradient while moving. */}
-        <OpenTab index={activeIndex} />
-        {items.map((item) => {
+        <OpenTab index={activeIndex} extra={railGap(items, activeIndex)} />
+        {items.map((item, i) => {
+          const heading = railGroup(items, i);
           const active = pathname === item.href || pathname.startsWith(item.href + "/");
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
+              data-group={heading}
               aria-current={active ? "page" : undefined}
               className={cn(
+                heading && [railHeading, collapsedHeading],
                 "group/tip relative flex h-12 items-center gap-3 rounded-l-2xl pl-4 font-display text-[15px] font-bold outline-none transition-colors collapsed:justify-center collapsed:pl-0",
                 active ? "text-ink" : "mr-4 rounded-r-2xl text-ink-soft hover:bg-surface/70 hover:text-ink focus-visible:bg-surface/70 collapsed:mr-3",
               )}
