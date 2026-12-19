@@ -17,7 +17,7 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
     // Admins can read drafts through RLS; the learner view shows only published decks and the learner's own.
     supabase
       .from("decks")
-      .select("id, slug, title, description, emoji, level, topic, position, vocabularies(id, image_url)")
+      .select("id, slug, title, description, emoji, level, topic, position, vocabularies(id)")
       .or(`is_public.eq.true,created_by.eq.${user!.id}`)
       .order("position")
       .order("created_at"),
@@ -48,7 +48,6 @@ export default async function LearnPage({ searchParams }: PageProps<"/learn">) {
       index,
       wordCount: words.length,
       learned: words.filter((w) => byVocab.has(w.id)).length,
-      pics: words.flatMap((w) => (w.image_url ? [{ id: w.id, url: w.image_url }] : [])).slice(0, 4),
     };
   });
 

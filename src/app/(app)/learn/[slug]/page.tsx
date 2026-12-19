@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Target } from "lucide-react";
-import { DeckIcon, ModeIcon } from "@/shared/ui/icons";
+import { ArtIcon } from "@/shared/ui/art-icon";
+import { ModeIcon } from "@/shared/ui/icons";
 import { getDeck, getWeakDeck, WEAK_MIN, WEAK_SLUG } from "@/features/vocab/lib/decks";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { GAME_MODES, POS_VI } from "@/features/vocab/lib/vocab";
@@ -52,7 +53,7 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
 
       <header className="flex flex-wrap items-center gap-4">
         <span className="grid h-16 w-16 place-items-center rounded-2xl border-2 border-line bg-pink-soft text-pink shadow-brut-sm" aria-hidden>
-          {weak ? <Target className="h-8 w-8" /> : <DeckIcon id={deck.slug} className="h-8 w-8" />}
+          {weak ? <Target className="h-8 w-8" /> : <ArtIcon emoji={deck.emoji || "📚"} className="h-12 w-12 text-3xl" />}
         </span>
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-2">

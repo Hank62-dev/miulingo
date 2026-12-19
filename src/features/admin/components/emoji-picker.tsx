@@ -4,23 +4,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, X } from "lucide-react";
 import { EMOJI_GROUPS } from "@/features/admin/lib/emoji-data";
-import { emojiUrl } from "@/shared/lib/emoji";
+import { ArtIcon } from "@/shared/ui/art-icon";
 import { cn } from "@/shared/lib/utils";
 
 const fold = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 /** True for a short run of emoji (what someone pastes in to use their own). */
 const isEmoji = (t: string) => /^\p{Extended_Pictographic}/u.test(t.trim()) && [...t.trim()].length <= 8;
 
-/** An emoji drawn as a Fluent 3D picture, falling back to the plain character if the picture is missing. */
-export function EmojiImg({ emoji, className }: { emoji: string; className?: string }) {
-  const [failed, setFailed] = useState<string | null>(null);
-  if (!emoji || failed === emoji) return <span className={cn("inline-grid place-items-center leading-none", className)}>{emoji}</span>;
-  return (
-    // A plain <img>: these are tiny, cached by the CDN, and next/image would only add a round trip.
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={emojiUrl(emoji)} alt={emoji} loading="lazy" decoding="async" draggable={false} onError={() => setFailed(emoji)} className={cn("inline-block object-contain", className)} />
-  );
-}
+/** An icon with the emoji itself as its name. */
+export const EmojiImg = ({ emoji, className }: { emoji: string; className?: string }) => <ArtIcon emoji={emoji} alt={emoji} className={className} />;
 
 /** The "Biểu tượng" box: shows the chosen icon; a click opens the icon library with search. */
 export function EmojiPicker({ value, onChange, label = "Chọn biểu tượng" }: { value: string; onChange: (v: string) => void; label?: string }) {
@@ -138,7 +130,7 @@ export function EmojiPicker({ value, onChange, label = "Chọn biểu tượng" 
                         aria-pressed={e === value}
                         className={cn("grid aspect-square place-items-center rounded-xl transition-transform hover:scale-110 hover:bg-pink-faint focus-visible:outline-2 focus-visible:outline-pink", e === value && "bg-pink-soft ring-2 ring-pink")}
                       >
-                        <EmojiImg emoji={e} className="h-7 w-7 text-2xl" />
+                        <EmojiImg emoji={e} className="h-8 w-8 text-2xl" />
                       </button>
                     ))}
                   </div>

@@ -7,7 +7,7 @@ import YouTube from "react-youtube";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Captions, Headphones, Keyboard, Loader2, PartyPopper, Pause, PenLine, Play, Repeat, Repeat1, SkipBack, SkipForward, Trash2 } from "lucide-react";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
-import { StoryIcon } from "@/shared/ui/icons";
+import { ArtIcon } from "@/shared/ui/art-icon";
 import { deleteVideo, saveVideoProgress } from "@/features/watch/actions";
 import { LevelBadge } from "@/shared/ui/badge";
 import { buttonClass } from "@/shared/ui/button";
@@ -314,7 +314,7 @@ function StoryStage({
       ) : (
         <div>
           <span className="mx-auto grid h-20 w-20 place-items-center rounded-full border-2 border-line bg-surface text-pink shadow-brut-sm" aria-hidden>
-            <StoryIcon id={video.slug} className="h-10 w-10" />
+            <ArtIcon emoji={video.coverEmoji || "💬"} className="h-14 w-14 text-4xl" />
           </span>
           <button className={cn(buttonClass("primary", "lg"), "mt-4")} onClick={() => player.play()}>
             <Play className="h-5 w-5" fill="currentColor" /> Bắt đầu nghe

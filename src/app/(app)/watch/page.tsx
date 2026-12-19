@@ -9,7 +9,7 @@ import { LevelBadge } from "@/shared/ui/badge";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { HeroStat } from "@/features/shell/components/page-hero";
 import { tintAt } from "@/shared/lib/tints";
-import { StoryIcon } from "@/shared/ui/icons";
+import { ArtIcon } from "@/shared/ui/art-icon";
 import { cn } from "@/shared/lib/utils";
 import { FilterBar, levelFromParam, levelGroup } from "@/shared/components/level-filter";
 
@@ -108,12 +108,7 @@ export default async function WatchPage({ searchParams }: PageProps<"/watch">) {
                     <Image src={v.thumbnail_url} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 128px" className="object-cover" />
                   ) : (
                     <div className="bg-dots grid h-full place-items-center">
-                      <span
-                        className={cn("grid h-12 w-12 place-items-center rounded-full border-2 border-line shadow-brut-sm transition-transform group-hover:-rotate-6 group-hover:scale-110 sm:h-24 sm:w-24 sm:shadow-brut", tint.solid)}
-                        aria-hidden
-                      >
-                        <StoryIcon id={v.slug} className="h-6 w-6 sm:h-11 sm:w-11" />
-                      </span>
+                      <ArtIcon emoji={v.cover_emoji || "💬"} className="h-16 w-16 text-4xl transition-transform group-hover:-rotate-6 group-hover:scale-110 sm:h-28 sm:w-28" />
                     </div>
                   )}
                   <span className="chip absolute left-3 top-3 bg-surface text-xs max-sm:hidden">

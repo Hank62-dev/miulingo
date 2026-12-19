@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SpeakHero } from "@/features/shell/components/page-heroes";
 import Link from "next/link";
 import { ArrowRight, BookX, Drama, MessageCircle, Trophy } from "lucide-react";
-import { ScenarioIcon } from "@/shared/ui/icons";
+import { ArtIcon } from "@/shared/ui/art-icon";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { hasGemini } from "@/shared/ai/gemini";
 import { FreeTalkCard } from "@/features/speak/components/free-talk-card";
@@ -76,8 +76,8 @@ export default async function SpeakPage({ searchParams }: PageProps<"/speak">) {
               className={cn("card group flex items-center gap-3 p-3 transition-transform hover:-translate-y-1 hover:shadow-brut-lg sm:flex-col sm:items-stretch sm:p-5", tint.card)}
             >
               <div className="flex shrink-0 items-start justify-between">
-                <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line shadow-brut-sm transition-transform group-hover:-rotate-6 group-hover:scale-105 sm:h-16 sm:w-16", tint.solid)}>
-                  <ScenarioIcon id={s.id} className="h-6 w-6 sm:h-8 sm:w-8" />
+                <span className={cn("grid h-12 w-12 place-items-center rounded-2xl border-2 border-line shadow-brut-sm transition-transform group-hover:-rotate-6 group-hover:scale-105 sm:h-16 sm:w-16", tint.art)}>
+                  <ArtIcon emoji={s.emoji || "💬"} className="h-9 w-9 text-2xl sm:h-12 sm:w-12" />
                 </span>
                 {score !== undefined && <span className="chip bg-success-soft text-xs max-sm:hidden">Tốt nhất {score}</span>}
               </div>

@@ -231,7 +231,7 @@ miulingo/
 ## Hình ảnh và bản quyền
 
 - `public/images/vocab-art/`: tranh minh hoạ phong cách game tạo bằng Canva AI, đã tách nền.
-- `public/images/vocab/`: ảnh tạm [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft) cho các từ chưa có tranh riêng.
+- `public/images/icons/`, `public/images/vocab/`: bộ biểu tượng vẽ riêng cho MiuLingo (SVG). Emoji ngoài bộ này dùng [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft).
 - `public/images/mascot/`: ảnh mèo Miu.
 - Từ vựng theo trình độ trong trang nhập: [CEFR-J Wordlist 1.5](https://github.com/openlanguageprofiles/olp-en-cefrj) (Yukio Tono, Tokyo University of Foreign Studies) cho A1–B2, Octanove Vocabulary Profile (CC BY-SA 4.0) cho C1–C2. Bài đọc: VOA Learning English.
 

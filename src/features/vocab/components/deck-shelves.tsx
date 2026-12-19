@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { DeckIcon } from "@/shared/ui/icons";
+import { ArtIcon } from "@/shared/ui/art-icon";
 import { LevelBadge } from "@/shared/ui/badge";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { tintAt } from "@/shared/lib/tints";
@@ -21,7 +21,6 @@ export type ShelfDeck = {
   index: number;
   wordCount: number;
   learned: number;
-  pics: { id: string; url: string }[];
 };
 
 const ALL = "";
@@ -106,27 +105,7 @@ function DeckCard({ deck, className }: { deck: ShelfDeck; className?: string }) 
   return (
     <Link href={`/learn/${deck.slug}`} className={cn("key-3d group flex flex-col overflow-hidden rounded-[1.4rem]", tint.card, className)}>
       <div className={cn("relative flex h-28 items-center justify-center gap-1 overflow-hidden border-b-2 border-line", tint.art)}>
-        {deck.pics.length ? (
-          deck.pics.map((p, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={p.id}
-              src={p.url}
-              alt=""
-              className="h-14 w-14 drop-shadow-[2px_3px_0_rgba(0,0,0,0.15)] transition-transform duration-300 group-hover:-translate-y-1"
-              style={{ rotate: `${(i - 1.5) * 8}deg` }}
-            />
-          ))
-        ) : (
-          <span className="text-5xl transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6" aria-hidden>
-            {deck.emoji || "📚"}
-          </span>
-        )}
-        {deck.pics.length > 0 && (
-          <span className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full border-2 border-line bg-surface text-pink" aria-hidden>
-            <DeckIcon id={deck.slug} />
-          </span>
-        )}
+        <ArtIcon emoji={deck.emoji || "📚"} className="h-20 w-20 text-5xl transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6" />
         {deck.wordCount > 0 && deck.learned === deck.wordCount && <span className="chip absolute right-3 top-3 bg-success text-xs text-white">Xong</span>}
       </div>
       <div className="flex flex-1 flex-col p-4">
