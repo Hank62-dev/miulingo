@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import YouTube from "react-youtube";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Captions, Headphones, Keyboard, Loader2, PartyPopper, Pause, PenLine, Play, Repeat, Repeat1, SkipBack, SkipForward, Trash2 } from "lucide-react";
+import { ArrowLeft, Captions, Headphones, Keyboard, Loader2, MicVocal, PartyPopper, Pause, PenLine, Play, Repeat, Repeat1, SkipBack, SkipForward, Trash2 } from "lucide-react";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { ArtIcon } from "@/shared/ui/art-icon";
 import { deleteVideo, saveVideoProgress } from "@/features/watch/actions";
@@ -17,6 +17,7 @@ import { cn } from "@/shared/lib/utils";
 import { useLinePlayer, type PlayerSource } from "./use-line-player";
 import { ClickableSentence, WordLookup, lookupFromEvent, type LookupTarget } from "./word-lookup";
 import { Dictation } from "./dictation";
+import { Shadowing } from "./shadowing";
 
 export type StudioVideo = {
   id: string;
@@ -71,7 +72,7 @@ function fmtTime(s: number) {
 
 export function VideoStudio({ video }: { video: StudioVideo }) {
   const { lines } = video;
-  const [tab, setTab] = useState<"watch" | "dictation">("watch");
+  const [tab, setTab] = useState<"watch" | "shadowing" | "dictation">("watch");
   const [subs, cycleSubs] = useSubMode();
   const [lookup, setLookup] = useState<LookupTarget | null>(null);
   const [done, setDone] = useState(video.completed);
@@ -149,6 +150,7 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
           {(
             [
               ["watch", "Xem & nghe", Headphones],
+              ["shadowing", "Nói đuổi", MicVocal],
               ["dictation", "Chép chính tả", PenLine],
             ] as const
           ).map(([key, label, Icon]) => (
@@ -161,7 +163,7 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
                 setTab(key);
               }}
               className={cn(
-                "relative flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-extrabold transition-colors max-sm:h-10 max-sm:flex-1",
+                "relative flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-extrabold transition-colors max-sm:h-10 max-sm:flex-1 max-sm:gap-1.5 max-sm:px-1.5 max-sm:text-[13px]",
                 tab === key ? "text-white" : "text-ink-soft hover:text-ink",
               )}
             >
@@ -189,11 +191,17 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
               />
             </div>
           ) : (
-            <StoryStage video={video} player={player} hideText={tab === "dictation" || subs === "none"}
-              showVi={subs === "both"}
-              activeWord={lookup?.word}
-              onWord={openLookup}
-            />
+            // While shadowing on a phone, the line and the microphone need the room more than the cast does.
+            <div className={cn(tab === "shadowing" && "max-lg:hidden")}>
+              <StoryStage
+                video={video}
+                player={player}
+                hideText={tab !== "watch" || subs === "none"}
+                showVi={subs === "both"}
+                activeWord={lookup?.word}
+                onWord={openLookup}
+              />
+            </div>
           )}
 
           {tab === "watch" && (
@@ -212,9 +220,12 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
                     <PartyPopper className="h-8 w-8 text-pink" aria-hidden />
                     <div className="flex-1">
                       <p className="font-display font-extrabold">Bạn đã nghe hết bài này!</p>
-                      <p className="text-sm text-ink-soft">Thử chép chính tả để luyện tai thật sự nhé.</p>
+                      <p className="text-sm text-ink-soft">Giờ nói theo từng câu cho quen miệng, hoặc chép chính tả để luyện tai nhé.</p>
                     </div>
-                    <button className={buttonClass("primary", "sm")} onClick={() => setTab("dictation")}>
+                    <button className={buttonClass("primary", "sm")} onClick={() => setTab("shadowing")}>
+                      <MicVocal className="h-4 w-4" /> Nói đuổi
+                    </button>
+                    <button className={buttonClass("secondary", "sm")} onClick={() => setTab("dictation")}>
                       <PenLine className="h-4 w-4" /> Chép chính tả
                     </button>
                   </motion.div>
@@ -236,6 +247,8 @@ export function VideoStudio({ video }: { video: StudioVideo }) {
             onWord={openLookup}
             activeWord={lookup?.word}
           />
+        ) : tab === "shadowing" ? (
+          <Shadowing video={video} player={player} />
         ) : (
           <Dictation video={video} player={player} />
         )}
