@@ -9,7 +9,7 @@ import { PlacementTest } from "@/features/plan/components/placement-test";
 
 export const metadata: Metadata = { title: "Kiểm tra trình độ" };
 // The speaking part is one AI call on a short recording.
-export const maxDuration = 45;
+export const maxDuration = 60;
 
 export default async function PlacementPage() {
   const user = await getUser();

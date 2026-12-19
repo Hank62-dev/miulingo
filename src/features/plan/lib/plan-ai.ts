@@ -7,6 +7,12 @@ import type { WeekItem } from "./schedule";
 import { FOCUS, GAP_KINDS, type GapItem, type PlanAnalysis, type PlanPrefs } from "./tasks";
 import { appLevel, type PlacementResult } from "./placement";
 
+/**
+ * Plans and reviews race: the strong model gets 12s alone, then another joins every 12s, or at once when one
+ * fails. The last of 4 starts by 36s and gets 45s, so this always ends inside the page's maxDuration (120s).
+ */
+const RACE = { hedgeAfterMs: 12_000, maxAttempts: 4, timeoutMs: 45_000 } as const;
+
 type Db = Awaited<ReturnType<typeof createClient>>;
 
 /** One piece of content the AI may put in a plan. `key` is what it answers with. */
@@ -218,8 +224,7 @@ ${list}`,
       required: ["summary", "strengths", "weaknesses", "start_level", "gaps", "weeks"],
     },
     temperature: 0.6,
-    timeoutMs: 50_000,
-    fallbackTimeoutMs: 40_000,
+    ...RACE,
   });
 
   const byKey = new Map(catalog.map((c) => [c.key, c]));
@@ -351,8 +356,7 @@ ${list}`
       required: next ? ["summary", "wins", "focus", "next_theme", "next_goal", "items"] : ["summary", "wins", "focus"],
     },
     temperature: 0.6,
-    timeoutMs: 45_000,
-    fallbackTimeoutMs: 40_000,
+    ...RACE,
   });
 
   const cut = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);

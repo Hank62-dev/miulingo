@@ -10,8 +10,8 @@ import { PlanForm } from "@/features/plan/components/plan-form";
 import { PlanView } from "@/features/plan/components/plan-view";
 
 export const metadata: Metadata = { title: "Lộ trình" };
-// Drafting a plan is one long AI call.
-export const maxDuration = 60;
+// Drafting a plan or a missing lesson is one long AI job that may need several models (see RACE in plan-ai.ts).
+export const maxDuration = 120;
 
 export default async function PlanPage() {
   const user = await getUser();

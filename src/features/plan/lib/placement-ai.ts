@@ -31,7 +31,10 @@ Fields:
       required: ["transcript", "level", "comment_vi"],
     },
     temperature: 0.2,
-    timeoutMs: 30_000,
+    // Someone is waiting: another model joins every 6s, and all of them are done within about 40s.
+    hedgeAfterMs: 6_000,
+    maxAttempts: 4,
+    timeoutMs: 20_000,
   });
   const transcript = String(r.transcript ?? "").trim().slice(0, 1000);
   return {
