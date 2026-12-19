@@ -187,8 +187,6 @@ App được làm cho một người học, nên gói miễn phí của Gemini A
 
 Schema nằm trong `supabase/migrations/`, mọi bảng bật Row Level Security và mỗi người chỉ đọc, sửa được dữ liệu của mình.
 
-**Tài khoản demo (chỉ để thử):** `demo@pinklingo.dev` / `pinklingo123`
-
 ## Triển khai
 
 | Phần | Nền tảng | Ghi chú |
