@@ -6,6 +6,7 @@ import { CheckCircle2, Clock, Loader2, Sparkles, TriangleAlert, XCircle } from "
 import { draftGap } from "@/features/plan/actions";
 import { GAP_KIND_LABEL, type GapItem } from "@/features/plan/lib/tasks";
 import type { DraftStatus } from "@/features/plan/lib/plan-data";
+import { safeAction } from "@/shared/lib/safe-action";
 import { cn } from "@/shared/lib/utils";
 
 /** What the plan needs that the app lacks, with a way to have Miu write it. */
@@ -38,7 +39,7 @@ function GapRow({ index, gap, draft, canDraft }: { index: number; gap: Partial<G
   const run = () =>
     start(async () => {
       setError(null);
-      const r = await draftGap(index);
+      const r = await safeAction(draftGap(index));
       if (!r.ok) return setError(r.error);
       router.refresh();
     });

@@ -7,6 +7,7 @@ import { reviewPlanWeek } from "@/features/plan/actions";
 import type { WeekReview } from "@/features/plan/lib/tasks";
 import { Mascot } from "@/features/mascot/components/mascot";
 import { useUser } from "@/features/shell/components/store-hydrator";
+import { safeAction } from "@/shared/lib/safe-action";
 import { cn } from "@/shared/lib/utils";
 
 /** "Xem lại tuần N": Miu reads the week's results and re-plans the next one. */
@@ -18,7 +19,7 @@ export function WeekReviewButton({ week, last, compact, className }: { week: num
   const run = () =>
     start(async () => {
       setError(null);
-      const r = await reviewPlanWeek(week);
+      const r = await safeAction(reviewPlanWeek(week));
       if (!r.ok) return setError(r.error);
       router.refresh();
     });

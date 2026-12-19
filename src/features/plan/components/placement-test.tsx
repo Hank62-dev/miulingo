@@ -33,6 +33,7 @@ import { useRecorder, MAX_RECORD_SECONDS } from "@/features/speak/components/use
 import { Mascot } from "@/features/mascot/components/mascot";
 import { useUser } from "@/features/shell/components/store-hydrator";
 import { canSpeak, speak } from "@/shared/lib/speech";
+import { safeAction } from "@/shared/lib/safe-action";
 import { cn } from "@/shared/lib/utils";
 
 export const CEFR_VI: Record<Cefr, string> = { A1: "Mới bắt đầu", A2: "Sơ cấp", B1: "Trung cấp", B2: "Trung cấp cao", C1: "Cao cấp" };
@@ -56,7 +57,7 @@ export function PlacementTest({ previous, hasPlan, aiReady }: { previous: Placem
   const save = (speaking: Speaking | null) =>
     startSave(async () => {
       setError(null);
-      const r = await savePlacement({ answers, speaking: speaking && { level: speaking.level, comment: speaking.comment } });
+      const r = await safeAction(savePlacement({ answers, speaking: speaking && { level: speaking.level, comment: speaking.comment } }));
       if (!r.ok) return setError(r.error);
       setResult(r.data);
       setStep("result");
@@ -328,7 +329,7 @@ function SpeakPart({ level, aiReady, onDone }: { level: Cefr; aiReady: boolean; 
       const form = new FormData();
       form.set("level", level);
       form.set("audio", blob, "answer.webm");
-      const r = await assessSpeaking(form);
+      const r = await safeAction(assessSpeaking(form));
       if (!r.ok) return setError(r.error);
       setHeard({ level: r.data.level, comment: r.data.comment, transcript: r.data.transcript });
     });

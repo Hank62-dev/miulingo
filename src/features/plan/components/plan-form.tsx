@@ -9,6 +9,7 @@ import { FOCUS, PLAN_MINUTES, PLAN_WEEKS, WEEKDAYS, type Focus, type PlanPrefs }
 import { Mascot } from "@/features/mascot/components/mascot";
 import { useUser } from "@/features/shell/components/store-hydrator";
 import type { PlacementResult } from "@/features/plan/lib/placement";
+import { safeAction } from "@/shared/lib/safe-action";
 import { cn } from "@/shared/lib/utils";
 
 const GOALS = [
@@ -71,7 +72,7 @@ export function PlanForm({ onCancel, placement }: { onCancel?: () => void; place
   const submit = () =>
     start(async () => {
       setError(null);
-      const r = await createPlan({ goal, minutes, weekdays, weeks, focus, level });
+      const r = await safeAction(createPlan({ goal, minutes, weekdays, weeks, focus, level }));
       if (!r.ok) return setError(r.error);
       router.refresh();
     });
