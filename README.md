@@ -44,7 +44,7 @@ và một lộ trình học AI xếp riêng cho từng ngày.
 
 | | |
 |---|---|
-| 🗺️ **Lộ trình học AI** | Nhập mục tiêu, số phút mỗi ngày, ngày học và độ dài 2, 4 hoặc 8 tuần. Miu phân tích trình độ rồi xếp bài cho từng ngày. Bài lỡ tự dời sang ngày sau, cuối tuần có nhận xét và xếp lại tuần kế tiếp. |
+| 🗺️ **Lộ trình học AI** | Nhập mục tiêu, số phút mỗi ngày, ngày học và độ dài 2, 4 hoặc 8 tuần. Miu phân tích trình độ rồi xếp bài cho từng ngày. Bài lỡ tự dời sang ngày sau, cuối tuần có nhận xét và xếp lại tuần kế tiếp. Cả hành trình hiện thành bàn cờ: học xong một ngày, Miu nhảy thêm một ô tới lâu đài. |
 | 🃏 **5 trò chơi từ vựng** | Smart Flashcard ôn theo SM-2, Ghép cặp Siêu tốc, Bắn tỉa Âm thanh, Vua Điền khuyết và Nghe chép chính tả. Có ôn tập theo lịch và sổ tay từ. |
 | 📖 **Bài học** | Bài ngữ pháp và mẫu câu ngắn, học xong tự đánh dấu trong lộ trình. |
 | 🎬 **Xem & nghe** | Hội thoại và video YouTube có phụ đề Anh–Việt chạy theo từng câu. Lọc theo loại rồi theo cấp độ, bấm vào từ để tra nghĩa, chép chính tả từng đoạn, tự thêm video kèm phụ đề. |

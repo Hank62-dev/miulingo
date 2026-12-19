@@ -715,3 +715,24 @@ html[data-skin="glass"] .open-tab {
 html[data-skin="glass"] .open-tab-corner {
   display: none;
 }
+
+/* The journey board on the plan page: scenery that sways, floats and drifts, and the ring around Miu's square. */
+@keyframes board-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes board-drift {
+  0%, 100% { transform: translateX(-12px); }
+  50% { transform: translateX(14px); }
+}
+@keyframes board-pulse {
+  from { transform: scale(0.94); opacity: 0.95; }
+  to { transform: scale(1.32); opacity: 0; }
+}
+.board-sway { animation: board-sway 4.5s ease-in-out infinite; transform-origin: 50% 95%; }
+.board-float { animation: float 3.6s ease-in-out infinite; }
+.board-drift { animation: board-drift 14s ease-in-out infinite; }
+.board-pulse { animation: board-pulse 1.7s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .board-sway, .board-float, .board-drift, .board-pulse { animation: none; }
+}

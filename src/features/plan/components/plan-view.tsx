@@ -8,12 +8,14 @@ import { archivePlan } from "@/features/plan/actions";
 import { gapItemsOf, shortDate, type PlanAnalysis, type PlanPrefs, type PlanTask } from "@/features/plan/lib/tasks";
 import { useConfirm } from "@/shared/ui/confirm-dialog";
 import { cn } from "@/shared/lib/utils";
+import { JourneyBoard } from "./journey-board";
 import { TaskRow } from "./task-row";
 import { WeekReviewButton, WeekReviewNotes } from "./week-review";
 import { GapDrafts } from "./gap-drafts";
 import type { DraftStatus } from "@/features/plan/lib/plan-data";
 
 type Props = {
+  id: string;
   goal: string;
   prefs: PlanPrefs;
   analysis: PlanAnalysis;
@@ -30,7 +32,7 @@ type Props = {
 const LEVEL_VI: Record<string, string> = { Beginner: "Cơ bản", Intermediate: "Trung cấp", Advanced: "Nâng cao" };
 
 /** The whole plan: Miu's reading of the learner, then week by week, day by day. */
-export function PlanView({ goal, prefs, analysis, start, end, today, tasks, reviewWeek, drafts, aiReady }: Props) {
+export function PlanView({ id, goal, prefs, analysis, start, end, today, tasks, reviewWeek, drafts, aiReady }: Props) {
   const router = useRouter();
   const confirm = useConfirm();
   const [pending, startTransition] = useTransition();
@@ -83,6 +85,8 @@ export function PlanView({ goal, prefs, analysis, start, end, today, tasks, revi
       </section>
 
       {reviewWeek && <WeekReviewButton week={reviewWeek} last={reviewWeek === prefs.weeks} />}
+
+      <JourneyBoard key={id} planId={id} goal={goal} today={today} tasks={tasks} themes={analysis.weeks} />
 
       {/* Miu's reading */}
       <section className="grid gap-6 border-t-2 border-line/10 pt-8 lg:grid-cols-[1.3fr_1fr]">

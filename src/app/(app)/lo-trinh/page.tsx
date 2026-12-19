@@ -37,7 +37,7 @@ export default async function PlanPage() {
         mascotMessage={plan ? "Cố lên nha!" : "Bạn muốn giỏi gì?"}
       />
       {plan ? (
-        <PlanView goal={plan.goal} prefs={plan.prefs} analysis={plan.analysis} start={plan.start_date} end={plan.end_date} today={todayVN()} tasks={plan.tasks} reviewWeek={pendingReview(plan)} drafts={drafts} aiReady={hasGemini()} />
+        <PlanView id={plan.id} goal={plan.goal} prefs={plan.prefs} analysis={plan.analysis} start={plan.start_date} end={plan.end_date} today={todayVN()} tasks={plan.tasks} reviewWeek={pendingReview(plan)} drafts={drafts} aiReady={hasGemini()} />
       ) : hasGemini() ? (
         <PlanForm placement={placement} />
       ) : (
