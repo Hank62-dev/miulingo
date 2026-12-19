@@ -449,7 +449,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
 
   return (
     // The page itself scrolls; the header and the message box stick to the top and bottom.
-    <div className="mx-auto flex min-h-[calc(100dvh-90px)] min-w-0 max-w-3xl flex-col max-lg:-mb-28 lg:-mb-12 lg:min-h-[calc(100dvh-138px)]">
+    <div className="mx-auto flex -mt-6 min-h-[calc(100dvh-66px)] min-w-0 max-w-3xl flex-col max-lg:-mb-28 lg:-mb-12">
       <header className="sticky top-[66px] z-20 py-2 before:absolute before:inset-y-0 before:-inset-x-[100vw] before:-z-10 before:bg-bg/85 before:backdrop-blur-md before:content-['']">
         <div className="flex items-center gap-2">
           <Link href="/speak" className="-ml-2 grid h-11 w-9 shrink-0 place-items-center rounded-full text-pink hover:bg-ink/5" aria-label="Về danh sách tình huống">

@@ -3,8 +3,8 @@ import { Bone } from "@/shared/ui/skeleton";
 /** Placeholder shaped like the speaking room: header row, a few bubbles, the mic dock. */
 export function SpeakRoomSkeleton() {
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-90px)] max-w-3xl flex-col max-lg:-mb-28 lg:-mb-12 lg:min-h-[calc(100dvh-138px)]" aria-busy="true" aria-label="Đang tải">
-      <div className="flex items-center gap-3 pt-1">
+    <div className="mx-auto flex -mt-6 min-h-[calc(100dvh-66px)] max-w-3xl flex-col max-lg:-mb-28 lg:-mb-12" aria-busy="true" aria-label="Đang tải">
+      <div className="flex items-center gap-3 pt-2">
         <Bone className="h-10 w-10 rounded-xl" />
         <Bone className="h-[52px] w-[48px] rounded-[45%]" />
         <div className="flex-1 space-y-1.5">
