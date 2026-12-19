@@ -355,6 +355,9 @@ export function MobileNav() {
   const pageIndex = TABS.findIndex((t) => t.match.some((m) => pathname === m || pathname.startsWith(m + "/")));
   const openIndex = open || moreActive ? TABS.length + 1 : practiceOpen || practiceActive ? TABS.length : pageIndex;
 
+  // A chat with Miu has the bottom of the screen to itself, like any messaging app.
+  if (/^\/speak\/(?!loi-sai)[^/]+$/.test(pathname)) return null;
+
   return (
     <>
       {practiceOpen && <div className="fixed inset-0 z-30 lg:hidden" aria-hidden onClick={() => setPracticeOpen(false)} />}

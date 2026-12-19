@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Brain, Check, ChevronDown, Flag, Lightbulb, Loader2, Mic, Send, Trash2, Video, X } from "lucide-react";
 import { useRecordActivity } from "@/features/progress/lib/use-record-activity";
@@ -449,7 +449,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
 
   return (
     // The page itself scrolls; the header and the message box stick to the top and bottom.
-    <div className="mx-auto flex min-h-[calc(100dvh-154px)] min-w-0 max-w-3xl flex-col max-lg:-mb-12 lg:-mb-12 lg:min-h-[calc(100dvh-138px)]">
+    <div className="mx-auto flex min-h-[calc(100dvh-90px)] min-w-0 max-w-3xl flex-col max-lg:-mb-28 lg:-mb-12 lg:min-h-[calc(100dvh-138px)]">
       <header className="sticky top-[66px] z-20 py-2 before:absolute before:inset-y-0 before:-inset-x-[100vw] before:-z-10 before:bg-bg/85 before:backdrop-blur-md before:content-['']">
         <div className="flex items-center gap-2">
           <Link href="/speak" className="-ml-2 grid h-11 w-9 shrink-0 place-items-center rounded-full text-pink hover:bg-ink/5" aria-label="Về danh sách tình huống">
@@ -573,7 +573,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
       </div>
 
       {/* The message box sticks to the bottom, right above the tab bar on phones */}
-      <div className="sticky bottom-[calc(78px+env(safe-area-inset-bottom))] z-20 pb-3 pt-2 lg:bottom-0 lg:pb-5 before:absolute before:-bottom-4 before:top-0 lg:before:bottom-0 before:-inset-x-[100vw] before:-z-10 before:bg-bg/85 before:backdrop-blur-md before:content-['']">
+      <div className="sticky bottom-0 z-20 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 lg:pb-5 before:absolute before:bottom-0 before:top-0 before:-inset-x-[100vw] before:-z-10 before:bg-bg/85 before:backdrop-blur-md before:content-['']">
         {!aiReady && <p className="mb-2 rounded-xl bg-gold-soft px-3 py-2 text-sm font-semibold">Miu AI đang tạm nghỉ nên chưa trả lời được. Bạn quay lại sau nhé.</p>}
         {problem && (
           <div role="alert" className="mb-2 flex items-start gap-2 rounded-xl bg-danger-soft py-1 pl-3 pr-1 text-sm font-bold text-danger">
@@ -627,7 +627,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
           </div>
         ) : (
           <form
-            className="flex items-center gap-2"
+            className="flex items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               sendText();
@@ -644,16 +644,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
             >
               {hinting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Lightbulb className="h-6 w-6" />}
             </button>
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              maxLength={600}
-              enterKeyHint="send"
-              autoComplete="off"
-              placeholder="Nhắn tiếng Anh…"
-              aria-label="Tin nhắn tiếng Anh"
-              className="h-12 min-w-0 flex-1 rounded-full bg-surface-2 px-5 font-semibold outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-pink"
-            />
+            <MessageBox value={draft} onChange={setDraft} onSend={sendText} />
             {draft.trim() ? (
               <SendButton submit disabled={Boolean(answering) || !aiReady} label="Gửi" />
             ) : (
@@ -707,6 +698,38 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+/**
+ * Grows with the message, up to about five lines. On a keyboard Enter sends and Shift + Enter starts a new line;
+ * on a touch screen Enter starts a new line and the button sends.
+ */
+function MessageBox({ value, onChange, onSend }: { value: string; onChange: (v: string) => void; onSend: () => void }) {
+  const box = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      ref={box}
+      rows={1}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || window.matchMedia("(pointer: coarse)").matches) return;
+        e.preventDefault();
+        onSend();
+      }}
+      maxLength={600}
+      autoComplete="off"
+      placeholder="Nhắn tiếng Anh…"
+      aria-label="Tin nhắn tiếng Anh"
+      className="block max-h-36 min-h-12 min-w-0 flex-1 resize-none [scrollbar-width:none] rounded-3xl bg-surface-2 px-5 py-3 font-semibold leading-6 outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-pink"
+    />
   );
 }
 
