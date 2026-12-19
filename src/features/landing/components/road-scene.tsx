@@ -1,17 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { AnimatePresence, LayoutGroup, motion, useInView } from "framer-motion";
-import { BookOpen, Check, Clapperboard, Flag, GraduationCap, MessageCircleHeart, RotateCcw, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
+import { BookOpen, Clapperboard, Flag, GraduationCap, LocateFixed, MessageCircleHeart, RotateCcw, type LucideIcon } from "lucide-react";
+import { Ground, Land, Pawn, RoundButton, Sky, Square, StartMark } from "@/features/plan/components/board-scene";
+import { boardStops, layoutBoard } from "@/features/plan/lib/board";
 import { rollOver } from "@/features/plan/lib/rollover";
-import type { PlanTask } from "@/features/plan/lib/tasks";
+import { shortDate, type PlanTask } from "@/features/plan/lib/tasks";
 import { cn } from "@/shared/lib/utils";
 import { BEAT, useBar } from "@/features/landing/lib/beat";
-import { Performer } from "./performer";
 import { StepTitle } from "./pulse";
 
 type Kind = "deck" | "lesson" | "video" | "speak" | "review";
-type Task = Pick<PlanTask, "id" | "day" | "week" | "position" | "minutes" | "title" | "moved_from" | "done_at"> & { kind: Kind };
 
 const KIND: Record<Kind, { icon: LucideIcon; color: string; label: string }> = {
   deck: { icon: BookOpen, color: "#ff4d8d", label: "Từ vựng" },
@@ -21,14 +21,27 @@ const KIND: Record<Kind, { icon: LucideIcon; color: string; label: string }> = {
   review: { icon: RotateCcw, color: "#c2600a", label: "Ôn tập" },
 };
 
-/** An example week: six study days from a Monday, then Sunday to look back. */
+/** The first week of an example plan: six study days from a Monday. */
 const DATES = ["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-01-10"];
-const DAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
-const SHORT = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const DAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+/** Three study days in each week after that. */
+const LATER = [
+  ["2026-01-12", "2026-01-14", "2026-01-16"],
+  ["2026-01-19", "2026-01-21", "2026-01-23"],
+  ["2026-01-26", "2026-01-28", "2026-01-30"],
+];
 type Row = [day: number, kind: Kind, title: string, minutes: number];
-const GOALS: { name: string; week: Row[] }[] = [
+type Later = [theme: string, ...days: [kind: Kind, title: string][]];
+const GOALS: { name: string; castle: string; theme: string; week: Row[]; later: Later[] }[] = [
   {
     name: "đi du lịch",
+    castle: "Tự tin đi du lịch một mình",
+    theme: "Sân bay và khách sạn",
+    later: [
+      ["Ăn uống và mua sắm", ["deck", "Từ vựng nhà hàng"], ["speak", "Trả giá ở chợ"], ["video", "Nghe: món đặc sản"]],
+      ["Xử lý rắc rối", ["lesson", "Thì hiện tại hoàn thành"], ["speak", "Báo mất hành lý"], ["deck", "Từ vựng sức khỏe"]],
+      ["Kết bạn bốn phương", ["video", "Nghe: kể về quê mình"], ["deck", "Từ vựng văn hóa"], ["speak", "Làm quen ở nhà trọ"]],
+    ],
     week: [
       [0, "deck", "Từ vựng ở sân bay", 6], [0, "speak", "Làm thủ tục sân bay", 8],
       [1, "review", "Ôn từ hôm qua", 4], [1, "video", "Nghe: ở quầy lễ tân", 7],
@@ -40,6 +53,13 @@ const GOALS: { name: string; week: Row[] }[] = [
   },
   {
     name: "phỏng vấn xin việc",
+    castle: "Phỏng vấn trôi chảy",
+    theme: "Giới thiệu bản thân",
+    later: [
+      ["Kể về kinh nghiệm", ["lesson", "Thì hiện tại hoàn thành"], ["speak", "Kể một dự án cũ"], ["deck", "Từ vựng thành tích"]],
+      ["Câu hỏi khó", ["video", "Nghe: buổi phỏng vấn"], ["speak", "Nói về điểm yếu"], ["lesson", "Câu điều kiện"]],
+      ["Chốt lời mời", ["deck", "Từ vựng hợp đồng"], ["video", "Nghe: ngày ký hợp đồng"], ["speak", "Phỏng vấn thử trọn buổi"]],
+    ],
     week: [
       [0, "lesson", "Viết CV bằng tiếng Anh", 8], [0, "deck", "Từ vựng công việc", 6],
       [1, "lesson", "Thì quá khứ đơn", 8],
@@ -51,6 +71,13 @@ const GOALS: { name: string; week: Row[] }[] = [
   },
   {
     name: "nói chuyện với bạn bè",
+    castle: "Tám chuyện không cần nghĩ",
+    theme: "Làm quen và sở thích",
+    later: [
+      ["Rủ nhau đi chơi", ["deck", "Từ vựng giải trí"], ["speak", "Rủ bạn đi xem phim"], ["video", "Nghe: chọn chỗ ăn"]],
+      ["Kể chuyện mình", ["lesson", "Thì quá khứ đơn"], ["speak", "Kể chuyến đi nhớ đời"], ["deck", "Từ vựng gia đình"]],
+      ["Nói điều mình nghĩ", ["video", "Nghe: hai người tranh luận"], ["lesson", "Đưa ra ý kiến"], ["speak", "Tám tự do cùng Miu"]],
+    ],
     week: [
       [0, "deck", "Từ vựng sở thích", 6], [0, "speak", "Làm quen bạn mới", 8],
       [1, "lesson", "Thì hiện tại đơn", 8],
@@ -62,38 +89,63 @@ const GOALS: { name: string; week: Row[] }[] = [
   },
 ];
 
-/** The example week after the given days were missed. The app's own rule does the moving. */
-function planOf(goal: number, missed: number[]): Task[] {
-  let tasks: Task[] = GOALS[goal].week.map(([d, kind, title, minutes], i) => ({ id: `${goal}-${i}`, day: DATES[d], week: 1, position: i, kind, title, minutes, moved_from: null, done_at: null }));
+const task = (id: string, day: string, week: number, position: number, kind: Kind, title: string, minutes: number) =>
+  ({ id, day, week, position, kind, title, minutes, note: null, moved_from: null, done_at: null }) as unknown as PlanTask;
+
+/** The example plan after the given days of its first week were missed. The app's own rule does the moving. */
+function planOf(goal: number, missed: number[]): PlanTask[] {
+  let tasks = GOALS[goal].week.map(([d, kind, title, minutes], i) => task(`${goal}-${i}`, DATES[d], 1, i, kind, title, minutes));
   for (const d of missed) {
-    const today = DATES[d + 1];
     const past = tasks.map((t) => (t.day < DATES[d] ? { ...t, done_at: t.day } : t));
-    const { moves, drops } = rollOver({ tasks: past as unknown as PlanTask[], today, upcoming: DATES.slice(d + 1), start: DATES[0], weeks: 1 });
+    const { moves, drops } = rollOver({ tasks: past, today: DATES[d + 1], upcoming: DATES.slice(d + 1), start: DATES[0], weeks: 1 });
     tasks = tasks.filter((t) => !drops.includes(t.id)).map((t) => ({ ...t, ...moves.find((m) => m.id === t.id) }));
   }
-  return tasks;
+  const later = GOALS[goal].later.flatMap(([, ...rows], w) => rows.map(([kind, title], i) => task(`${goal}-${w}-${i}`, LATER[w][i], w + 2, i, kind, title, 10)));
+  return [...tasks, ...later];
 }
-
-// Where the seven squares lie, in percent of the board: a wave on wide screens, a folded snake on phones.
-const WIDE = [[7, 66], [21, 34], [36, 62], [51, 32], [65, 64], [79, 34], [93, 60]];
-const TALL = [[17, 17], [50, 17], [83, 17], [83, 51], [50, 51], [17, 51], [50, 86]];
-const widePath = WIDE.slice(1).reduce((d, [x, y], i) => `${d} C${(WIDE[i][0] + x) / 2} ${WIDE[i][1]} ${(WIDE[i][0] + x) / 2} ${y} ${x} ${y}`, `M-4 40 C0 40 2 66 ${WIDE[0].join(" ")}`);
-const TALL_PATH = "M17 17 H83 C104 17 104 51 83 51 H17 C-6 51 -2 86 22 86 H50";
 
 export function RoadScene() {
   const box = useRef<HTMLDivElement>(null);
   const seen = useInView(box, { amount: 0.35 });
+  const [size, setSize] = useState({ w: 0, h: 0 });
   const [goal, setGoal] = useState(0);
   const [missed, setMissed] = useState<number[]>([]);
-  const [picked, setPicked] = useState<number | null>(null);
-  const step = useBar(4, seen && picked === null, true);
-  const day = picked ?? step % 7;
-  const tasks = planOf(goal, missed);
-  const todays = tasks.filter((t) => t.day === DATES[day]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [lookUp, setLookUp] = useState(false);
+  // On its own, Miu walks the first week and then the view rises to the castle.
+  const step = useBar(4, seen && picked === null && !lookUp, true) % 7;
+  const atCastle = lookUp || (picked === null && step === 6);
+  const day = picked ?? DATES[Math.min(step, 5)];
 
-  function miss() {
-    setMissed((m) => [...m, day]);
-    setPicked(day + 1);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const watch = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  const tasks = useMemo(() => planOf(goal, missed), [goal, missed]);
+  const stops = useMemo(() => boardStops(tasks.map((t) => (t.day < day ? { ...t, done_at: t.day } : t))), [tasks, day]);
+  const shape = stops.map((s) => s.week).join("");
+  const board = useMemo(() => {
+    if (!size.w) return null;
+    return layoutBoard([1, 2, 3, 4].map((week) => ({ week, days: [...shape].filter((w) => w === String(week)).length })), size.w);
+  }, [shape, size.w]);
+  const at = stops.findIndex((s) => s.day >= day) + 1;
+  const here = stops[at - 1];
+  const week = DATES.indexOf(here.day);
+  const themes = [GOALS[goal].theme, ...GOALS[goal].later.map((l) => l[0])];
+  const wide = size.w >= 640;
+  const top = !board || atCastle ? 0 : Math.max(0, Math.min(board.height - size.h, board.points[at].y - size.h * 0.6));
+
+  function go(to: string | null) {
+    setPicked(to);
+    setLookUp(false);
+  }
+  function restart() {
+    setMissed([]);
+    go(null);
   }
 
   return (
@@ -108,8 +160,7 @@ export function RoadScene() {
               aria-pressed={goal === i}
               onClick={() => {
                 setGoal(i);
-                setMissed([]);
-                setPicked(null);
+                restart();
               }}
               className={cn(
                 "key-3d rounded-2xl px-6 py-3 font-display text-xl font-extrabold sm:text-2xl",
@@ -121,135 +172,95 @@ export function RoadScene() {
           ))}
         </div>
         <p className="mx-auto mt-6 max-w-2xl text-balance text-center text-lg font-bold sm:text-xl">
-          Miu kiểm tra trình độ của bạn, rồi bày sẵn từng ngày học. Bạn chỉ việc đi tiếp.
+          Miu kiểm tra trình độ của bạn rồi bày ra cả bàn cờ, mỗi ngày học một ô. Học xong ô nào, Miu nhảy tiếp ô đó, cho tới lâu đài.
         </p>
 
-        <LayoutGroup id="lp-road">
-          <div ref={box} className="relative mt-8 h-[26rem] md:mt-4 md:h-[27rem]">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              {[
-                { d: widePath, show: "max-md:hidden" },
-                { d: TALL_PATH, show: "md:hidden" },
-              ].map((p) => (
-                <g key={p.show} className={p.show}>
-                  <path d={p.d} stroke="#86d3b3" strokeWidth={56} vectorEffect="non-scaling-stroke" transform="translate(0 2.4)" />
-                  <path d={p.d} stroke="#fff" strokeWidth={56} vectorEffect="non-scaling-stroke" />
-                  <path d={p.d} stroke="#ffb3cd" strokeWidth={5} strokeDasharray="1 18" vectorEffect="non-scaling-stroke" />
-                </g>
-              ))}
-            </svg>
-            <Performer who="penguin" off lift={10} className="!absolute left-[27%] top-[74%] h-24 max-md:hidden" />
-            <Performer who="bunny" lift={10} className="!absolute left-[56.5%] top-[76%] h-24 max-md:hidden" />
-            <Performer who="dragon" off lift={10} className="!absolute left-[84%] top-[84%] h-24 max-md:hidden" />
+        <div className="mt-8 grid overflow-hidden rounded-[2rem] bg-white shadow-[0_10px_0_0_#7cc9aa] lg:grid-cols-[minmax(0,1fr)_21rem]">
+          {/* The app's own board. The view follows Miu by itself, so the page keeps scrolling over it. */}
+          <div ref={box} className="relative h-[25rem] overflow-hidden bg-gradient-to-b from-[#bfe3ff] via-[#ffd9ec] to-[#9bdb84] sm:h-[31rem]">
+            {board && (
+              <motion.div className="absolute inset-x-0 top-0" style={{ height: board.height }} initial={false} animate={{ y: -top }} transition={{ type: "spring", visualDuration: BEAT * 1.5, bounce: 0 }}>
+                <Ground board={board} at={at} />
+                <Sky board={board} goal={GOALS[goal].castle} won={false} />
+                {board.lands.map((l) => (
+                  <Land key={l.week} land={l} width={board.width} theme={themes[l.week - 1]} reached={here.week >= l.week} />
+                ))}
+                <StartMark x={board.points[0].x} y={board.points[0].y} />
+                <ol>
+                  {stops.map((s, i) => (
+                    <Square key={s.day} stop={s} point={board.points[i + 1]} wide={wide} here={i + 1 === at} today={i + 1 === at} gift={stops[i + 1]?.week !== s.week} onOpen={() => go(s.day)} />
+                  ))}
+                </ol>
+                <Pawn point={board.points[at]} hop={at} wide={wide} won={false} left={here.left} />
+              </motion.div>
+            )}
+            <div className="absolute right-3 top-3 flex gap-2 text-ink">
+              <RoundButton label="Xem đích" onClick={() => setLookUp(true)}>
+                <Flag className="h-5 w-5" />
+              </RoundButton>
+              <RoundButton label="Về chỗ Miu" onClick={() => go(here.day)}>
+                <LocateFixed className="h-5 w-5" />
+              </RoundButton>
+            </div>
+          </div>
 
-            <ol>
-              {SHORT.map((s, i) => {
-                const here = day === i;
-                const lost = missed.includes(i);
-                const done = i < day && !lost;
-                return (
-                  <li
-                    key={s}
-                    className="absolute left-[var(--tx)] top-[var(--ty)] md:left-[var(--wx)] md:top-[var(--wy)]"
-                    style={{ "--wx": `${WIDE[i][0]}%`, "--wy": `${WIDE[i][1]}%`, "--tx": `${TALL[i][0]}%`, "--ty": `${TALL[i][1]}%` } as React.CSSProperties}
-                  >
+          {/* The day's tasks, the way the app lists them. */}
+          <div className="flex min-h-[22rem] flex-col p-5 sm:p-6" aria-live={picked === null ? "off" : "polite"}>
+            {atCastle ? (
+              <>
+                <p className="font-display text-2xl font-extrabold leading-tight">Cuối mỗi tuần</p>
+                <p className="mt-3 text-lg font-bold leading-snug">Miu xem lại kết quả, chỉ ra chỗ bạn làm tốt và chỗ còn yếu, rồi xếp tuần sau cho vừa sức.</p>
+              </>
+            ) : (
+              <>
+                <p className="font-display text-2xl font-extrabold leading-tight">{week >= 0 ? DAYS[week] : shortDate(here.day)}</p>
+                <p className="font-bold text-[#7a4a60]">
+                  Còn {here.left} việc, khoảng {here.tasks.reduce((n, t) => n + t.minutes, 0)} phút
+                </p>
+                <ul className="mt-2 divide-y-2 divide-[#3b0f26]/5">
+                  {here.tasks.map((t, i) => {
+                    const k = KIND[t.kind as Kind];
+                    return (
+                      <motion.li key={t.id} className="flex items-center gap-3 py-3" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: BEAT / 2, delay: (i * BEAT) / 6 }}>
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white" style={{ backgroundColor: k.color }} aria-hidden>
+                          <k.icon className="h-5 w-5" strokeWidth={2.5} />
+                        </span>
+                        <span className="min-w-0 flex-1 leading-tight">
+                          <span className="block font-display font-extrabold">{t.title}</span>
+                          <span className={cn("block text-sm font-bold", t.moved_from ? "text-[#a34c08]" : "text-[#7a4a60]")}>{t.moved_from ? `Dời từ ${shortDate(t.moved_from)}` : k.label}</span>
+                        </span>
+                        <span className="tabular font-display font-extrabold">{t.minutes}′</span>
+                      </motion.li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-auto pt-4">
+                  {missed.length > 0 && (
+                    <p className="mb-3 text-sm font-bold">
+                      Không sao, Miu đã chia bài lỡ vào mấy ngày nhẹ nhất sau đó.{" "}
+                      <button type="button" onClick={restart} className="font-extrabold text-[#c41f5b] underline underline-offset-4">
+                        Chơi lại từ đầu
+                      </button>
+                    </p>
+                  )}
+                  {week >= 0 && week < 5 && (
                     <button
                       type="button"
-                      onClick={() => setPicked(i)}
-                      aria-current={here ? "date" : undefined}
-                      aria-label={`${DAYS[i]}${lost ? ", đã lỡ" : ""}`}
-                      className={cn(
-                        "absolute grid h-[4.6rem] w-[4.6rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-display text-2xl font-extrabold transition-colors duration-200 sm:h-[5.4rem] sm:w-[5.4rem]",
-                        done && "bg-[#ff4d8d] text-white shadow-[0_8px_0_0_#b81f55]",
-                        here && "bg-[#ffd45e] shadow-[0_8px_0_0_#c9962a]",
-                        lost && !here && "bg-[#d9d3d6] text-[#6b5a62] shadow-[0_8px_0_0_#a89da2]",
-                        !done && !here && !lost && "bg-[#ffe3ec] shadow-[0_8px_0_0_#f0a5bf]",
-                      )}
+                      onClick={() => {
+                        setMissed((m) => [...m, week]);
+                        go(DATES[week + 1]);
+                      }}
+                      className="key-3d w-full rounded-2xl bg-[#ffd45e] px-4 py-3 font-display font-extrabold [--key-edge:#c9962a]"
                     >
-                      {done ? <Check className="h-9 w-9" strokeWidth={4} /> : i === 6 ? <Flag className="h-8 w-8" strokeWidth={2.8} /> : s}
+                      Lỡ mất hôm nay thì sao?
                     </button>
-                    {/* What is waiting on that day. Today's has already moved down to the list. */}
-                    {!here && !done && (
-                      <span className="pointer-events-none absolute bottom-7 left-0 flex -translate-x-1/2 gap-0.5 sm:bottom-8" aria-hidden>
-                        {tasks.filter((t) => t.day === DATES[i]).map((t) => <Token key={t.id} task={t} small />)}
-                      </span>
-                    )}
-                    {here && (
-                      <motion.span layoutId="miu" className="pointer-events-none absolute -bottom-1 left-0 z-20 -ml-10 block w-20 sm:-ml-[3.25rem] sm:w-[6.5rem]" transition={{ type: "spring", visualDuration: BEAT, bounce: 0.3 }}>
-                        <motion.span className="block" initial={{ y: 0 }} animate={{ y: [0, -70, 0] }} transition={{ duration: BEAT, ease: ["easeOut", "easeIn"] }}>
-                          <Performer who="miu" lift={8} className="w-full" />
-                        </motion.span>
-                      </motion.span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+                  )}
+                </div>
+              </>
+            )}
           </div>
-
-          {/* Today's list, the way the app shows it. */}
-          <div className="relative mx-auto mt-6 grid max-w-3xl gap-5 rounded-[2rem] bg-white p-5 sm:p-7 md:grid-cols-[auto_1fr] md:gap-9" aria-live={picked === null ? "off" : "polite"}>
-            <div className="flex items-end justify-between gap-4 md:w-44 md:flex-col md:items-start md:justify-between">
-              <div>
-                <p className="font-display text-3xl font-extrabold leading-none sm:text-4xl">{DAYS[day]}</p>
-                <p className="mt-2 text-lg font-bold text-[#7a4a60]">{day === 6 ? "Nhìn lại cả tuần" : todays.length ? `${todays.reduce((n, t) => n + t.minutes, 0)} phút là xong` : "Nghỉ xả hơi"}</p>
-              </div>
-              {day < 5 && todays.length > 0 && (
-                <button type="button" onClick={miss} className="key-3d shrink-0 rounded-2xl bg-[#ffd45e] px-4 py-2.5 font-display text-base font-extrabold [--key-edge:#c9962a]">
-                  Lỡ mất hôm nay
-                </button>
-              )}
-            </div>
-            <div className="min-h-[11.5rem]">
-              {day === 6 ? (
-                <p className="text-balance font-display text-xl font-extrabold leading-snug sm:text-2xl">
-                  Miu đọc lại kết quả, chỉ ra chỗ bạn làm tốt và chỗ còn yếu, rồi xếp tuần sau cho vừa sức.
-                </p>
-              ) : (
-                <ul className="space-y-3">
-                  {todays.map((t) => (
-                    <li key={t.id} className="flex items-center gap-4">
-                      <Token task={t} />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-display text-lg font-extrabold leading-tight sm:text-xl">{t.title}</span>
-                        <span className="block font-bold text-[#7a4a60]">
-                          {t.moved_from ? <span className="text-[#b3540a]">Dời từ {SHORT[DATES.indexOf(t.moved_from)]}</span> : KIND[t.kind].label}
-                        </span>
-                      </span>
-                      <span className="font-display font-extrabold tabular">{t.minutes}′</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <AnimatePresence>
-                {missed.length > 0 && (
-                  <motion.p key={missed.length} className="mt-4 font-bold" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-                    Không sao, Miu đã chia bài lỡ vào mấy ngày nhẹ nhất sau đó.{" "}
-                    <button type="button" onClick={() => { setMissed([]); setPicked(0); }} className="font-extrabold text-[#c41f5b] underline underline-offset-4">
-                      Chơi lại từ đầu
-                    </button>
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        </LayoutGroup>
+        </div>
       </div>
     </section>
-  );
-}
-
-/** One task as a game piece. It keeps its identity, so it flies between the days and the list. */
-function Token({ task, small }: { task: Task; small?: boolean }) {
-  const k = KIND[task.kind];
-  return (
-    <motion.span
-      layoutId={task.id}
-      className={cn("relative z-10 grid shrink-0 place-items-center text-white", small ? "h-9 w-9" : "h-12 w-12")}
-      style={{ backgroundColor: k.color, borderRadius: 14, boxShadow: "0 0 0 3px #fff" }}
-      transition={{ type: "spring", visualDuration: BEAT, bounce: 0.35 }}
-    >
-      <k.icon className={small ? "h-5 w-5" : "h-6 w-6"} strokeWidth={2.5} aria-hidden />
-    </motion.span>
   );
 }
