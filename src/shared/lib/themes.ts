@@ -13,7 +13,14 @@ export type SkinId =
   | "night"
   | "glass"
   | "frost"
-  | "berry";
+  | "berry"
+  | "grid"
+  | "picnic"
+  | "sunny"
+  | "peach"
+  | "galaxy"
+  | "firefly"
+  | "arcade";
 
 export type SkinPref = "auto" | SkinId;
 
@@ -27,9 +34,16 @@ export const SKINS: Skin[] = [
   { id: "matcha", name: "Matcha Latte", note: "Kem và trà xanh", dark: false },
   { id: "paper", name: "Giấy cũ", note: "Máy đọc sách", dark: false },
   { id: "pop", name: "Pop Comic", note: "Truyện tranh rực rỡ", dark: false },
+  { id: "grid", name: "Vở ô ly", note: "Giấy kẻ học trò", dark: false },
+  { id: "picnic", name: "Picnic", note: "Khăn caro hồng", dark: false },
+  { id: "sunny", name: "Ngày nắng", note: "Trời xanh, mây trắng", dark: false },
+  { id: "peach", name: "Trà đào", note: "Cam đào mát dịu", dark: false },
   { id: "glass", name: "Liquid Glass", note: "Kính mờ", dark: false },
   { id: "frost", name: "Đông giá", note: "Tối · Xanh băng", dark: true },
   { id: "berry", name: "Berry", note: "Tối · Thu ấm", dark: true },
+  { id: "galaxy", name: "Ngân hà", note: "Tối · Trời đầy sao", dark: true },
+  { id: "firefly", name: "Đom đóm", note: "Tối · Rừng đêm", dark: true },
+  { id: "arcade", name: "Arcade", note: "Tối · Neon", dark: true },
 ];
 
 export const SKIN_BY_ID = Object.fromEntries(SKINS.map((s) => [s.id, s])) as Record<SkinId, Skin>;

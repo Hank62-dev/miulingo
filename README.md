@@ -50,7 +50,7 @@ và một lộ trình học AI xếp riêng cho từng ngày.
 | 🎬 **Xem & nghe** | Hội thoại và video YouTube có phụ đề Anh–Việt chạy theo từng câu. Lọc theo loại rồi theo cấp độ, bấm vào từ để tra nghĩa, chép chính tả từng đoạn, tự thêm video kèm phụ đề. |
 | 🎙️ **Luyện nói với AI** | Tám chuyện tự do hoặc nhập vai theo tình huống, mỗi thứ là một đoạn chat với Miu: nhắn chữ, gửi tin thoại, hoặc gọi video 1-1 và nói chuyện tự nhiên, không cần bấm nút. AI chấm điểm, sửa lỗi và gợi ý cách nói hay hơn. Lỗi sai gom vào sổ riêng để luyện lại. |
 | 🔥 **Động lực mỗi ngày** | XP, xu, chuỗi ngày học, nhiệm vụ ngày, bảng xếp hạng 7 ngày và lịch hoạt động 12 tuần. |
-| 🎀 **Miu của riêng bạn** | Dùng xu mua phụ kiện và bộ lông cho Miu. Nhiều theme (theme nào cũng có màu hồng), sáng/tối, trang trí theo mùa. |
+| 🎀 **Miu của riêng bạn** | Dùng xu mua phụ kiện và bộ lông cho Miu. 17 theme (theme nào cũng có màu hồng), sáng/tối, trang trí theo mùa. |
 | 🧠 **Miu nhớ bạn** | Miu biết lộ trình, từ hay quên, lỗi từng mắc và chuyện bạn kể khi tám tự do, rồi dùng lại lúc trò chuyện. Người học xem, xóa hoặc tắt được. |
 | 🛠️ **Trang quản trị** | Soạn bộ từ, bài học, video và tình huống nói, có AI soạn nháp. Nhập dữ liệu hàng loạt, lấy sẵn từ vựng A1–C2 và bài đọc VOA. Xem từng học viên đang học gì, đã học những gì, và nhật ký thao tác. |
 | 📱 **Cài như app** | PWA: thêm vào màn hình chính trên điện thoại, có trang offline. |
