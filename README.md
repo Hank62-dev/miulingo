@@ -52,7 +52,7 @@ và một lộ trình học AI xếp riêng cho từng ngày.
 | 🔥 **Động lực mỗi ngày** | XP, xu, chuỗi ngày học, nhiệm vụ ngày, bảng xếp hạng 7 ngày và lịch hoạt động 12 tuần. |
 | 🎀 **Miu của riêng bạn** | Dùng xu mua phụ kiện và bộ lông cho Miu. Nhiều theme (theme nào cũng có màu hồng), sáng/tối, trang trí theo mùa. |
 | 🧠 **Miu nhớ bạn** | Miu biết lộ trình, từ hay quên, lỗi từng mắc và chuyện bạn kể khi tám tự do, rồi dùng lại lúc trò chuyện. Người học xem, xóa hoặc tắt được. |
-| 🛠️ **Trang quản trị** | Soạn bộ từ, bài học, video và tình huống nói, có AI soạn nháp. Nhập dữ liệu hàng loạt và xem nhật ký thao tác. |
+| 🛠️ **Trang quản trị** | Soạn bộ từ, bài học, video và tình huống nói, có AI soạn nháp. Nhập dữ liệu hàng loạt, lấy sẵn từ vựng A1–C2 và bài đọc VOA. Xem từng học viên đang học gì, đã học những gì, và nhật ký thao tác. |
 | 📱 **Cài như app** | PWA: thêm vào màn hình chính trên điện thoại, có trang offline. |
 
 <p align="center">
@@ -233,5 +233,6 @@ miulingo/
 - `public/images/vocab-art/`: tranh minh hoạ phong cách game tạo bằng Canva AI, đã tách nền.
 - `public/images/vocab/`: ảnh tạm [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) (MIT, © Microsoft) cho các từ chưa có tranh riêng.
 - `public/images/mascot/`: ảnh mèo Miu.
+- Từ vựng theo trình độ trong trang nhập: [CEFR-J Wordlist 1.5](https://github.com/openlanguageprofiles/olp-en-cefrj) (Yukio Tono, Tokyo University of Foreign Studies) cho A1–B2, Octanove Vocabulary Profile (CC BY-SA 4.0) cho C1–C2. Bài đọc: VOA Learning English.
 
 Dự án cá nhân. © 2026 Hank62-dev.

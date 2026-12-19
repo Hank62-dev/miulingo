@@ -549,6 +549,26 @@ export type Database = {
           renewed: boolean;
         }[];
       };
+      admin_learners: {
+        Args: never;
+        Returns: {
+          user_id: string;
+          display_name: string | null;
+          email: string | null;
+          avatar_url: string | null;
+          created_at: string;
+          xp: number;
+          streak_days: number;
+          last_study_date: string | null;
+          last_active: string | null;
+          week_xp: number;
+          words: number;
+          mastered: number;
+          has_plan: boolean;
+          is_staff: boolean;
+        }[];
+      };
+      admin_learner: { Args: { p_user: string }; Returns: Json };
       review_content_draft: { Args: { p_id: string; p_status: string; p_ref?: string }; Returns: undefined };
       level_for_xp: { Args: { p_xp: number }; Returns: number };
       record_activity: {
