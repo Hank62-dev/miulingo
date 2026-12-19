@@ -77,7 +77,7 @@ export default async function ProfilePage() {
           </p>
         </div>
         <Link
-          href="/shop"
+          href="/tu-do"
           className="key-3d inline-flex h-11 items-center gap-1.5 rounded-2xl bg-pink px-5 text-sm font-extrabold text-white [--key-depth:4px]"
         >
           <Shirt className="h-4 w-4" /> Thay đồ cho Miu

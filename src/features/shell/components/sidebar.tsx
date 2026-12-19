@@ -5,7 +5,7 @@ import { useNavTarget } from "@/shared/components/nav-progress";
 import { FormPendingIcon } from "@/shared/ui/form-pending-icon";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { useEffect, useState } from "react";
-import { BookOpen, Clapperboard, Headphones, Home, MessageCircleHeart, LayoutGrid, LogOut, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
+import { BookOpen, Clapperboard, Headphones, Home, MessageCircleHeart, LayoutGrid, LogOut, Map as MapIcon, NotebookPen, PanelLeftClose, PanelLeftOpen, Shirt, ShoppingBag, Trophy, User, Volume2, VolumeX, X, ShieldCheck } from "lucide-react";
 import { InstallApp } from "./install-app";
 import { NAV_ITEMS, type NavItem } from "./nav-items";
 import { Logo } from "./logo";
@@ -267,6 +267,7 @@ function TabItem({ href, label, icon, active, onTap }: { href: string; label: st
 // Each tile has a solid colour chip, and a tint that stays clearly coloured in dark themes too.
 const MORE_ITEMS = [
   { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, tint: "bg-pink-faint dark:bg-[#4a1d36]", chip: "bg-pink" },
+  { href: "/tu-do", label: "Tủ đồ", icon: Shirt, tint: "bg-[#ffe9dc] dark:bg-[#4a2a1a]", chip: "bg-[#ee7f45]" },
   { href: "/leaderboard", label: "Thành tích", icon: Trophy, tint: "bg-gold-soft dark:bg-[#4a3812]", chip: "bg-[#f0a41f]" },
   { href: "/profile", label: "Hồ sơ", icon: User, tint: "bg-[#e6ecfa] dark:bg-[#232e4a]", chip: "bg-[#5b7fd6]" },
   { href: "/learn/notebook", label: "Sổ tay", icon: NotebookPen, tint: "bg-success-soft dark:bg-[#143d2d]", chip: "bg-[#1fa874]" },

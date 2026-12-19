@@ -7,7 +7,7 @@ import { Mascot } from "@/features/mascot/components/mascot";
 import { useUserStore } from "@/features/profile/store/useUserStore";
 
 // Pages with their own big mascot hide the floating one.
-const HIDDEN_ON = ["/home", "/shop", "/learn", "/watch", "/speak", "/leaderboard", "/profile", "/speak/", "/watch/"];
+const HIDDEN_ON = ["/home", "/shop", "/tu-do", "/learn", "/watch", "/speak", "/leaderboard", "/profile", "/speak/", "/watch/"];
 
 export function MascotDock() {
   const pathname = usePathname();
