@@ -29,13 +29,11 @@ type Mark = (id: string, ok: boolean) => void;
 export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: string; refId?: string }) {
   const [seed, setSeed] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const segments = useMemo(() => buildMix(words), [words, seed]);
-  const total = segments.reduce((n, g) => n + g.steps.length, 0);
+  const steps = useMemo(() => buildMix(words), [words, seed]);
+  const total = steps.length;
   const [started, setStarted] = useState(false);
-  const [seg, setSeg] = useState(0);
-  const [step, setStep] = useState(0);
+  const [at, setAt] = useState(0);
   const [banner, setBanner] = useState(true);
-  const [answered, setAnswered] = useState(0);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
@@ -44,14 +42,13 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
   const { result, finish, reset, mark, missed } = useGameFinish("mix", refId);
   const scoreRef = useRef(0);
 
-  const current = segments[seg];
+  const q = steps[at];
 
-  // The game-change card stays a moment, then the questions start.
   useEffect(() => {
     if (!started || !banner || done) return;
     const t = setTimeout(() => setBanner(false), 1400);
     return () => clearTimeout(t);
-  }, [started, banner, done, seg]);
+  }, [started, banner, done, at]);
 
   const onDone = useCallback(
     (ok: boolean) => {
@@ -65,23 +62,20 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
           return n;
         });
       } else setCombo(0);
-      setAnswered((a) => a + 1);
-      const lastStep = step + 1 >= current.steps.length;
-      if (!lastStep) return setStep((s) => s + 1);
-      if (seg + 1 >= segments.length) {
+      if (at + 1 >= total) {
         setDone(true);
         void finish(scoreRef.current, total);
         return;
       }
-      setSeg((s) => s + 1);
-      setStep(0);
-      setBanner(true);
+      setAt(at + 1);
+      // How a game works is shown in full the first time it comes up; after that its name above the question is enough.
+      setBanner(steps.findIndex((s) => s.kind === steps[at + 1].kind) === at + 1);
       sfx.pop();
     },
-    [step, current, seg, segments.length, finish, total],
+    [at, steps, finish, total],
   );
 
-  if (!segments.length) return null;
+  if (!total) return null;
 
   if (done) {
     return (
@@ -93,15 +87,13 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
         backHref={exitHref}
         stats={[
           { label: "Câu đúng", value: `${score}/${total}` },
-          { label: "Đổi game", value: `${segments.length - 1} lần` },
+          { label: "Số game", value: String(new Set(steps.map((s) => s.kind)).size) },
           { label: "Combo cao nhất", value: `x${maxCombo}` },
         ]}
         onReplay={() => {
           setSeed((s) => s + 1);
-          setSeg(0);
-          setStep(0);
+          setAt(0);
           setBanner(true);
-          setAnswered(0);
           scoreRef.current = 0;
           setScore(0);
           setCombo(0);
@@ -121,9 +113,9 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
         </span>
         <h1 className="mt-5 font-display text-3xl font-extrabold">Kết hợp</h1>
         <p className="mt-2 text-ink-soft">
-          {total} câu, cứ 2–3 câu lại đổi game: nhìn, nghe, ghép, xếp chữ và gõ. Một từ sẽ gặp lại ở nhiều game để nhớ sâu hơn. Bật loa lên nhé! 🔊
+          {total} câu, mỗi câu một game ngẫu nhiên: nhìn, nghe, ghép, xếp chữ và gõ, không đoán trước được. Một từ sẽ gặp lại ở nhiều game để nhớ sâu hơn. Bật loa lên nhé! 🔊
         </p>
-        <Playlist segments={segments.map((g) => g.kind)} at={-1} className="mt-6 justify-center" />
+        <GameFaces kinds={[...new Set(steps.map((s) => s.kind))]} />
         <button
           type="button"
           onClick={() => setStarted(true)}
@@ -135,14 +127,13 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
     );
   }
 
-  const m = mode(current.kind);
-  const q = current.steps[step];
+  const m = mode(q.kind);
 
   return (
     <div className="mx-auto max-w-2xl">
       <GameHeader
         exitHref={exitHref}
-        progress={answered / total}
+        progress={at / total}
         right={
           <div className="flex items-center gap-2">
             <ComboBadge combo={combo} />
@@ -152,13 +143,11 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
           </div>
         }
       />
-      <Playlist segments={segments.map((g) => g.kind)} at={seg} className="mb-6" />
-
       <AnimatePresence mode="wait">
         {banner ? (
           <motion.button
             type="button"
-            key={`banner-${seed}-${seg}`}
+            key={`banner-${seed}-${at}`}
             onClick={() => setBanner(false)}
             initial={{ opacity: 0, rotateX: -70, y: 20 }}
             animate={{ opacity: 1, rotateX: 0, y: 0 }}
@@ -169,14 +158,21 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
             <span className={cn("grid h-20 w-20 place-items-center rounded-3xl border-2 border-line shadow-brut-lg", m.color)}>
               <ModeIcon id={m.id} className="h-10 w-10" />
             </span>
-            <p className="font-display text-sm font-bold text-pink">{seg === 0 ? "Game đầu tiên" : "Đổi game!"}</p>
+            <p className="font-display text-sm font-bold text-pink">{at === 0 ? "Game đầu tiên" : "Game mới!"}</p>
             <p className="font-display text-3xl font-extrabold">{m.title}</p>
-            <p className="font-semibold text-ink-soft">
-              {HOW[current.kind]} · {current.steps.length === 1 && current.kind === "speed-match" ? "1 bảng" : `${current.steps.length} câu`}
-            </p>
+            <p className="font-semibold text-ink-soft">{HOW[q.kind]}</p>
           </motion.button>
         ) : (
-          <motion.div key={`q-${seed}-${seg}-${step}`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}>
+          <motion.div key={`q-${seed}-${at}`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }}>
+            <p className="mb-5 flex items-center gap-2.5">
+              <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-line", m.color)}>
+                <ModeIcon id={m.id} className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 leading-tight">
+                <span className="block font-display font-extrabold">{m.title}</span>
+                <span className="block text-sm font-semibold text-ink-soft">{HOW[q.kind]}</span>
+              </span>
+            </p>
             <Step q={q} words={words} onDone={onDone} mark={mark} say={say} />
           </motion.div>
         )}
@@ -185,29 +181,17 @@ export function MixGame({ words, exitHref, refId }: { words: Vocab[]; exitHref: 
   );
 }
 
-/** The row of games this session goes through; the one being played is raised. */
-function Playlist({ segments, at, className }: { segments: MixKind[]; at: number; className?: string }) {
+/** The games in this session. Not their order: that stays a surprise. */
+function GameFaces({ kinds }: { kinds: MixKind[] }) {
   return (
-    <ol className={cn("flex flex-wrap items-center gap-1.5", className)} aria-label="Thứ tự các game">
-      {segments.map((k, i) => {
-        const m = mode(k);
-        const state = i < at ? "past" : i === at ? "now" : "next";
-        return (
-          <li key={i} aria-current={state === "now" ? "step" : undefined} title={m.title}>
-            <motion.span
-              animate={{ y: state === "now" ? -3 : 0, scale: state === "now" ? 1.12 : 1 }}
-              className={cn(
-                "grid h-8 w-8 place-items-center rounded-xl border-2 border-line",
-                state === "now" ? cn(m.color, "shadow-brut-sm") : state === "past" ? "bg-surface-2 opacity-50" : "bg-surface",
-              )}
-            >
-              <ModeIcon id={k} className="h-4 w-4" />
-              <span className="sr-only">{m.title}</span>
-            </motion.span>
-          </li>
-        );
-      })}
-    </ol>
+    <ul className="mt-6 flex justify-center gap-2" aria-label="Các game trong lượt này">
+      {GAME_MODES.filter((m) => (kinds as string[]).includes(m.id)).map((m, i) => (
+        <li key={m.id} title={m.title} className={cn("grid h-11 w-11 place-items-center rounded-2xl border-2 border-line shadow-brut-sm", m.color, i % 2 ? "rotate-6" : "-rotate-6")}>
+          <ModeIcon id={m.id} className="h-5 w-5" />
+          <span className="sr-only">{m.title}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -88,7 +88,7 @@ export default async function DeckPage({ params }: PageProps<"/learn/[slug]">) {
             <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-extrabold leading-tight sm:text-xl">
               Kết hợp cả 5 game <span className="chip bg-pink text-xs text-white">Gợi ý</span>
             </h3>
-            <p className="mt-1 text-sm text-ink-soft">Cứ 2–3 câu lại đổi game. Một từ được nhìn, nghe, ghép, xếp chữ và gõ lại, nên nhớ lâu hơn.</p>
+            <p className="mt-1 text-sm text-ink-soft">Mỗi câu một game ngẫu nhiên. Một từ được nhìn, nghe, ghép, xếp chữ và gõ lại, nên nhớ lâu hơn.</p>
           </div>
           <div className="flex items-center gap-3">
             <span className="flex -space-x-1.5" aria-hidden>

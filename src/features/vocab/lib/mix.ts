@@ -1,6 +1,6 @@
 import { findWordInSentence, type Vocab } from "./vocab";
 
-/** The five games the mixed mode rotates through. */
+/** The five games the mixed mode draws from. */
 export type MixKind = "flashcard" | "speed-match" | "audio-sniper" | "cloze" | "dictation";
 
 export type MixStep =
@@ -10,11 +10,11 @@ export type MixStep =
   | { kind: "dictation"; word: Vocab }
   | { kind: "speed-match"; pairs: Vocab[] };
 
-export type MixSegment = { kind: MixKind; steps: MixStep[] };
-
 /** About this many questions in one session. */
 export const MIX_QUESTIONS = 12;
 const MATCH_PAIRS = 4;
+/** A matching board takes as long as several questions, so a session has few of them. */
+const MAX_BOARDS = 2;
 
 function shuffled<T>(items: readonly T[], random: () => number): T[] {
   const a = [...items];
@@ -34,64 +34,61 @@ export function mixKinds(words: Vocab[]): MixKind[] {
 }
 
 /**
- * Plans a mixed session: the flashcard opens (see the word first), then the other games take
- * turns, 2 to 3 questions each, never the same game twice in a row. A matching board counts as
- * one question. Words go round in a shuffled cycle, so each word turns up in several games.
+ * Which game each question is: every game at least once, the rest drawn at random, in an order nobody
+ * can guess. The same game never comes twice in a row, which is what keeps it feeling mixed.
  */
-export function buildMix(words: Vocab[], random: () => number = Math.random, questions = MIX_QUESTIONS): MixSegment[] {
+export function mixOrder(kinds: MixKind[], questions: number, random: () => number): MixKind[] {
+  const left = new Map(kinds.map((k) => [k, 1]));
+  const cap = (k: MixKind) => (k === "speed-match" ? MAX_BOARDS : Math.min(Math.ceil(questions / 2), Math.ceil(questions / kinds.length) + 1));
+  const pick = <T>(list: T[]) => list[Math.floor(random() * list.length)];
+  for (let n = kinds.length; n < questions; n++) {
+    const k = pick(kinds.filter((x) => left.get(x)! < cap(x)));
+    left.set(k, left.get(k)! + 1);
+  }
+  const order: MixKind[] = [];
+  for (let n = Math.max(questions, kinds.length); n > 0; n--) {
+    const open = kinds.filter((k) => left.get(k)! > 0 && k !== order.at(-1));
+    // A game that fills over half of what is left has to go now, or it would end up next to itself.
+    const k = open.find((x) => left.get(x)! * 2 > n) ?? pick(open.flatMap((x) => Array<MixKind>(left.get(x)!).fill(x)));
+    order.push(k);
+    left.set(k, left.get(k)! - 1);
+  }
+  return order;
+}
+
+/**
+ * Plans a mixed session: each question comes from a random game. A matching board counts as one question.
+ * Words go round in a shuffled cycle, so each word turns up in several games.
+ */
+export function buildMix(words: Vocab[], random: () => number = Math.random, questions = MIX_QUESTIONS): MixStep[] {
   if (!words.length) return [];
-  const kinds = mixKinds(words);
   let pool: Vocab[] = [];
+  let last: string | undefined;
   const nextWord = (ok: (w: Vocab) => boolean = () => true) => {
-    for (let tries = 0; tries < words.length * 2; tries++) {
-      if (!pool.length) pool = shuffled(words, random);
-      const w = pool.shift()!;
-      if (ok(w)) return w;
-      pool.push(w);
-    }
-    return null;
+    if (!pool.some(ok)) pool.push(...shuffled(words.filter((w) => !pool.includes(w)), random));
+    const fits = pool.filter(ok);
+    const word = fits.find((w) => w.id !== last) ?? fits[0];
+    pool = pool.filter((w) => w !== word);
+    last = word.id;
+    return word;
   };
 
-  // The first round plays every game once, so a session always meets all of them.
-  const order: MixKind[] = ["flashcard", ...shuffled(kinds.filter((k) => k !== "flashcard"), random)];
-  let count = 0;
-  const segments: MixSegment[] = [];
-  let firstRound = order.length;
-  while (count < questions || firstRound > 0) {
-    if (!order.length) {
-      const last = segments.at(-1)?.kind;
-      let round = shuffled(kinds, random);
-      if (round[0] === last && round.length > 1) round = [...round.slice(1), round[0]];
-      order.push(...round);
+  return mixOrder(mixKinds(words), questions, random).map((kind): MixStep => {
+    if (kind === "speed-match") {
+      const pairs = shuffled(words, random).slice(0, MATCH_PAIRS);
+      pool = pool.filter((w) => !pairs.includes(w));
+      return { kind, pairs };
     }
-    const kind = order.shift()!;
-    firstRound--;
-    if (kind === segments.at(-1)?.kind) continue;
-    const want = kind === "speed-match" ? 1 : Math.max(2 + Math.floor(random() * 2) - (firstRound > 0 ? 0 : Math.max(0, count + 3 - questions)), 2);
-    const steps: MixStep[] = [];
-    for (let i = 0; i < want; i++) {
-      if (kind === "speed-match") {
-        const pairs = shuffled(words, random).slice(0, MATCH_PAIRS);
-        steps.push({ kind, pairs });
-        pairs.forEach((p) => (pool = pool.filter((w) => w.id !== p.id)));
-      } else if (kind === "cloze") {
-        const word = nextWord((w) => Boolean(findWordInSentence(w.word, w.example_en ?? "")));
-        if (!word) break;
-        const sentence = word.example_en ?? "";
-        const answer = findWordInSentence(word.word, sentence)!;
-        const at = sentence.indexOf(answer);
-        steps.push({ kind, word, answer, before: sentence.slice(0, at), after: sentence.slice(at + answer.length) });
-      } else if (kind === "audio-sniper") {
-        const word = nextWord()!;
-        const others = shuffled(words.filter((w) => w.id !== word.id), random).slice(0, 3);
-        steps.push({ kind, word, options: shuffled([word, ...others], random) });
-      } else {
-        steps.push({ kind, word: nextWord()! });
-      }
+    if (kind === "cloze") {
+      const word = nextWord((w) => Boolean(findWordInSentence(w.word, w.example_en ?? "")));
+      const sentence = word.example_en ?? "";
+      const answer = findWordInSentence(word.word, sentence)!;
+      const at = sentence.indexOf(answer);
+      return { kind, word, answer, before: sentence.slice(0, at), after: sentence.slice(at + answer.length) };
     }
-    if (!steps.length) continue;
-    segments.push({ kind, steps });
-    count += steps.length;
-  }
-  return segments;
+    const word = nextWord();
+    if (kind !== "audio-sniper") return { kind, word };
+    const others = shuffled(words.filter((w) => w.id !== word.id), random).slice(0, 3);
+    return { kind, word, options: shuffled([word, ...others], random) };
+  });
 }

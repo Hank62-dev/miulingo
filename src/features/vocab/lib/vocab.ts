@@ -29,7 +29,7 @@ export const GAME_MODES: { id: GameMode; title: string; desc: string; emoji: str
   { id: "audio-sniper", title: "Bắn tỉa Âm thanh", desc: "Nghe và chọn đúng trong 5 giây.", emoji: "🎯", color: "bg-obsidian text-white dark:bg-white dark:text-obsidian", activity: "audio_sniper" },
   { id: "cloze", title: "Vua Điền khuyết", desc: "Xếp chữ cái để hoàn thành câu.", emoji: "👑", color: "bg-pink-soft text-ink", activity: "context_cloze" },
   { id: "dictation", title: "Nghe chép chính tả", desc: "Nghe từ rồi gõ lại cho đúng từng chữ cái.", emoji: "✍️", color: "bg-[#ece4ff] text-[#7a5cf0] dark:bg-[#2a2440] dark:text-[#b7a3ff]", activity: "dictation" },
-  { id: "mix", title: "Kết hợp", desc: "Cả 5 game trong một lượt, cứ 2–3 câu lại đổi game: nhìn, nghe, ghép, xếp chữ, gõ.", emoji: "🔀", color: "bg-pink text-white", activity: "mix" },
+  { id: "mix", title: "Kết hợp", desc: "Cả 5 game xáo trộn trong một lượt, mỗi câu một game ngẫu nhiên: nhìn, nghe, ghép, xếp chữ, gõ.", emoji: "🔀", color: "bg-pink text-white", activity: "mix" },
 ];
 
 /**
