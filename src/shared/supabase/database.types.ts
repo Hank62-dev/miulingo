@@ -231,6 +231,10 @@ export type Database = {
           username?: string | null;
         }
       >;
+      saved_outfits: Table<
+        { created_at: string; face: string; head: string; id: string; name: string; pet: string; skin: string; user_id: string },
+        { face?: string; head?: string; name: string; pet?: string; skin?: string }
+      >;
       shop_items: Table<
         {
           category: string;
