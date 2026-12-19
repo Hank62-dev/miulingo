@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { createClient, getUser } from "@/shared/supabase/server";
 import { needsActivation } from "@/features/auth/lib/activation";
+import { spendAiTurn } from "@/features/plan/lib/quota";
 import { generateJson, hasGemini } from "@/shared/ai/gemini";
 
 export type DictionaryEntry = {
@@ -99,9 +100,9 @@ export async function handleDictionaryRequest(request: NextRequest) {
   let meaningVi = own?.meaning_vi ?? null;
   let partOfSpeech = own?.part_of_speech ?? free?.partOfSpeech ?? null;
 
-  // 2. A free translator; 3. Gemini only when the free sources have nothing, so lookups spend no AI quota.
+  // 2. A free translator; 3. Gemini only when the free sources have nothing, and that counts as one AI turn.
   meaningVi ??= await translateFallback(word);
-  if (!meaningVi && hasGemini()) {
+  if (!meaningVi && hasGemini() && !(await spendAiTurn(supabase))) {
     try {
       const g = await generateJson<{ meaning_vi: string; part_of_speech: string }>({
         system: "You are a concise English–Vietnamese dictionary for learners.",
@@ -128,6 +129,7 @@ export async function handleDictionaryRequest(request: NextRequest) {
     audioUrl: own?.audio_url ?? free?.audioUrl ?? null,
   };
   if (cache.size > 2000) cache.clear();
-  cache.set(key, entry);
-  return NextResponse.json(entry, { headers: { "Cache-Control": "private, max-age=86400" } });
+  // A word without a meaning (no turns left, a source was down) is tried again next time.
+  if (meaningVi) cache.set(key, entry);
+  return NextResponse.json(entry, { headers: { "Cache-Control": meaningVi ? "private, max-age=86400" : "no-store" } });
 }
