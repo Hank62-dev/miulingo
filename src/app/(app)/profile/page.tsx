@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/shared/supabase/server";
+import { isAdmin } from "@/features/admin/lib/admin";
 import { getUserStats, lastDaysVN } from "@/features/profile/lib/user-stats";
 import { levelProgress, rankForLevel } from "@/features/progress/lib/level";
 import { ArrowRight, Award, BookOpen, Brain, Clapperboard, Flame, NotebookPen, Shirt, Zap } from "lucide-react";
@@ -26,6 +27,7 @@ function heat(xp: number) {
 
 export default async function ProfilePage() {
   const stats = (await getUserStats())!;
+  const admin = await isAdmin(); // admins are never reminded
   const supabase = await createClient();
   const days = lastDaysVN(WEEKS * 7);
   const since = new Date(`${days[0].date}T00:00:00+07:00`).toISOString();
@@ -121,7 +123,7 @@ export default async function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="min-w-0 space-y-6">
           <SettingsForm displayName={stats.displayName} dailyGoal={stats.dailyGoalXp} />
-          <ReminderCard />
+          {!admin && <ReminderCard />}
           <VoicePicker />
           <Link href="/profile/miu-nho" className="card flex items-center gap-4 p-6">
             <Brain className="h-7 w-7 shrink-0 text-pink" aria-hidden />
