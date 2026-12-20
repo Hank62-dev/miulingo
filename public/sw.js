@@ -28,3 +28,27 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => caches.match("/icons/icon-192.png")));
   }
 });
+
+// Study reminders.
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data.json();
+  } catch {
+    // An empty or unreadable push still has to show something.
+  }
+  event.waitUntil(
+    self.registration.showNotification(message.title || "Tới giờ học với Miu rồi", {
+      body: message.body || "Học một chút cùng Miu nhé.",
+      icon: "/icons/icon-192.png",
+      tag: "nhac-hoc",
+      data: { url: message.url || "/home" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/home", self.location.origin);
+  if (url.origin === self.location.origin) event.waitUntil(self.clients.openWindow(url.href));
+});

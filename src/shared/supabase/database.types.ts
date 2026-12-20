@@ -549,6 +549,12 @@ export type Database = {
       is_account_locked: { Args: never; Returns: boolean };
       my_account_lock: { Args: never; Returns: Json };
       note_api_hit: { Args: { p_route: string; p_ip: string }; Returns: Json };
+      my_reminder: { Args: { p_endpoint?: string }; Returns: Json };
+      save_reminder: { Args: { p_at: string; p_endpoint: string; p_p256dh: string; p_auth: string }; Returns: undefined };
+      stop_reminder: { Args: { p_endpoint: string }; Returns: undefined };
+      claim_reminders: { Args: { p_secret: string }; Returns: Json };
+      set_push_keys: { Args: { p_secret: string; p_public: string; p_private: string }; Returns: undefined };
+      drop_push_devices: { Args: { p_secret: string; p_endpoints: string[] }; Returns: undefined };
       note_quota_hit: { Args: never; Returns: undefined };
       admin_security: { Args: never; Returns: Json };
       admin_security_unseen: { Args: never; Returns: number };

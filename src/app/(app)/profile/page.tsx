@@ -9,6 +9,7 @@ import { RankIcon } from "@/shared/ui/icons";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 import { cn } from "@/shared/lib/utils";
 import { SettingsForm } from "@/features/profile/components/settings-form";
+import { ReminderCard } from "@/features/reminders/components/reminder-card";
 import { VoicePicker } from "@/features/profile/components/voice-picker";
 
 export const metadata: Metadata = { title: "Hồ sơ" };
@@ -120,6 +121,7 @@ export default async function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="min-w-0 space-y-6">
           <SettingsForm displayName={stats.displayName} dailyGoal={stats.dailyGoalXp} />
+          <ReminderCard />
           <VoicePicker />
           <Link href="/profile/miu-nho" className="card flex items-center gap-4 p-6">
             <Brain className="h-7 w-7 shrink-0 text-pink" aria-hidden />

@@ -19,6 +19,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
       "Việc học: điểm, xu, chuỗi ngày, từ đã học, bài đã làm, video đã xem, lộ trình và kết quả kiểm tra trình độ.",
       "Luyện nói: nội dung chữ của cuộc trò chuyện, điểm và các câu cần sửa.",
       "An ninh: số lần gọi tính năng AI và tra từ, kèm địa chỉ IP, để phát hiện tài khoản phá hoại. Phần này tự xóa sau 30 ngày. Tài khoản gọi quá nhiều trong một phút có thể bị tạm khóa.",
+      "Nhắc học: nếu bạn bật, Miu lưu giờ nhắc và địa chỉ nhận thông báo của trình duyệt. Tắt nhắc học thì địa chỉ đó bị xóa.",
       "Điều Miu nhớ: vài ghi chú về bạn để trò chuyện hợp hơn. Bạn xem và xóa được trong trang Hồ sơ.",
     ],
   },
@@ -37,6 +38,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
       "Google Gemini nhận tin nhắn, giọng nói và một phần thông tin học tập khi bạn dùng tính năng AI. Google có thể dùng nội dung này để cải thiện dịch vụ của họ, nên đừng kể với Miu thông tin nhạy cảm như mật khẩu, số giấy tờ hay số thẻ.",
       "Khi bạn tra từ, từ đó được gửi tới dịch vụ từ điển và dịch. Video được phát từ YouTube.",
       "Quản trị viên MiuLingo xem được email, tên, tiến độ học và các câu cần sửa khi bạn luyện nói theo chủ đề, để hỗ trợ bạn. Để giữ an toàn, quản trị viên xem được cả địa chỉ IP, và tên hiển thị của bạn có thể nằm trong tin cảnh báo gửi qua Discord.",
+      "Thông báo nhắc học đi qua dịch vụ thông báo của trình duyệt bạn dùng, như Google, Apple, Mozilla hay Microsoft. Nội dung được mã hóa nên họ không đọc được.",
       "MiuLingo không bán dữ liệu và không đặt quảng cáo.",
     ],
   },
@@ -89,7 +91,7 @@ export default function PrivacyPage() {
             </a>
             . Khi chính sách này thay đổi, ngày cập nhật bên dưới cũng đổi theo.
           </p>
-          <p className="mt-6 text-sm font-semibold text-ink-soft">Cập nhật ngày 19/12/2026</p>
+          <p className="mt-6 text-sm font-semibold text-ink-soft">Cập nhật ngày 20/12/2026</p>
         </section>
       </main>
     </>
