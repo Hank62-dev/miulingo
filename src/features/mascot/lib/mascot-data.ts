@@ -17,6 +17,7 @@ export const ACCESSORY_SLOT: Record<string, AccessorySlot> = {
   glasses: "face", sunglasses: "face", starshades: "face", monocle: "face", cheekhearts: "face",
   bandaid: "face", moustache: "face", roundshades: "face", pixelshades: "face",
   chick: "pet", bunny: "pet", penguin: "pet", starling: "pet", dragon: "pet",
+  frog: "pet", fox: "pet", owl: "pet", panda: "pet",
 };
 
 export type Skin = {

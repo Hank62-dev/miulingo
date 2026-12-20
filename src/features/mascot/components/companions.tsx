@@ -11,6 +11,10 @@ const COMPANIONS: Record<string, { w: number; h: number; floats?: boolean }> = {
   penguin: { w: 317, h: 420 },
   starling: { w: 354, h: 420, floats: true },
   dragon: { w: 333, h: 420 },
+  frog: { w: 338, h: 420 },
+  fox: { w: 309, h: 420 },
+  owl: { w: 342, h: 420 },
+  panda: { w: 312, h: 420 },
 };
 
 const src = (id: string) => `/images/companions/${id}.webp`;
