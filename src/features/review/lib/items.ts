@@ -1,5 +1,5 @@
 import type { ReviewCard } from "@/features/vocab/lib/vocab";
-import type { Mistake } from "@/features/speak/lib/mistakes";
+import { sayablePart, type Mistake } from "@/features/speak/lib/mistakes";
 
 /** A line from a video, for hearing or saying. */
 export type PracticeLine = { en: string; vi?: string; from: string };
@@ -13,6 +13,18 @@ export type ReviewItem =
   | { kind: "say"; id: string; line: PracticeLine };
 
 export type ItemKind = ReviewItem["kind"];
+
+/** Mistakes practised right after a talk. More than this feels like a telling-off. */
+export const AFTER_TALK = 3;
+
+/** The short lesson after a talk: put each mistake right, then say it aloud. */
+export function mistakeLesson(mistakes: Mistake[]): ReviewItem[] {
+  return mistakes.slice(0, AFTER_TALK).flatMap((m): ReviewItem[] => {
+    const en = sayablePart(m);
+    const fix: ReviewItem = { kind: "mistake", id: m.id, mistake: m };
+    return en ? [fix, { kind: "say", id: `say-${m.id}`, line: { en, from: m.scenario_title ?? "" } }] : [fix];
+  });
+}
 
 /**
  * Spreads each kind evenly over the session, so it never turns into a block of one thing.

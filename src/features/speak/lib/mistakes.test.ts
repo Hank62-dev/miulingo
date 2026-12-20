@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fixedSentence, isFixed, scheduleMistake } from "./mistakes";
+import { fixedSentence, isFixed, sayablePart, scheduleMistake } from "./mistakes";
 
 const now = new Date("2026-12-19T10:00:00Z");
 const due = new Date("2026-12-19T09:00:00Z");
@@ -32,5 +32,19 @@ describe("fixing a mistake", () => {
     expect(isFixed(m, "yesterday i went to school")).toBe(true);
     expect(isFixed(m, "gone")).toBe(false);
     expect(fixedSentence(m)).toBe("Yesterday I went to school.");
+  });
+});
+
+describe("sayablePart", () => {
+  it("is only the sentence with the fix in it", () => {
+    expect(sayablePart({ said: "Hi there. Yesterday I goed home. It was late.", wrong: "goed", right_text: "went" })).toBe("Yesterday I went home.");
+  });
+  it("falls back to the fix when speech recognition gave one endless line, and skips a lone word", () => {
+    const said = `${"and then we talk ".repeat(6)}he go to school`;
+    expect(sayablePart({ said, wrong: "he go to school", right_text: "he goes to school" })).toBe("he goes to school");
+    expect(sayablePart({ said, wrong: "go", right_text: "goes" })).toBeNull();
+  });
+  it("works without the learner's sentence", () => {
+    expect(sayablePart({ said: null, wrong: "a", right_text: "an apple" })).toBe("an apple");
   });
 });

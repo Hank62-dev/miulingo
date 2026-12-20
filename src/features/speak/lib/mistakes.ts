@@ -30,6 +30,19 @@ export function fixedSentence(m: Pick<Mistake, "said" | "wrong" | "right_text">)
   return s ? `${s.before}${r}${s.after}` : r;
 }
 
+const MAX_SAY_WORDS = 16;
+const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
+
+/** Something short to say aloud with the fix in it: the learner's corrected sentence, else the fix itself. Null if that is a single word. */
+export function sayablePart(m: Pick<Mistake, "said" | "wrong" | "right_text">): string | null {
+  const s = splitSaid(m);
+  const fix = acceptedAnswers(m.right_text)[0] ?? m.right_text;
+  const before = s?.before.split(/(?<=[.!?])\s+/).at(-1) ?? "";
+  const after = s?.after.split(/(?<=[.!?])\s+/)[0] ?? "";
+  const sentence = `${before}${fix}${after}`.trim();
+  return [sentence, fix.trim()].find((t) => wordCount(t) > 1 && wordCount(t) <= MAX_SAY_WORDS) ?? null;
+}
+
 /** Whether the typed fix is right: on its own, or put back into the learner's sentence. */
 export function isFixed(m: Pick<Mistake, "said" | "wrong" | "right_text">, typed: string) {
   const s = splitSaid(m);

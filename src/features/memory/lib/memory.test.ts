@@ -43,17 +43,20 @@ describe("what the AI is told", () => {
     words: ["latte"],
     weak: ["receipt"],
     mistakes: [{ wrong: "I goed", right: "I went" }],
+    fresh: [{ wrong: "he go", right: "he goes" }],
     finished: ["Thì quá khứ"],
     streak: 4,
   };
   it("gives a friend the whole picture and a role only the English", () => {
     for (const s of ["thích mèo", "Đi phỏng vấn", "latte", "receipt", "I went", "Thì quá khứ"]) expect(friendNote(l)).toContain(s);
     expect(roleNote(l)).toContain("receipt");
+    for (const f of [friendNote, roleNote]) expect(f(l)).toContain("he goes");
+    expect(friendNote({ ...l, fresh: [] })).not.toContain("latest talk");
     expect(roleNote(l)).not.toContain("thích mèo");
     expect(roleNote(l)).not.toContain("phỏng vấn");
   });
   it("says nothing when memory is off or there is nothing yet", () => {
-    const empty: Learner = { ...l, notes: [], plan: null, words: [], weak: [], mistakes: [], finished: [], streak: 0 };
+    const empty: Learner = { ...l, notes: [], plan: null, words: [], weak: [], mistakes: [], fresh: [], finished: [], streak: 0 };
     for (const f of [friendNote, roleNote, coachNote, hintNote]) {
       expect(f(null)).toBe("");
       expect(f(empty)).toBe("");

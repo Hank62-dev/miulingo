@@ -61,7 +61,8 @@ export async function saveAiSession(input: z.input<typeof Session>) {
   if (error) return { ok: false as const };
 
   // Keep each correction in the learner's "Sổ lỗi sai" to practise later.
-  const mistakes = parsed.data.messages.flatMap((m) => {
+  const now = new Date().toISOString();
+  const found = parsed.data.messages.flatMap((m) => {
     if (m.role !== "user") return [];
     const fb = Feedback.safeParse(m.feedback);
     if (!fb.success) return [];
@@ -75,13 +76,22 @@ export async function saveAiSession(input: z.input<typeof Session>) {
         wrong: c.wrong.trim().slice(0, 300),
         right_text: c.right.trim().slice(0, 300),
         explain_vi: c.explain_vi?.slice(0, 500) ?? null,
+        practised: 0,
+        mastered: false,
+        created_at: now,
       }));
   });
+  // One row per mistake: the database refuses the same one twice in a single save.
+  const mistakes = [...new Map(found.map((m) => [`${m.wrong}\n${m.right_text}`, m])).values()];
+  let kept = 0;
   if (mistakes.length) {
-    await supabase.from("speaking_mistakes").upsert(mistakes, { onConflict: "user_id,wrong,right_text", ignoreDuplicates: true });
+    // A mistake made again moves to this session and has to be learned afresh.
+    const { error: lost } = await supabase.from("speaking_mistakes").upsert(mistakes, { onConflict: "user_id,wrong,right_text" });
+    if (lost) console.error("[speak] mistakes not saved", lost.message);
+    else kept = mistakes.length;
   }
   revalidatePath("/speak", "layout");
-  return { ok: true as const, id: data.id, mistakes: mistakes.length };
+  return { ok: true as const, id: data.id, mistakes: kept };
 }
 
 const Feedback = z.object({

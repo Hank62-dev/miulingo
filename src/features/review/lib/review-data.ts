@@ -5,7 +5,7 @@ import { VOCAB_COLUMNS, type ReviewCard, type Vocab } from "@/features/vocab/lib
 import { MISTAKE_COLUMNS } from "@/features/speak/lib/mistakes";
 import { parseSubtitles, sayableLines } from "@/features/watch/lib/subtitles";
 import { shuffle } from "@/shared/lib/utils";
-import { extraWords, interleave, type PracticeLine, type ReviewItem } from "./items";
+import { AFTER_TALK, extraWords, interleave, mistakeLesson, type PracticeLine, type ReviewItem } from "./items";
 
 const asCard = (v: Vocab, p?: { repetition: number; interval_days: number; ease_factor: number }): ReviewCard => ({
   ...v,
@@ -74,6 +74,13 @@ const REVIEW_SIZE = 20;
 
 export async function getReviewSession(userId: string) {
   return interleave(await dueItems(userId, REVIEW_SIZE));
+}
+
+/** The lesson made from the mistakes of one talk. */
+export async function getTalkLesson(userId: string, sessionId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("speaking_mistakes").select(MISTAKE_COLUMNS).eq("user_id", userId).eq("session_id", sessionId).eq("mastered", false).limit(AFTER_TALK);
+  return mistakeLesson(data ?? []);
 }
 
 const QUICK_CARDS = 6;

@@ -35,7 +35,7 @@ export async function getStudyFacts(): Promise<Omit<Learner, "notes"> | null> {
   const [recent, weak, mistakes, plan, tasks, lessons, videos, profile] = await Promise.all([
     words().not("last_reviewed_at", "is", null).order("last_reviewed_at", { ascending: false }).limit(8),
     words().gt("lapses", 0).lt("recent_correct", 3).order("lapses", { ascending: false }).limit(6),
-    supabase.from("speaking_mistakes").select("wrong, right_text").eq("user_id", user.id).eq("mastered", false).order("created_at", { ascending: false }).limit(5),
+    supabase.from("speaking_mistakes").select("wrong, right_text, session_id").eq("user_id", user.id).eq("mastered", false).order("created_at", { ascending: false }).limit(5),
     supabase.from("learning_plans").select("id, goal, prefs, analysis, start_date").eq("user_id", user.id).eq("status", "active").maybeSingle(),
     supabase.from("plan_tasks").select("plan_id, title, done_at").eq("user_id", user.id).eq("day", today).order("position").limit(12),
     supabase.from("plan_tasks").select("title").eq("user_id", user.id).eq("kind", "lesson").not("done_at", "is", null).order("done_at", { ascending: false }).limit(3),
@@ -47,6 +47,8 @@ export async function getStudyFacts(): Promise<Omit<Learner, "notes"> | null> {
   const week = p ? Math.max(1, Math.min(weeks, weekOf(p.start_date, today))) : 0;
   const mine = (tasks.data ?? []).filter((t) => t.plan_id === p?.id);
   const weakWords = wordsOf(weak.data);
+  const wrongs = mistakes.data ?? [];
+  const lastTalk = wrongs[0]?.session_id;
   return {
     today,
     plan: p && {
@@ -59,7 +61,8 @@ export async function getStudyFacts(): Promise<Omit<Learner, "notes"> | null> {
     },
     words: wordsOf(recent.data).filter((w) => !weakWords.includes(w)),
     weak: weakWords,
-    mistakes: (mistakes.data ?? []).map((m) => ({ wrong: m.wrong, right: m.right_text })),
+    mistakes: wrongs.map((m) => ({ wrong: m.wrong, right: m.right_text })),
+    fresh: wrongs.filter((m) => lastTalk && m.session_id === lastTalk).slice(0, 3).map((m) => ({ wrong: m.wrong, right: m.right_text })),
     finished: [...(lessons.data ?? []).map((t) => t.title), ...videosOf(videos.data)],
     streak: profile?.streak_days ?? 0,
   };

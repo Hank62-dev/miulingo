@@ -4,12 +4,12 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Coins, Loader2, X, Zap } from "lucide-react";
+import { Coins, Dumbbell, Loader2, X, Zap } from "lucide-react";
 import { Mascot } from "@/features/mascot/components/mascot";
 import type { MascotConfig } from "@/features/mascot/lib/mascot-data";
 import type { ActivityResult } from "@/features/progress/actions";
 import { clock, type CallLine } from "@/features/speak/lib/thread";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonClass } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { Feedback } from "./feedback";
 
@@ -24,6 +24,7 @@ export function SessionSheet({
   missions,
   reward,
   checking,
+  lesson,
   onMark,
   mascot,
   onClose,
@@ -36,6 +37,8 @@ export function SessionSheet({
   missions?: string;
   reward: Reward;
   checking: boolean;
+  /** The short lesson made from the mistakes of this talk, once they are stored. */
+  lesson?: { session: string; count: number } | null;
   /** Marks the lines, when that has not worked yet. */
   onMark?: () => void;
   mascot?: MascotConfig;
@@ -81,7 +84,7 @@ export function SessionSheet({
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5 pt-3">
           <div className="flex items-center gap-4">
             <Mascot mood={checking ? "thinking" : score !== null && score >= 65 ? "happy" : "idle"} config={mascot} size={96} className="shrink-0" />
             <div className="min-w-0">
@@ -128,6 +131,12 @@ export function SessionSheet({
               )}
             </div>
           </div>
+
+          {lesson && (
+            <Link href={`/speak/loi-sai/${lesson.session}`} className={cn(buttonClass("primary", "lg"), "mt-5 w-full")}>
+              <Dumbbell className="h-5 w-5" /> {lesson.count > 1 ? `Luyện lại ${lesson.count} lỗi vừa rồi` : "Luyện lại lỗi vừa rồi"}
+            </Link>
+          )}
 
           <ol className="mt-5 space-y-3">
             {lines.map((l, i) => (

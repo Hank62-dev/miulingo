@@ -7,6 +7,7 @@ import { ArrowLeft, Brain, Check, ChevronDown, Flag, Lightbulb, Loader2, Mic, Se
 import { useRecordActivity } from "@/features/progress/lib/use-record-activity";
 import { useUser } from "@/features/shell/components/store-hydrator";
 import { saveAiSession, saveThread } from "@/features/speak/actions";
+import { AFTER_TALK } from "@/features/review/lib/items";
 import { barsOf, OUT_RATE } from "@/features/speak/lib/audio";
 import { floatToWav, LIVE_IN_RATE, LIVE_VOICES } from "@/features/speak/lib/live";
 import type { Hint, Scenario, TurnFeedback } from "@/features/speak/lib/scenarios";
@@ -60,6 +61,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
   const [panel, setPanel] = useState(false);
   const [sheet, setSheet] = useState<{ kind: "call"; id: string } | { kind: "chat"; lines: CallLine[]; score: number } | null>(null);
   const [reward, setReward] = useState<Reward>(null);
+  const [lesson, setLesson] = useState<{ session: string; count: number } | null>(null);
   /** The typed line being read aloud by the browser. */
   const [reading, setReading] = useState<string | null>(null);
   const [voice, setVoice] = useState<string>(() => {
@@ -354,10 +356,20 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
   }
 
   /* ── Scores ── */
+  // Bumped when another session's sheet opens, so a late lesson does not land on it.
+  const reports = useRef(0);
+  const dropLesson = () => {
+    reports.current++;
+    setLesson(null);
+  };
   /** Files a marked session (mistakes go to their book) and collects the reward. */
   async function reportSession(lines: CallLine[], score: number) {
     setReward("pending");
-    void saveAiSession({ scenarioId: scenario.id, messages: plain(lines).slice(-60), overallScore: score });
+    setLesson(null);
+    const mine = ++reports.current;
+    void saveAiSession({ scenarioId: scenario.id, messages: plain(lines).slice(-60), overallScore: score })
+      .then((r) => r.ok && r.mistakes > 0 && reports.current === mine && setLesson({ session: r.id, count: Math.min(r.mistakes, AFTER_TALK) }))
+      .catch((e) => console.error("[speak] session not saved", e));
     setReward(await record({ activity: "ai_session", score, total: 100, refId: scenario.id }));
   }
 
@@ -405,6 +417,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
     if (reason !== "hung-up") setError(reason === "time" ? "Cuộc gọi đã tới giới hạn 14 phút. Bạn gọi lại để nói tiếp nhé." : "Đường truyền bị ngắt nên cuộc gọi dừng lại. Bạn gọi lại để nói tiếp nhé.");
     if (!spoke) return;
     setReward(null);
+    dropLesson();
     setSheet({ kind: "call", id });
     void markCall(id, turns);
   };
@@ -545,7 +558,7 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
               {i.kind === "done" ? (
                 <p className="tabular text-center text-sm font-bold text-ink-soft">Đã tổng kết đoạn chat: {i.score} điểm</p>
               ) : i.kind === "call" ? (
-                <CallCard item={i} onOpen={() => { setReward(null); setSheet({ kind: "call", id: i.id }); }} />
+                <CallCard item={i} onOpen={() => { setReward(null); dropLesson(); setSheet({ kind: "call", id: i.id }); }} />
               ) : i.role === "ai" ? (
                 <AiMessage
                   item={i}
@@ -675,12 +688,13 @@ export function ChatRoom({ scenario, thread, aiReady }: { scenario: Scenario; th
             missions={missions}
             reward={reward}
             checking={Boolean(sheetCall.checking)}
+            lesson={lesson}
             onMark={sheetCall.turns.some((t) => t.role === "user") ? () => void markCall(sheetCall.id, sheetCall.turns) : undefined}
             mascot={mascot}
             onClose={closeSheet}
           />
         ) : sheet?.kind === "chat" ? (
-          <SessionSheet key="chat" title="Tổng kết đoạn chat" score={sheet.score} lines={sheet.lines} missions={missions} reward={reward} checking={false} mascot={mascot} onClose={closeSheet} />
+          <SessionSheet key="chat" title="Tổng kết đoạn chat" score={sheet.score} lines={sheet.lines} missions={missions} reward={reward} lesson={lesson} checking={false} mascot={mascot} onClose={closeSheet} />
         ) : null}
       </AnimatePresence>
       <AnimatePresence>

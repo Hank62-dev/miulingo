@@ -10,6 +10,8 @@ export type Learner = {
   words: string[];
   weak: string[];
   mistakes: { wrong: string; right: string }[];
+  /** Those of the latest talk, for Miu to give another chance in the next one. */
+  fresh: { wrong: string; right: string }[];
   /** Lessons and videos finished lately. */
   finished: string[];
   streak: number;
@@ -23,6 +25,8 @@ const studyLines = (l: Learner) => [
   l.words.length > 0 && `- English words they learned lately: ${list(l.words)}.`,
   l.weak.length > 0 && `- Words they keep forgetting: ${list(l.weak)}.`,
   l.mistakes.length > 0 && `- Mistakes they have made (wrong → right): ${pairs(l.mistakes)}.`,
+  l.fresh.length > 0 &&
+    `- In the latest talk they got these wrong (wrong → right): ${pairs(l.fresh)}. Within your first few turns, ask one question whose natural answer needs one of the right forms, so they get another chance. One is enough, and never read the list out.`,
 ];
 
 function block(title: string, lines: (string | false | null)[], how: string) {
